@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+<title>Aurora · Finanze personali</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='8' y1='36' x2='42' y2='10' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238B9DF9'/%3E%3Cstop offset='55%25' stop-color='%23A78BFA'/%3E%3Cstop offset='100%25' stop-color='%235EEAD4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='12' fill='%2310131C'/%3E%3Cpath d='M9 35 C 18 32, 24 24, 39 13' stroke='url(%23a)' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M9 27 C 16 25.5, 21 20, 30 14' stroke='url(%23a)' stroke-width='3' stroke-linecap='round' opacity='.55'/%3E%3Ccircle cx='39' cy='13' r='3.2' fill='%235EEAD4'/%3E%3C/svg%3E" />
+<!-- iPhone / iPad: aggiungi alla schermata Home -->
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAA20ElEQVR4nO1deZwcVbk9371V1XvPlj2TACGEJBgggbAGwr4ICAgKPBYBBXHB5bGoID4VFOEJLsiiAk8QZRMVFFkMSNgSDSRCSAghiUBC9lm6e3qr5X7vj1vV07Nkss1MZkKdH2Rmqqu6a2bOfH3u+ZZL6D8QAOF/dKsfqK0dsYsQ5p5MaioTjYOiqYACgyYSIQWA/etC7DgwAGJGjsBLAAEIXkDMK4jFAqWcd1pb177f6RrDv075H/sc/UGSgMhecKChoSHlIX4EwEcAOJiBvQRRuv10/b0z98vPIMRWgiigTfvvSjFnCVgEYA5AL0gUXmhqaspVXSbRD8TuS0IT9DfhR+PxkdqG8gkAnwbQsUQ0Wh/ngLjBX3L1fYk+vL8Q247g9xSQUwAgTXT9q2PmDwH+O0B/bm2KPA0sK/vnGtDBrU+I3ReE7hCRE8OGDTc88wtEdBZBTASCyMsK+gdTLUVCDF5USwsBkAgiOUMtYeaHXencmV+/fp1/fp9E7N4mkURnIoMuIxLD/UgckFggjL47Oyq/ayISAIFZrWPwXd0Q29v002wdeovQVVF5slVbn70ahMuJxDA/GrsISfxRhk9uMogIzGo9GLe1NqdvBhbb6MVo3RuEFvA1Vbqu8XghcAuR2KuKyLKXXifE4AcD8KqIvUgpXJFtWfWM/3iFS9uK7SWaAcBtaGhIuYj/QBAuBwDmkMghegQD8IjIAADFuM1A4VrfFTHQydbdGmwP4UwATs2QkdOI5d0k5FRWXvDXFUqLEFsCBQAkpGDlLWDyPpfZuGY+fG5tyxNuC/ECO86pqW+8mGC8QCSmsvJCnRxiayEACFaeSySmEowXauobL4Ym8za9w28t+QKj0asd0vg/QtA9YKSYlQf9VhEixLbAYFYeGCkh6J7aIY3/A+18tBvbW4itObniZNQ2NP5KCHmJUp6H0EMO0XtgAEoIKZXyft3atOpSbKUDsqVEDP5SVG1D46+IxCXMyoHWOiFC9DYcImEyq4DUAprQmyX1lkoOiY5kdhGSOUTfwWRWLpG4pLah8VfQEVpuyYVbQmgTgFvTMPq7JGQQmUO9HKKvYTArh4S8pKZh9HehrbzNBtHNSQ4JwKupH3WhEPL/mDkgc6iZQ/QHGIBLRKZS3kWZ5tW/wWZS5T0RUwBQdXWNU1jQXABRgLd61RkixHaCAWIAJVJ8UEvLqoXoIaO4KclBAKihoSGlBP+OCHGAwyL7EDsCBDATIa4E/66hoSGFHuy8TRFaAPBcjv5IkJxSlcoOEWJHQDKzK0hOcTn6I2jJ0S13u2N5oJuPEUL+3SdzuAgMMRDgEpGhlHdspnn1LHSjpzuz3O+pmWwRxO2bOCdEiB0FAQCam5MtdNNr2pmsAoCqrW+9ioSY4EfnkNAhBgoEM7skxITa+tar0N4sUgF1/jyVGlUvLVoKUF0354QIsaPhZwu5xbN5Qi63urn6eDW7BQAWFl1OJOvRXhwSIsRAAgHwiGS9sOhyVHoY2x+sfEwmRzYYEbkEQH2nx0OEGEgIajqa3bI3sa1tTVNwPGC2BMBGVH6JSDSgvRs7RIiBCAKgiESDEZVfgia4BNpDtdfY2BgD8wXMYQIlxKAAMTOD+YLGxsYYfPtOwB/X1FZSRxOJcX5GMHQ2Qgx0CJ1BFOPaSupo6ChtCGAmAIBZnOnnzLer6zZEiH6E0oFanKm/nKlz4kOHTk44XmYZiIYjHIwYYvBAc5V5nSlrxm/YsDgvALDLmZkkxHCEi8EQgwt6cSjEcJczMxG4HOzR0dBzyEK5EWKwQYFIcxjB2AGBg31nL1wMhhhsEH5q5WAAgmpqxu4Gqd4golRY8xxiq0GVfzT6f6Y3A0TMnIMn9jFY8h5CUAqh/xxiS0EEEvrNnF0X7HmVOk0yJEhKAAxWqj/m9usGAEEpBd7DIOYpBAHW85rDIv4Qm4ZPZFW24RSKABGs2hSsujTYU4AQsJtb4WTbACKYyTjIMDTh+xaKQJJYTTFI8OS+frUQgx8kJZRtw2krIDF2FHY56+MYfsSBSI0fi+iQek1aIVBYtRbZJSuw+tmXsf6lebBbMjDTSZAQOmL35T0Knky19aPnkxBT/WHk4aIwRBeQlHAyOURHDMHEy8/HmNOPQ7xxBKAUlO1Aue2SQ1gmhGmAPYXs0v9g+f89hhX3/wnK9WDEY30VrRURCVZqAdU2NM4logNDQofoDiQl7NYsRh57KPa/9Rokd2uEk8tDlW2/VVWAOqwJubIwlLEYjEQU61+ch3lfuQG5FR/ATCfBbq+TWhOa+Z9UUz86qx2OMEMYoiPIkChvbMH4z34K+//0WqiyDa9Y0os+2jxVWDGgPJg1aZSbW/DS2V9H82tvwaxN9Tap/S3nOEe1DY3h3mkhukCTuRXjLjgNB97xXTjZPJhVxd3YGrDrQcajcNsKeOH0L6L1raUwUwm9kOxlBEPwQoSogKSAm8ujYf+PYdqProRbKG4zmQH9x+EVSrDq0jjg59fBTKegHHeLovxWgsNRuCG6QjFISuzzva/ASCehys42kzkAGRJ2aw4NB+yNiZefD7etsN3P2d3LhIvAEB1AUsDJtmHU8TMwfOYBcFqyIKN30hPCkCi3ZLD7hacjOW4sVKnc61E6JPRgRh9NGmQi7PLpj/uFEL34AkRg20V0aAMaP3EknHwBJHuXgiGhByFIkN5L2lOVhVVwbPuemKBKNtLjx2LIgfvAKxZBopf/YojgOS5GHX84jEQc6OWFYUjowQQiBgFuoUSsFIx4rGzEY2VWCm6hRDpibzsBhSHhlcpI7DIa0aH1UHbvL9xIEFS5rDOMwxugbKdXXyOcWTdIQEKwsh0CgOFHHvT2uPNOXVTzsQkZAMi8tbRmxQOP77XhpdcmQZD2ibey6o2EgGfbUJ6Hxo8f2XfWFxGU4yJSX4PUuLEorFwLM2qBvd55xZDQAx2kpYSbL1Js1NDWyVde+uLEz5+/3LXz0i0UJQDU7LFrftxZp69c8sv73n3ze7cd75XKFklJW0pqYRhwCgXISBSH/fyH2OW8k1HMZntd33b4toTQz9/L5aYhoQcwSAj2bIfAjNEnzHxz2i3fmhvfdVQxu/L9uJCSSUpN9kJJKnud+Njnv7C0vDETW3TTXcf6j/X8Xk4EIkKppQXJUSMx864fY9hB09CW3QiKir7NUFSVoPYmQg09EEEEELFTKFJ0SF1m+o3ffOLIx+583kjF3cLKdVFpWSogMwCQlCxjMa955dupvb71+cU1k8d/qMo2BdG925fwyWTn2jD+tFNw0p9/i4ZpH0OxqcmvZ+7b70+VbTht+V4ndRihBxiIiFkpUq5HY449fOGBN187J7rbyGJm5cqYNC0lLaNHW0AKyaNOnLmkddG7o4mImblLlBZSwrNtuMUSDrn+25h08X+hXGyD09YGMiWIue+iMzOEaaC0sQVtK1ZBRCxd89FLCCP0AEIgMVgp3uvSC1444U/3/V2mYm7bh2ui0rLU5jxnISV7rkfJsSNzJAS6IzNJiVImAzMex1G33YJJF56DYkszPMepRGbqelmvgRVDxqJoXbgUpQ3NEKbRqzo6jNADAETEDMApFKlml7Hr9//W12aPPf2E1c3LliUoaigZsba8NF4AXtnuohlIyxiUMxmMPewwHHTdN1Cz5+4otjSDTAkIbg/KDAhFUKIvwjSDiLDqL8+DHRcQ1KuzBkJC72CQEOw5DkEp7Hbs0W8c+ZObXkY64uVWr47KqKWUAKDUFjXHKc8jQ0TUhpfnN7LngchiZiaSEspxYOdymHL++Tj0u9fCYQfFVk3m7mhLfVEdrxgyGkFu2ftY/czLMFPxXq+4Cwm9o0AEAtgpFCgxdFhmv8u/OHvKReetaG1aF1Ebc1JGTKUACAV4AhAMqB6UADseRWrTzoYFb9SufWHuRGGZYFZCGAbKuRxitbU48vvXY7dTTkC5mIeCB2EY4E50JhAYDFIEUtw+n7YXoDwPkWQtlvzsPpQ3NsOqr+n1Yv+Q0DsARMRKKfIch0ZNm/7ukT+6YXbtxN3bWj5cGaOopciUXE00AnpsYfZsW1ippGulUu78K344087kYkYsyiQElVpbUbfbOBx9440YfsB+yLdsBAxtmXWmMqAXg/5nkJ6AK3ongirbQWzEULz38JP4z++egNX7Rf4AwkVhv4OEUK5tkxDC3u+iS5//9COPPRmtr7OzKz+MSctSgD8yEwSh4OtZAQIgPB2pA7DnEXseJceMLJU3NFuzPn7xCRvnvTnOiMeYlaL8hvWYfPoZOPPBhzFkyl7IN23QlXMdUs3682qDr7IoVIB0t3OByNCZwaH12PDqfMy/6iYI0+wzEyWM0P2FQGIUC6Ju193XHv3t62c1zpixMbP2gygEICxLqcrqSEAoBRXslyr1eCsFBdbTAuC5HhnJmGfVptyFP7xz0tI7f3+o3ZpNmIk4u6USEREO/eqV2O+yy+B6NuxC3pcY3dwa6z2Cg48djnkEyYBn8NZV9jGDPQUyJKLD6rF+9jy88pmr4WTbIOPRPulWAYCwBasfQCRYeS4pz8X4w4954/jv//hlxE2VzzRZFDOVEkq7E6QAA5rIUGBCxWlQfiuGgoJn2yI+cli5dfGy1GvfuHHG+n8u2EOYBoxolEuZDMVqa3HS/96G0YcchHymGSwYLAlMWhMzsb/JNfuvxZVNryuPoePnIE1qDt4iGGDlBd9ge0eqb8EJ04SRSsDLF7Hsnkfx5g136HeZiNlnZAZCQvc5SAjllkvCjMXLB53/xRcO+fLXF7dsXBl1lUdkSlaSAaGjsSawH5m7IbWnPAKA2t12K7z7u0fHzvnGDz5ut2biRjzGRIRiaws17DYex11/M4ZP3Rf5TBOEZUAJTUwm1mPCwXqBWTkObIrUgH8d9HksAQ8eYApY6STYj8SVMQaGBDOjtK4Ja/8xF8vueRQb5iyAVZPqn9kcIaH7BkHGz7VLqN9l/NoTv3HjrLEHH7qxad37MRk1lEt+A5xkTWIAkIAHHa3bSQ2AFBzbFpHatCOlyfOuv2WfpQ8+drBnO6YRjSjlecLO5zHpuJMx88prYdXXolTMAIb0n0svMVlwB8J2jNJAT6TW9wEo14WZTMAtlfHO7x+BTCeQGjdGt2lJgey776F10btY/9JraFuxEsI0YCQT/liwfpgLFhK696EXfmVhmBFn2klnzznsc//9FiUjXltmg4W4pSAARQqeACAYSgKAqsgKRnuUVp6OyonGUaUNCxbWvHjFtcc0L3p7jIhYkIbBrmOTWyrh2Cu/h33/6wIUi1m4ng2YAgpcITQQyBauROTg9SqfQ39eITVQWS0yGOx6iA1pwLp/zsecq7+P5reWgKT0o7JWHsp2AAAyHoOMRrSW7uOoXI2Q0L0MEkLZxYKoG9648YSv3DBr8nEnrW5evyrmsENkCfb8ZbiSvswAKlEaQIVYTIDn2kLGIl6srs557ae3T1p47/0z7Ew2bsQiTCTJKRVgWBEc9fXrMOX0T6Mt2wSWBEgCC64QmqujchCl9au0E7k6avuPBeexUhCGhJVMYeWs2Xj5iutQbGpGpDbddSCj76D0V0TujJDQvYSgEMgpFzF28v7Lz/jW7c+nG8cUWltWRUXMUgoMJRXYlxNKaN3p+YsyyPbFoIImc2LYsHJx/YbI81dfc9jKV16ZLC0TwpBMJKmczyHZMBSn3vALjN5vOnKZDSDTaF/4BTKjaiEIdI7S+rVV0JvYYUHof/Q8GLEY3HwRC269HW8/8DCkZUJYVn8MYdxqhITuBRAJ9jyHiIinzPjEa5+8+idzCk5elso5g6KGYgkoPxoyKaggSgud0vbtZu10KN2VUjt2bPGtRx4e++pNNx9T2LihxohGtQKQkvItGzF27wNw2g23IzZsCEqFLGDJ9khc5WQw6UgbuBn6dbnSYFsRFNXROZAhrotIOo3C2g14/stXYPXcfyE2pEHLiB0QfbcEoQ+9nSAS7NhFiiVrCqd89oanp59+1nsbVq+KK4MhA29ZARB6aHGQzlZCJ0wUlK7PEYBXskU0XetIKfnpL33l0KXP/G06K4+MWIzBTCBCW9N67HfKuTj6q9eB4hbK+ZyOzJtKVfgGcwePWVHFftOOG4EYumyUUGmHStQPxeqX5+D5K76Jwvr1iA8bCuW6ff9D3Q6EEXoboSUG4NhF2m3PA5Z/8gs3z24Yt2dba+bDCEUiig0FJX0BIdulhX7Lb5cegO8tO66oHT2muPatN2qe+c7Vx2x4Z/EYIxoFiJiIyHMdeLaNw87/Cg698MuwVVkv/gwBRVyJzJXXEICq2G2Bu9EuPfTx9sf0N6XrLaRlQRom5t/xS7xx9z1QnoIRjQ5IidEZIaG3AUSCPdcmZsbBx1zwypmX3vxaXuVlW6nFIMtgJQAWmtDw9TJXv+37LgcE4HoeSSk5NWJ06ZU7b50877e/Pqycy8aNaFSxUkJIA3apANOK4vgvfgf7nnYuctkNvuWnrT8FnfDgyoKyUwIFnUnt3weCx/TXynVhJZNw8kW8euOPsPihhxGtr+sX/7i3EEqOrQSRUI5dEOmaEZnjT79i9mGnXLhifcvaKEtAmiYrMAQAD8KvKAKgBEgoX2ro+l8hBJxiWcRrah12PPrjFz9z1Lsvz9pHSAkjGmVNZolirhU1Q0bizOvuwJh9D0C2eR3Ikr7+9WUDAtnA7Sls1pVzgT4mDrJ5gX7WJzJ0qSgrhWTDMKyZ9xqeu+ZbaFmxQksMzxs0ZAbCCL3FIL8/r1zK06TJRy45/wt3zE4MH1ZqzqyOCstUSgJesMgTXLHklPQTJYAWzwQo9sjzPEoPH1Vat2RR+k//8+UTm99bNsKMxYKNbghEKOYy2HP6UTj5azciMWw4iqUsYEodjX0LrrMl1yVt3V2SxCcySHeQEBHMeALL/vYkXrrphyi1tsJKpQa8Xu4OIaG3ANrF0BJj+gFnzjv3kl/MLXFeFOyMISIRpXx5wb68UMSVbB9XJUwgAM9zyLAiKjVkRHnOg3eNf+H/bj26nMvEjUiUWSkiIaA8F6V8DgefcjE+/uXrYasybLcEMoTO+lUTuQdLriOpgWpvGdCWnLAsmJEoZv/g+3jjd/fDSqV0Ndwg0MvdIZQcmwGRULZTEDWpEZmTT7l69lEnnL98fWtL1BEuSTPit3dqeUH+O7MQBKW09FBC6DJQoeCUbFEzdFSpaeWKxGPf+eKR778xZxKIYFiazEJKOHYJhhHBmV/7CaaeeA4KpQwUKQijc/2yf38MMPmig6tqhHyZQax9Zp3voOA/eJ6DSCIJN1/Ec9dfg7f++Ahi9fWAUoOWzEBI6E1C73CgyLYLYszovVde9rn7nhm+S2Pb2g3r4yJiKSkNVlCVOmKhACUBqQQ8qHZS+61MyvFo+IhdC2+9+LeRT95+7TEta1cOsWJxZgDMioQ0UCpkEU/W4YJv/wZj9z4A2Vx1Mb6vl3W2BEwMYr+7xCc1+YKFwRVSAwTB0L4xAVAM5XlINQzDh/NfwzP/czVa3luBeH091CAmcoBQcnQDQUI5blkIkjzz4Atf+a+zfjC/4Nky72YMETGVF5RyGtzBwQiyf0DgPih47BFJwenaEfYz935/yquP332Y69qmYUUU645BCGmgmM9g6Mhx+NTXfo7GyVORawsq5QJp0VVmVKRFN1VzlTqMKkuOlQJJiWiyBkueegLP3fw9lDKtiAxSvdwdwgjdAQQicNFuE8Pqx2089+Qbnz/goGNWr8tmo55UMMyIUgBIV0lUupVJBNWeuiJfCe0cwHVFMlXrWEZM3XPtWce8M//5vQwzAsOMsCYzQUiJQq4Z4yYfgvOu/jWidXXIt7VAGmanZIlfn6n3mdS9f/7bAymqtLIEkTpwPoJLlOPCiEbhlkp47uffwb//8ACkFYGVTO40ZAZCQldAJFixR57r0n4TT1r42TN+8WrtkHRpbVNLTEQtJaXO6lU1lfhyQkApPTJDZ/x0t4nHHjUMGV1cuuDlIU/c++2Za95fPMaKxFgn5BQRCYCAbMtaHHbCJfjEJT+ASy5KxWyH5tWAxgExA4nDAARTJXlCys8IUqCp269VjoNYsgalTCv+dNWlWDl/LuL1Q3QKeyeQGdUIJQc0mV23TCDBJx365dmXnHHN/DVZO1pWJUGWZNcAIFnXKvtFRF7QPEp+bYQvMRR7RFJyuqbB/usD10958am7Zzh2yTKtKDPrvm0hJFzXhuc6OPb0r+OoM7+GMhfhKRdsULuk6GLLVRfbb8qWaz8OBpRyEa9pwNq338RTP/wm1r27CNF0HZTr9PNPuX/wkY7QQYVc2c7TiCG7rzvn+BtePHSfY1d/sD6bEBGphDSZ4SdESPfyKQZ8Xmt9y3ooCxTgeo6IJ+sdy7DUXdeffczbbzy3l2FGUE1mKQ0UC1kkUw0457KfY9L0Y5ErNmuZUrX4A1Cpw0CQNAk6soNEiX82tcdxX3IAULqAKJ6sx4qX/4G//uBKFFqbEU3V7rRkBj7ChCYSyvVsIUjyYdPOnXfhJ37yWjIi3I0t2ahhRaoaVn0wgSAApTSxlYCvmAEAjrLFsKEjikvenDPkDw9cM3P1qkVaYrCWGEA7mYcM2w3nfeF27DJ5OjLZ9SDL8IuEqvREUEhUKSrySR1MzqiQGr7TQRVJovdQJcSTtXj9sfvx9E+vgxGJIppMQXk7j17uDh85yUGk02Rlp0C16ZGZc0+6cdbR00/+YGNLOcqeS1LqWgwvyPARwIamrRK6bpkDGgtoF0MQjxhaW/z9727c9/m/3znDccqWabZHZQCQ0kQuux67TzgYl3z9AURra1AoZUGm9JMlHTN+HZtX2wvxO0uNajAB7LmQpgXTiuHpn12H1/50PyKptP4z4MGTwt5WfKQIHdQtMyvsvedxCy86/bY5DTU1pebWbCRiRCrNG5WGVZ/IuuO5qqPEzwQ6blHEEw2Oa5fFgw9eNX3ea3+YLoSEEEaFzESafW25jZgx80J88rwbQFETZa8IktInb1dCV1fGMUG3anXSyQHZ/e8OnucglqhBIdOMx3/031j2r38gmqrpsF3xzo6PBKErpZ5OkRKJ+vyZx33n+ZOOOHdZptWN2OWSkNJkPzMNwC+4r6qUC0jNfke2AsNVjhhWX1d8771lNXfd+5kTV699Z4QVifuZjaDWWIBZwbYLOOroy3Da2d9DWRVhsw0YVBWNq9qjgE4d2VUd15WubaASvYN79lwk0g1YvfRNPHHLVVi99E3Ea+p3eonRGTs9oSsOBoC9Jx735jmn3PSv0cNG5pubs1HLMFXwXl5NaKAqSgvoMQPBcTgkjYhqqImU//Dk7ZP/9tzPDiuWMnHTjCrm9lbTwMmwnSLOPfdWzDz2IrTmW8CSAUkdSMyESv1H506TLpG606wM9p3xeKoOS+fOwp9+/HXkM82IptI7lb+8pdhpCR2krh23hPraxuaTjrjylY/PPHd5rg1mqZw1DBEJWvj0+f513ZFaf67guGVRm64tZ7LZyL2PffngN95+Zm9BElKanfSygUIxg1RyCC78zB2YvM8xyJWa/eKirlG5szXXLim6r2Gu3JNyYRgRGKaF2b//GWY/9HM94MW0doo09rZgp3M5NJEZtlMgU0bUwdPOef28026dl4oZzvqmbMwQkg0ZURV3LBi35aN6imxgNbvsEoExsq62uGjZmw13PnLJ8Ws3LhsWjSR0zqOKzIa0kMtvxO67HICLL7wTQ0ePR67QAlEZW9sxflDVDK6gLkNbHkFdhm6N6pww8TwXsVgKTqmIJ26/Gv/622+RqBuiveePKJmBnShCB/XKjlMiEhJ77n7Y2yfM/Oq/p005dF02Y1ueYwshzPbpsFwVjTtFaaD9Mc9zKRZJeIk4nN8+edPeT716xwzXK1umjChVJTEA7WRksuswYfdD8NXLHkIkXYu8rZ0M9p0KHZG5Y/1F1YJPVevkaqlR0cwEz7URT9VhzfJF+ONtV2DVsjeQSH/09HJ3GPSE1kQmuG6ZGIzRI/ZaefThX3j9qEM+9V65CJnPZy1TRCoxuFtCA92QWsFzHVGbTpdXrv1P6t7Hvz7jnfdf3cOQFoSQHSQG+Vum5/Ibcci0s3HuWTfDSqRQ9AoQhm/LVRUVVTKLQaF9N+1S7cNeuMNfmuc5SNUOw/uL/onf3HABCm2tiCXT8D6Cerk7DFpCtxPZJqVc1Nc1Ns848OLXTj3x8rfZA2VasxEiyaY0mKokRQcSb4LUnueQZUTVkAaj9Owrj+9631+uOqFQaolbZtzfhKf9RyZIwvHKcF0bpx37DZxywtUoo4yyKoMMUaWXu44X6JDK7q4HEO16WY8NYCSS9fj3i3/En+++BqViDlYkHkbmKgw6Qncl8pjm6fuf/e/jZ371nbpUxG5qzUeEAqQ0guCnA1xQfN/5Cbnjcdcti/qadGlDS0vswaeunfbaoiemsVJCSrODiwEAUhgo23nEojW48LQf48ADTkWm1KYJXGXLBVG5etFX3V3CVS1R3Q5LZAUigYgVx0t/+zX+cv93YVpRXZE3iPr9+gODgtABiZkVua4NZoX6+jHN0/c7+9/HHvHVd2prIuVcazniumVhGJFgqhaAroQOjnWG6+hrG9KR8qv/njXqd09+66j1TSuGRKw4utseTUoThWIGyXg9rrzwEeyxx1Q057N6RoZgKFkdibtacwC6kBpoj8iBzFDKg2FYsMwYHr37Krz89N1I1ujF30ch87e1GMCEJia/tch1HdIWVVQNH77Hh/tOOWXJ4YdftryhNlZqbSlHlFMWplGlk7shb2dStz+m4HqOqK9JlwolGL986LMz/v32U3szKzKNqFLsdeG/IU205tZh4q6H4gufvgtDho1D3s75aWw/KgeNslWERkDqqqgcLAqBrpHZ81zE4mkUss34/Z2X4+03nkM8UQulKrOWQnTCgCJ0eyRmUsqF5zmQ0kAqPaJ5jz0OXzb9gHOWTRx/UFM0Ai/bWo64TlkYMlKZbBWg87YgFVJ3Ou55ZWEZca82Zdiz5v5h17/+45aD125YNtwyo91G5SCNnctvxIx9z8ZFn/gx4sk6tDl5CFNA+aWkAaG5msCB5AA6jLUFgO4WgJ7nIpmsx/oP38UDd30ZK979J1LpIfBCvdwjdjChiTWJmZRSpJQLpTxIaSKeqMuNGDl51b5TT393//0/vSqdMmynCJlvy5vMHlnVzkVnQgOblBgEQHkugRkN9cnSuo0t8fv++NWDFi55dm8AMIxIBwej8hwkoFjBdoo47circcZRV8PxPJS53N6N3cHJ6FSTUZ08QRWpq10M0os/ZoVEoh7z5/4Rj97/TeTbmhGLp0MybwF2GKGJBCvlkuvaECRgWnE3VTOiaciQ3Zr2O/C/3h6/+8FNw4Y2FJQL0dZWNpVbFoIlVxZ71Yu8ToSufrzDMQC2WxaJWNqNR+E+/uztE2e9cteBrdk1tREzzj6hupBZCgOOW0bZzuNzn/wFTjzkfGSyRbAgvyC/c+avcxawK6mBThIjSGMTkIjV4sXn7sFD918JKxKHYVhQ6qObLNka7DBCO04J8XhdcY9JRy7ZfcLhK0eO3iszZpd9M7EoXGVDlIuu4dolARCkb71VR9oOOtn/Dnoitec5JKXJDXWR0vL3/lP7uz9+fcbS917dQwgJQ1rdRmVAkzlfbEUy0YCLTr0Vh0z5BNoKBUghwYK69ZhZ6MjLwaLPT5RUkxrouABUyoMhLUTMOB584ErMfv7XiCfq9Hnh4m+LsSMIzUq5tOfkYxd+/Mwb/zVml9FZZUM4ZchyqSzZcwggSDK484KuA6H9Y5XPN0Fq9vS+ZHXpRDmbK1vPzP75hNlz7j44X2iOW1acAe42KgMEKSTaii0YP2Y6LjrtJxjf+DHk2gqQQlcM6MEy3XjMlQlGne05fayDk0FaL1tWHOVCFg8+eDVem/cYEol6MKsBO7Z2oKJfCU0k2HGKdNBhn331M1+68dUNq1XcKbdJSZJ1z2g7iasJvDlCAx337/NrHYjZo7p0ugwBPPfS/bs9+/xPD21qXVkvpQVZVbPczX2CAGTaNuDYQy7Dhaf+LwRLlOwCDGovf6ku/6z0FmJTWz9US4321/I8B/FYGoW2VvzijrOxdNmrqEkPC/XyNqLfipOIiB2nRMNHTV59+rk3vvbhB/kkFGAakeq69R5RXTjkN1xXSK1IP+a5OiIn4wknFoP33MuP7vqPF+/cb/XaxWMAwM/2YVNk1mWfevTWZ067FSccehkc24bj2Toyd3OP7QNf9GiBYCijbpUiCKU/Bm1Wwb6XnvKQjtdh7drluOe+z2PFe/NQkx4Oz9t5e/76Gv1abUcEHHDoRQsME4o9j6wq77gnMADqVBUHdCS1p1xy2aNUOm1LAr+5+MVh/3jhF/ssXf7SJKU8mGa0S2VcZ1QnSy759C9x6D6fQFuhBGKCEF33Ja6eYgSumlzkk5qJdKG+38YK1oMRWQGKPaRjNVj45vO454HLkMtvRDJRH5J5O9FPhCYo5VEkmrJ3n3DY+kIbTMMwt36lo3tUO0gP2y0LKSWnahK2FOC3Fs8d+tQzP5r+3vvzxrueQ6YRZSmtHokM6MVfW74JI4ftic+f9UvsuetUZLN5SGF22Em4qn+1ciAoAWVFIGJABKO6AChqH8tFpKcXMaM+mcas2ffjN498FZYVQywa2nK9gX6O0FKZprVpIuvEoEYn8lY65wTgOlofm0ZUNTSki7YN+eLLv991zj9/O2XNmkW7OE5RGEYUlhljZkU9LayCSrnW3FocddAlOPeUHyBipZDNFSCl2WEP7G6vZ1S2nACx3jnCH1FbXZRPDChWMIRExIjggUevwzMv3oFoNAkiEdpyvYR+IjTrViinZLY0r4rVDW0suHZljmGHqFetkzs8A7vk+dPu4+mEE4/CbWoqR//wp5v2fvONJyZvbFoxwlMeTCMC04z7RO45KgthwHVLcD0Hnzrx+zj16KvguR7K5WLFyWj/Dro6KAC0mGBuv3E/HAfF+uSHd095iBgRCGbc9+gVePaVO1GTHKbtvdCW6zX046JQsG3n5ev/fHDCPvsf9GIuW4pYRrxrWCI9zEVAk9j2PDIMU1mRhFsTh1suQi566/lh8+Y9NOG99+btmmn9sI6IYMhIRVpsjsiA1sv5QjPSyWH43Fm/xNTJRyLfVgJAEFSll6vfNfyvg4EvgL/IC2bIKb/ZJJgM6l+rlIdkJIHWzFrc/tDnsHjFi6hNjYCnPGx2JRxiq9Cvth0zszRM56Iv/fGRCXtN3bhxfUvclJaSZDCgwJ4iZr1zqjQiKhaNuPEo3Hwe5uoPF6feWPD42EVvPjmxufn9EY5TJClNSGn14CV3RRAx2wot2GPXg3H+6bdg9zFTkGvLwxAmApVQ/WSB7OiinavP8ZnPVQPoGJrMqXgMi1f8C794+GI0Z1cjHq2BUqFe7gv0sw9N7Lo21TXssuHsz/zy6QlT9t2Yb4OpHL3usiwoKwIPALIt5cgH779e89a/n9hlxbsv797asmqIbRcMIoKUFoi0j7ClRAa0Jed5DhzXxslHX4WPH/nfMIWBUrndX66Sve0lFp087gq6SbnrcwjMDMUeapIxPDP3AfzmL1cAIFhmNNTLfYh+zxQGpDbNmP2xaZ9YMO3Ac5bX1DUWWXm0bvWS1JqVb9Z/8N68URvWLxuez22odZyi0MNbTAghtyoaV0MIA6VyDkQC551+C46ZcT5yuTKYGZJEV9JuIkpXHg/QTfRWrCCIEI9G8Mzc3+D/nvhvRMw4pDCgOCRzX2KH1HIQESulyHVLsKw4G0aszGBy7HzEdW0A2kYT0timSNzxtfQSM19oxvjdDsE5p96I3cdOQ75QgCQJqnjEHYreupEU6CB3u9yM/5hSHkzDBAnGb/96DZ6d+0skorXasgsXf32OHVo+SiQUsxLBL5pIgEjo5rntIHGAoEVKKQ9HH/5FfPLE78AQJkqlIqSQXbRxh6+7ibydSd3hOABPuYhH48jmm/Gz31+At5e/iGTcr8kIF3/9gh06lyPo0aOKq1BJSW8XkfUfBqEt34RRIyfj06f+EHtPOgqlgo2So8nc431BuxXgjnZd0PfX2Ztm6JqMdCqBd96bj7sevQxrN7yLVKIBXrj461cMkEEzvRe9pDRg2yXYdh6HHXIxzjz5+0jE0si3FSGF6GjJdXMXHf6SuiE10F5cRACUPwixtiaBWXMfxAN//SbKdh6JWG1I5h2AAULo7YcQEkp5yOU2YkjDrjj95Ntx4LRPwrZdFIqbiMrdeMzVI5qBjpE6OCWA5zewGlLioaf/F39+/iaY0kI0kgzJvIMw6AlNpBMhxVIWphnFySd8CzMPvQR1NUNRLJRAfl1zT28CHWRFJ0lRkR/+F8FDnuciFo2jZOfwm8evxXNzf42a5DAACG25HYhBTeggdZ0vNWP87ofijNN+iAnj9kOp6KFQKEJ2Jy86ReFutXI3pIZ/bqCXa9MJLPnPAvzqkc9jzfp3UJcaEUblAYBBSehAXrS1bcDQIePwqTN+jOnTPgXLsJDLFSBI6nLPTUTlTdVldCY10JHYyp9elEol8PKCJ/DbP1+BtkIzkvEGeCos+xwIGFBjDDYHXZPMKBQyiESS2G+/M3Dicd/AsCGjUMzbUErpJIl/fmcbrrqRYKs8ZgQDX0yYhoFnXroLD/31W7DMKAwjEkqMAYRBEaE1kQnFYgZEApMmHYMTT/gm9hi/P+yiQi5XgCEMCCG2TCt3KTDSxwJid34Kz3MRj8WRy7fgtvs/jzfefhqJuG5gDck8sDCgCS2EBDOjVMzC8xxM2us4HHXk5Zg48QiQAvK5IgSJLqWeAQICV2vlCjqROji/2mfmisSI48O1y3H3w1/Au/95FenUsLCzZIBiABKaIIQAM/sRWWLPSUdjv/0/hf2mnQlTChSLJRA04bvL3m1KI3d5zCc1Op3P1D5TzpACz750N/787A9RLGWRTg4NyTyAMWAI7ae94Xk2CoUMpLQwcdIxOPzIL2LixCNhCKBUKMMpqw5p656fFJt0NIKHAyZXN7VUS4x7H/483lj8FGLRdOgvDwLsUEITEYgkmBXK5TY9zDs1FFP3/xSmH3gOdt31QBgSKBVKsJk1kTeTtg7QQW5UH+sueeL/o2suoCXGuuW498F2iRGMKQsxsLFDCB3UWjhOCXY5D9OMYrfxh2DSx07A3vueiqFDG8EeYJdKcJh1VVxnDbzJJ0ePWrnzAjD4oIe9RGEYAs++eDeeCCRGKpQYgwn9TmghDNh2Hq5rY8jQcdhtjxnYZ7/TMGHiUTANwC0xivkiiAlSiK4E3QQ2GZGBHheA8IcjJpNxNLWuxaNPfBtzX38I8ViNlhhhJ/agQr8SWggDhXwzho+ajJnHfQWTppyIVKoW8IByqQynqCBI6MVesFjrRObOZO3OwajO9HUgtX+gvdxTe8tRK4I58/+Ex/56HZpbViKdHArFXigxBiH6r0lWSOTbNuCAGRfj5E/dgGQijXLRRSlf1DsNV+njnmpHqwnak7vRmdSouk6BoTwPiXgchWIWDz/yHcx+9V5EIgkk4vXhwm8Qo18ILYREsdCKg2Z+Hmecdwvcsot8rgAppS7n7MzgbiTGZq24TdRkAB2JrZQHISSSqTgWLnoejz5+DVavWYxkol73AYZkHtToc0KTkCgWM9jzY8fhjPNuQblUBhRDyk4vvam6i+pCoc1Jix7ql/UG7gqxeAy24+Dxv92Mp/7+vyACkmEh/k6DviU0EZRyEY2mcOLpN0B5CqxUpci+Qw/fVqBHaUGVtV4FyncwpCGw6J0X8OTTP8Ky5S8jkagHQCGZdyL0KaGJBErFDPaedjpGNk5A0S/prC4S6v7C7h/bqnJPAlh5IJJIpONoalqDP//lu5j3+iOQQiKZHOrLi0FTmxViC9C3hPb9st32mKGHGPrk6VYP97DI60laoOocAJUZcmBGLB5DuVzGS6/8Hk898yM0Nb3nDxIPtfLOij4lNLOCkCaGjpigJ3P6NK6upUCnyNrZitscqTtcxwzFCpFIDETA4iUv4Kmnb8KyZS8hGk0hkWgIibyTo9/G6VajcxKku4jdXYKkW1JDE9nTM6BhmQIffvg2/j7rp3j99Ue0o5EcCmYvJPNHAH1MaD1cpVzKdqy270E7d0hTd5MgCQYgEnQHCbMHw4ginoiguWU9Hn/ip5gz5z7Y5TzisRrfqguJ/FFBHy8KCcpz8MGKf2Gf/U/qdthKQNpNFt93KrzXfFZQzDCMCKLRCJqa1mHWrPswZ859aGlehVgsjXi8Nsz0fQTR5xratOJ49+3nUSpeowv2ocfPdudS9NxRwnofPwasSAymCTQ3rcNzs+7DnFfvR3PT+4hGk0gk6qBUmLb+qKJfCL161Zt47dXf4fBjL0a2NQ/DMDdpvXWuvWClvWspTUTjERCAVSsX4dWX78Hbbz2LJp/IyeQQXyeHRP4oo++bZInAyoM0LFz85T9il92nIp9rJzXQcUFIjMr2wASCZUVhWUC+rYCl77yABfMextIlL6CQb0YkmoRhRMHshfv5hQDQH4SGTrC4bgmRaBoXfulhjJswDfmcDVYuAKpKijAIAoYZgWURlALWfvgO3ln8dyx47TGs+mA+CIRINAkhzJDIIbqAahsaFbY++7z1LyQkXKcI04rjuE9ci/0PPhfRWAxKoRKppQCUBzRvXInlS1/C2289jeXvvIi2to2wzBisSAIAoKovChGiHdzfO8lCeS7K5TaMGrM3xk86AruMOxCRaBoAsGHtO1ix9CW8t3wucpm1IBKwIklIafrbBIfzlUP0DKqpH50lohR6rtDsvRckApGAXS7AcYoQ0oDwh5J7nqNJbCUgDRNAGI1DbBEYADFzziCixUR0IDP3C6HZT4aYlpYQDK6UxgUb+iilQrcixNaASZNnsQFmq8NWqf11B91IiHB9F2K7wGwJEBZ07IEOEWLQgf1C+AWCFS3e0XcTIkRvgBUtFky00K+x6G5H4hAhBgMEg8FECwV59C4rznUdBhAixKAAA0SsOEcevSsymQ/eJ8Ii32EICR1isIG1FYxFmcwH7wsACgpzfMMuzFyEGGxQujgecwD4+wRKfs73zEIdHWKwQYBZcxiawGRQzWxWap3/dSg7QgwWMADBSq0zqGY2ABLATLlhw+I2Jnra35Y4TNGFGCzwiAQz0dMbNixuA2ZKAcwGABCpP/gde6HsCDFYIPSaUP1BfzkbAoALgJJR8RyzWuHbd+HiMMRAhwKImNWKZFQ8B53udoNoLFetWlUE0f1+kUeoo0MMdOiCJKL7V61aVQQggU7j5ZLJkQ1GRC4BUF99PESIAYYg4Da7ZW9iW9uapuC4qDpBtLWt2cjgXxAJQrg4DDFw4REJYvAv2trWbESVO9ehPxUAUqlR9dKipQDVVR8PEWKAIBg91OLZPCGXW91cfVx0OlHkcqubwHxrGKVDDFB4RILAfGsut7oJnXInnaMv6f8nG7X12YUkaALrKvzQygsxEKCISLDipa3N6SnA4mAecoXQnYnqt2EtthnqS8GT9NPNhgixOSgA0NxcbKObSYndRV4PgMw0r56llLqDSBjQXnWIEDsSLpEwlFJ3ZJpXz4K26bpI4k1JCQVAGlT6pmJvIREZ3V0cIkQ/wSMiQ7G30KDSN6HJ3K1y6MnBEABUXV3jFBY0F0DUT42HrkeI/gT7Q5VLpPiglpZVC+Fzs7uTe1rsKQCypWXVQmbvS0SVNHmYRQzRX2AALhEEs/cln8ybjM7A5t0LD4CZaV79G8XqeySkiVBPh+g/uCSkqVh9L9O8+jcATGxG+m6pfDAAuLUNjb8iEpewnrK4Qza+D/GRgUskDGb169amVZfC5+DmLtpSf9kDIFqbVl3KrH7tOx/OdtxsiBA9welEZoEtNCW2lNCBeS0DUgstPzyEmjpE74EBeEJIs4rMEp2SJz1hazKADC3GRWvTqksVe98lIunXT4eWXojthQcQEZFU7H23KjJv1bTObbHggq4Wr6a+8WIS9FMCpUJdHWI7oPUyOMeKv5ZpXnUv2t2MrVIA2+MpmwCcmiEjpxHLu0nIqay8wE4Jaz9CbAkUAJCQgpW3gMn7XGbjmvnwubUtT7g9xHMAGJmNa+ZLFGcqpW4jIkFEoV8dYnPw/WXNF6XUbRLFmT6Zt8tw6I2sXyVrk65rPF4I3EIk9tLjptmFfusIs4shAH/RB5BBRGBWi5TCFdmWVc/4j28yA7il6C2iVXQ1MNmqrc9eDcLlRGJYFbEFQinyUYXS/1eIvB6M21qb0zf7VXPbpJe7Q29HzkoFVGLYsOGGZ36BQJcRieEAw6+tDuqrQ3Lv3Kj8rrUMJTCrdQy+y5XOnfn169f553VbNbet6AspUBWtq4hNdBZBTATgb8VWIXdwfihLBjcCW5cBCIBEsMUIQy1h5oe7IXKvb6DTlyQi6Jv205XjI7UN5RMAPg2gY4lotD7OwV6DwQ+k+r7CKD4wEfyeAjIKaBMZwa+OmT8E+O8A/bm1KfI0sKzsnxuUIveJadAfUbFDxAaAhoaGlIf4EQAfAeBgBvYSROn20/X3Gm6qOTBBlT152n9XijlLwCIAcwB6QaLwQlNTU67qsj6JyF3urS+fvJvXCqRFhyKT2toRuwhh7smkpjLROCiaCigwaCIR+m3LuRA9wt86DTkCLwEEIHgBMa8gFguUct5pbV37fqdrDHSUIn2O/wdMy6cSDqI62wAAAABJRU5ErkJggg==" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Aurora" />
+<meta name="theme-color" content="#0A0C12" />
+<meta name="color-scheme" content="dark" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prop-types/15.8.1/prop-types.min.js"></script>
+<script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>html,body{margin:0;background:#0A0C12;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+input,select,textarea{font-size:16px!important}
+#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#64748B;font-family:system-ui;font-size:14px}</style>
+</head>
+<body>
+<div id="boot">Caricamento di Aurora…</div>
+<div id="root"></div>
+<script type="text/babel" data-presets="env,react">
+
+// ---- Ambiente standalone (browser) ----
+const { useState, useEffect, useRef, useMemo, useCallback, memo, useDeferredValue } = React;
+const { createPortal } = ReactDOM;
+const { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar, CartesianGrid, Legend, ComposedChart, Line } = Recharts;
+const XLSX = window.XLSX;
+
+// Persistenza su localStorage con la stessa API async di window.storage
+window.storage = {
+  async get(key) {
+    const v = localStorage.getItem("aurora_" + key);
+    if (v === null) throw new Error("not found");
+    return { key, value: v };
+  },
+  async set(key, value) { localStorage.setItem("aurora_" + key, value); return { key, value }; },
+  async delete(key) { localStorage.removeItem("aurora_" + key); return { key, deleted: true }; },
+  async list(prefix = "") {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith("aurora_" + prefix)) keys.push(k.slice(7));
+    }
+    return { keys };
+  },
+};
+
+
+/* ============================================================
+   AURORA — Gestione finanze personali premium
+   Persistenza: window.storage (autosave, backup, cestino, versioning)
+   ============================================================ */
+
+const STORAGE_KEY = "aurora:data";
+const BACKUP_PREFIX = "aurora:backup:";
+const DATA_VERSION = 1;
+const eur = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(n || 0);
+const eur0 = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n || 0);
+const fmtDate = (d) => new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "short", year: "numeric" });
+const monthKey = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`; };
+const mkOf = (y, m) => `${y}-${String(m + 1).padStart(2, "0")}`;
+const parseMk = (mk) => ({ y: +mk.slice(0, 4), m: +mk.slice(5, 7) - 1 });
+const addMonthsMk = (mk, n) => { const { y, m } = parseMk(mk); const d = new Date(y, m + n, 1); return mkOf(d.getFullYear(), d.getMonth()); };
+const endOfMonthIso = (mk) => { const { y, m } = parseMk(mk); return `${y}-${String(m + 1).padStart(2, "0")}-${String(new Date(y, m + 1, 0).getDate()).padStart(2, "0")}`; };
+const labelMk = (mk) => { const { y, m } = parseMk(mk); const s = new Date(y, m, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" }); return s.charAt(0).toUpperCase() + s.slice(1); };
+const labelMkShort = (mk) => { const { y, m } = parseMk(mk); return new Date(y, m, 1).toLocaleDateString("it-IT", { month: "short", year: "2-digit" }); };
+const YEAR_MIN = 2024, YEAR_MAX = Math.max(2028, new Date().getFullYear() + 1);
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const todayISO = () => new Date().toISOString().slice(0, 10);
+
+/* ------------------ Dati di default ------------------ */
+const DEFAULT_CATEGORIES = [
+  { id: "affitto", nome: "Affitto", gruppo: "Needs", icona: "🏠", colore: "#8B9DF9" },
+  { id: "bollette", nome: "Bollette", gruppo: "Needs", icona: "💡", colore: "#6EC1E4" },
+  { id: "spesa", nome: "Spesa", gruppo: "Needs", icona: "🛒", colore: "#5EEAD4" },
+  { id: "benzina", nome: "Benzina", gruppo: "Needs", icona: "⛽", colore: "#93C5FD" },
+  { id: "assicurazione", nome: "Assicurazione", gruppo: "Needs", icona: "🛡️", colore: "#A5B4FC" },
+  { id: "salute", nome: "Salute", gruppo: "Needs", icona: "❤️", colore: "#F9A8D4" },
+  { id: "trasporti", nome: "Trasporti", gruppo: "Needs", icona: "🚆", colore: "#7DD3FC" },
+  { id: "ristoranti", nome: "Ristoranti", gruppo: "Wants", icona: "🍜", colore: "#FCA5A5" },
+  { id: "viaggi", nome: "Viaggi", gruppo: "Wants", icona: "✈️", colore: "#FDBA74" },
+  { id: "shopping", nome: "Shopping", gruppo: "Wants", icona: "🛍️", colore: "#F0ABFC" },
+  { id: "abbigliamento", nome: "Abbigliamento", gruppo: "Wants", icona: "👟", colore: "#C4B5FD" },
+  { id: "videogiochi", nome: "Videogiochi", gruppo: "Wants", icona: "🎮", colore: "#86EFAC" },
+  { id: "hobby", nome: "Hobby", gruppo: "Wants", icona: "🎾", colore: "#FDE68A" },
+  { id: "cinema", nome: "Cinema", gruppo: "Wants", icona: "🎬", colore: "#FDA4AF" },
+  { id: "etf", nome: "ETF", gruppo: "Investimenti", icona: "📈", colore: "#6EE7B7" },
+  { id: "azioni", nome: "Azioni", gruppo: "Investimenti", icona: "📊", colore: "#67E8F9" },
+  { id: "crypto", nome: "Crypto", gruppo: "Investimenti", icona: "🪙", colore: "#FBBF24" },
+  { id: "stipendio", nome: "Stipendio", gruppo: "Entrate", icona: "💼", colore: "#4ADE80" },
+  { id: "bonus", nome: "Bonus", gruppo: "Entrate", icona: "🎁", colore: "#34D399" },
+  { id: "rimborso", nome: "Rimborso", gruppo: "Entrate", icona: "↩️", colore: "#A7F3D0" },
+  { id: "freelance", nome: "Freelance", gruppo: "Entrate", icona: "🧑‍💻", colore: "#86EFAC" },
+];
+
+const ACCOUNT_TYPES = ["Conto corrente", "Carta di credito", "Carta prepagata", "Contanti", "Conto deposito", "Investimenti", "Altro"];
+const ACCOUNT_ICON_BY_TYPE = { "Conto corrente": "🏦", "Carta di credito": "💳", "Carta prepagata": "💳", "Contanti": "💵", "Conto deposito": "🏛️", "Investimenti": "📈", "Altro": "💼" };
+const DEFAULT_ACCOUNTS = [
+  { id: "cc", nome: "Conto corrente", tipo: "Conto corrente", icona: "🏦", saldoIniziale: 4200, colore: "#8B9DF9" },
+  { id: "carta", nome: "Carta prepagata", tipo: "Carta prepagata", icona: "💳", saldoIniziale: 350, colore: "#5EEAD4" },
+  { id: "contanti", nome: "Contanti", tipo: "Contanti", icona: "💵", saldoIniziale: 120, colore: "#FDE68A" },
+];
+
+function seedTransactions() {
+  const txs = [];
+  const now = new Date();
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  for (let m = 4; m >= 0; m--) {
+    const base = new Date(now.getFullYear(), now.getMonth() - m, 1);
+    const ym = (day) => new Date(base.getFullYear(), base.getMonth(), day).toISOString().slice(0, 10);
+    txs.push({ id: uid(), tipo: "entrata", importo: 1850, data: ym(27), categoria: "stipendio", conto: "cc", metodo: "Bonifico", note: "Stipendio mensile", tags: ["ricorrente"] });
+    txs.push({ id: uid(), tipo: "spesa", importo: 620, data: ym(3), categoria: "affitto", conto: "cc", metodo: "Bonifico", note: "Affitto", tags: ["ricorrente"] });
+    txs.push({ id: uid(), tipo: "spesa", importo: 55 + Math.round(Math.random() * 40), data: ym(8), categoria: "bollette", conto: "cc", metodo: "Addebito", note: "Luce e gas", tags: [] });
+    for (let i = 0; i < 4; i++) txs.push({ id: uid(), tipo: "spesa", importo: 28 + Math.round(Math.random() * 45), data: ym(4 + i * 6), categoria: "spesa", conto: pick(["cc", "carta"]), metodo: "Carta", note: "Supermercato", tags: [] });
+    txs.push({ id: uid(), tipo: "spesa", importo: 45 + Math.round(Math.random() * 35), data: ym(11), categoria: "ristoranti", conto: "carta", metodo: "Carta", note: "Cena fuori", tags: [] });
+    txs.push({ id: uid(), tipo: "spesa", importo: 30 + Math.round(Math.random() * 25), data: ym(15), categoria: "benzina", conto: "carta", metodo: "Carta", note: "Rifornimento", tags: [] });
+    txs.push({ id: uid(), tipo: "spesa", importo: 200, data: ym(28), categoria: "etf", conto: "cc", metodo: "Bonifico", note: "PAC mensile", tags: ["investimento", "ricorrente"] });
+    if (m % 2 === 0) txs.push({ id: uid(), tipo: "spesa", importo: 60 + Math.round(Math.random() * 90), data: ym(18), categoria: "shopping", conto: "carta", metodo: "Carta", note: "Acquisti online", tags: [] });
+    if (m === 1) txs.push({ id: uid(), tipo: "entrata", importo: 240, data: ym(20), categoria: "freelance", conto: "cc", metodo: "Bonifico", note: "Progetto extra", tags: [] });
+  }
+  return txs.filter((t) => new Date(t.data) <= now).sort((a, b) => b.data.localeCompare(a.data));
+}
+
+function freshData(withDemo) {
+  return {
+    version: DATA_VERSION,
+    createdAt: new Date().toISOString(),
+    transactions: withDemo ? seedTransactions() : [],
+    accounts: DEFAULT_ACCOUNTS,
+    categories: DEFAULT_CATEGORIES.map((c, i) => ({ ...c, ordine: i, sottocategorie: [] })),
+    groups: ["Needs", "Wants", "Investimenti", "Entrate"],
+    budgets: { affitto: 650, spesa: 220, ristoranti: 150, benzina: 120, shopping: 120, bollette: 110 },
+    goals: [
+      { id: uid(), nome: "Fondo emergenza", target: 5000, salvato: 2600, colore: "#5EEAD4" },
+      { id: uid(), nome: "Toyota GR86", target: 12000, salvato: 3800, colore: "#8B9DF9" },
+    ],
+    trash: [],
+    settings: { theme: "dark", onboarded: false },
+    saveCount: 0,
+  };
+}
+
+/* ============================================================
+   DATA LAYER
+   models/  → SHEET_SCHEMA: mapping entità ⇄ righe del foglio
+   services/→ googleSheetsService: trasporto HTTP + errori
+   repositories/ → DataProvider astratto, LocalProvider, GoogleSheetsProvider
+   I componenti non chiamano MAI direttamente le API: parlano col repository.
+   Per sostituire Sheets con Firebase/Supabase/Postgres basta scrivere
+   un nuovo provider che implementi la stessa interfaccia (read/write/ping).
+   ============================================================ */
+
+/**
+ * @typedef {Object} Transazione
+ * @property {string} id
+ * @property {'spesa'|'entrata'|'trasferimento'} tipo
+ * @property {number} importo
+ * @property {string} data           ISO yyyy-mm-dd
+ * @property {string|null} categoria
+ * @property {string} [sottocategoria]
+ * @property {string} conto
+ * @property {string} [contoDest]
+ * @property {string} [metodo]
+ * @property {string} [note]
+ * @property {string[]} tags
+ * @property {string} [deletedAt]    soft delete (cestino)
+ *
+ * @typedef {Object} Conto
+ * @property {string} id @property {string} nome @property {string} tipo
+ * @property {string} icona @property {string} colore @property {number} saldoIniziale
+ *
+ * @typedef {Object} Categoria
+ * @property {string} id @property {string} nome @property {string} gruppo
+ * @property {string} icona @property {string} colore
+ * @property {string[]} sottocategorie @property {number} ordine
+ *
+ * @typedef {Object} Obiettivo
+ * @property {string} id @property {string} nome @property {number} target
+ * @property {number} salvato @property {string} colore
+ *
+ * @typedef {Object} AppState
+ * @property {Transazione[]} transactions @property {Conto[]} accounts
+ * @property {Categoria[]} categories @property {Record<string,number>} budgets
+ * @property {Obiettivo[]} goals @property {string[]} groups
+ */
+
+const n = (v) => { const x = Number(String(v ?? "").replace(/\s/g, "").replace(",", ".")); return Number.isFinite(x) ? x : 0; };
+const s = (v) => (v == null ? "" : String(v));
+
+/** Schema dei fogli: ogni entità sa come diventare righe e come tornare oggetti. */
+const SHEET_SCHEMA = {
+  transactions: {
+    sheet: "Movimenti",
+    headers: ["ID", "Data", "Tipo", "Categoria", "Sottocategoria", "Importo", "Conto", "ContoDestinazione", "Metodo", "Descrizione", "Tag", "EliminatoIl"],
+    pack: (st) => st.transactions.map((t) => [t.id, t.data, t.tipo, s(t.categoria), s(t.sottocategoria), t.importo, s(t.conto), s(t.contoDest), s(t.metodo), s(t.note), (t.tags || []).join("|"), s(t.deletedAt)]),
+    unpack: (rows) => rows.filter((r) => s(r[0])).map((r) => {
+      const t = { id: s(r[0]), data: s(r[1]).slice(0, 10), tipo: s(r[2]) || "spesa", categoria: s(r[3]) || null, sottocategoria: s(r[4]), importo: n(r[5]), conto: s(r[6]), contoDest: s(r[7]) || undefined, metodo: s(r[8]), note: s(r[9]), tags: s(r[10]) ? s(r[10]).split("|").filter(Boolean) : [] };
+      if (s(r[11])) t.deletedAt = s(r[11]);
+      return t;
+    }),
+  },
+  accounts: {
+    sheet: "Conti",
+    headers: ["ID", "Nome", "Tipo", "Icona", "Colore", "SaldoIniziale"],
+    pack: (st) => st.accounts.map((a) => [a.id, a.nome, a.tipo, a.icona, a.colore, a.saldoIniziale]),
+    unpack: (rows) => rows.filter((r) => s(r[0])).map((r) => ({ id: s(r[0]), nome: s(r[1]), tipo: s(r[2]) || "Altro", icona: s(r[3]) || "💼", colore: s(r[4]) || "#8B9DF9", saldoIniziale: n(r[5]) })),
+  },
+  categories: {
+    sheet: "Categorie",
+    headers: ["ID", "Nome", "Gruppo", "Icona", "Colore", "Sottocategorie", "Ordine"],
+    pack: (st) => st.categories.map((c) => [c.id, c.nome, c.gruppo, c.icona, c.colore, (c.sottocategorie || []).join("|"), c.ordine]),
+    unpack: (rows) => rows.filter((r) => s(r[0])).map((r, i) => ({ id: s(r[0]), nome: s(r[1]), gruppo: s(r[2]) || "Wants", icona: s(r[3]) || "✨", colore: s(r[4]) || "#8B9DF9", sottocategorie: s(r[5]) ? s(r[5]).split("|").filter(Boolean) : [], ordine: r[6] === "" || r[6] == null ? i : n(r[6]) })),
+  },
+  budgets: {
+    sheet: "Budget",
+    headers: ["ID", "Categoria", "BudgetMensile"],
+    pack: (st) => Object.entries(st.budgets || {}).map(([k, v]) => [k, k, v]),
+    unpack: (rows) => { const o = {}; rows.filter((r) => s(r[0])).forEach((r) => { const v = n(r[2]); if (v > 0) o[s(r[0])] = v; }); return o; },
+  },
+  goals: {
+    sheet: "Obiettivi",
+    headers: ["ID", "Nome", "Target", "Salvato", "Colore"],
+    pack: (st) => (st.goals || []).map((g) => [g.id, g.nome, g.target, g.salvato, g.colore]),
+    unpack: (rows) => rows.filter((r) => s(r[0])).map((r) => ({ id: s(r[0]), nome: s(r[1]), target: n(r[2]), salvato: n(r[3]), colore: s(r[4]) || "#5EEAD4" })),
+  },
+  groups: {
+    sheet: "Gruppi",
+    headers: ["Nome"],
+    pack: (st) => (st.groups || []).map((g) => [g]),
+    unpack: (rows) => rows.map((r) => s(r[0])).filter(Boolean),
+  },
+};
+const SCHEMA_KEYS = Object.keys(SHEET_SCHEMA);
+
+/* ---------------- services/googleSheetsService ---------------- */
+class SyncError extends Error {
+  constructor(message, { retriable = true, hint = "" } = {}) { super(message); this.name = "SyncError"; this.retriable = retriable; this.hint = hint; }
+}
+
+const googleSheetsService = {
+  /** Chiamata all'endpoint Apps Script. text/plain evita il preflight CORS. */
+  async call(url, payload, { timeout = 20000 } = {}) {
+    if (!url || !/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) {
+      throw new SyncError("URL dell'app web non valido.", { retriable: false, hint: "Deve iniziare con https://script.google.com/macros/s/…" });
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      throw new SyncError("Nessuna connessione a internet.", { hint: "Le modifiche restano salvate in locale e verranno inviate al ritorno online." });
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeout);
+    let res;
+    try {
+      res = await fetch(url, { method: "POST", body: JSON.stringify(payload), headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow", signal: ctrl.signal });
+    } catch (e) {
+      clearTimeout(timer);
+      if (e.name === "AbortError") throw new SyncError("Tempo scaduto: il foglio non ha risposto in tempo.", { hint: "Riprova tra qualche istante." });
+      throw new SyncError("Impossibile raggiungere il foglio.", { hint: "Verifica la connessione e che l'app web sia pubblicata per \"Chiunque\"." });
+    }
+    clearTimeout(timer);
+    if (res.status === 401 || res.status === 403) throw new SyncError("Accesso negato dallo script.", { retriable: false, hint: "Ripubblica l'app web con accesso \"Chiunque\" e verifica il token." });
+    if (res.status === 404) throw new SyncError("Endpoint non trovato.", { retriable: false, hint: "Controlla l'URL: forse lo script è stato ripubblicato con un nuovo indirizzo." });
+    if (res.status === 429) throw new SyncError("Troppe richieste: limite di Google raggiunto.", { hint: "Attendi un minuto e riprova." });
+    if (!res.ok) throw new SyncError(`Errore del server (${res.status}).`);
+    const text = await res.text();
+    let json;
+    try { json = JSON.parse(text); } catch { throw new SyncError("Risposta non valida dallo script.", { retriable: false, hint: "Di solito significa che l'app web chiede il login: ripubblicala con accesso \"Chiunque\"." }); }
+    if (json.ok === false) throw new SyncError(json.error || "Lo script ha segnalato un errore.", { retriable: false, hint: json.hint || "" });
+    return json;
+  },
+  read: (cfg) => googleSheetsService.call(cfg.url, { action: "read", token: cfg.token, sheets: SCHEMA_KEYS.map((k) => SHEET_SCHEMA[k].sheet) }),
+  write: (cfg, sheets) => googleSheetsService.call(cfg.url, { action: "write", token: cfg.token, sheets }, { timeout: 30000 }),
+  ping: (cfg) => googleSheetsService.call(cfg.url, { action: "ping", token: cfg.token }, { timeout: 12000 }),
+};
+
+/* ---------------- repositories/ ---------------- */
+/** Interfaccia astratta: qualsiasi backend futuro implementa questi metodi. */
+class DataProvider {
+  get id() { return "abstract"; }
+  async read() { throw new Error("not implemented"); }   // → AppState | null
+  async write(_state) { throw new Error("not implemented"); }
+  async ping() { throw new Error("not implemented"); }
+}
+
+/** Storage del browser: sempre attivo, è la fonte di verità offline. */
+class LocalProvider extends DataProvider {
+  get id() { return "local"; }
+  async read() { try { const r = await window.storage.get(STORAGE_KEY); return r?.value ? JSON.parse(r.value) : null; } catch { return null; } }
+  async write(state) { await window.storage.set(STORAGE_KEY, JSON.stringify(state)); return true; }
+  async ping() { return true; }
+}
+
+/** Google Sheets via Apps Script: lettura e scrittura complete. */
+class GoogleSheetsProvider extends DataProvider {
+  constructor(cfg) { super(); this.cfg = cfg; }
+  get id() { return "sheets"; }
+  async ping() { const r = await googleSheetsService.ping(this.cfg); return { ok: true, title: r.title || "" }; }
+  /** @returns {Promise<AppState|null>} null se il foglio è ancora vuoto */
+  async read() {
+    const res = await googleSheetsService.read(this.cfg);
+    const sheets = res.sheets || {};
+    const out = {};
+    let totalRows = 0;
+    SCHEMA_KEYS.forEach((k) => {
+      const def = SHEET_SCHEMA[k];
+      const raw = sheets[def.sheet] || [];
+      const body = raw.length && String(raw[0][0]).toLowerCase() === String(def.headers[0]).toLowerCase() ? raw.slice(1) : raw;
+      totalRows += body.length;
+      out[k] = def.unpack(body);
+    });
+    return totalRows === 0 ? null : out;
+  }
+  async write(state) {
+    const sheets = SCHEMA_KEYS.map((k) => { const def = SHEET_SCHEMA[k]; return { name: def.sheet, rows: [def.headers, ...def.pack(state)] }; });
+    const r = await googleSheetsService.write(this.cfg, sheets);
+    return r.ts || new Date().toISOString();
+  }
+}
+
+/** Repository: unico punto di accesso ai dati per tutta l'app. */
+class FinanceRepository {
+  constructor() { this.local = new LocalProvider(); this.remote = null; }
+  setRemote(cfg) { this.remote = cfg?.enabled && cfg?.url ? new GoogleSheetsProvider(cfg) : null; }
+  get hasRemote() { return !!this.remote; }
+  loadLocal() { return this.local.read(); }
+  saveLocal(state) { return this.local.write(state); }
+  pull() { if (!this.remote) throw new SyncError("Sincronizzazione non configurata.", { retriable: false }); return this.remote.read(); }
+  push(state) { if (!this.remote) throw new SyncError("Sincronizzazione non configurata.", { retriable: false }); return this.remote.write(state); }
+  ping() { if (!this.remote) throw new SyncError("Sincronizzazione non configurata.", { retriable: false }); return this.remote.ping(); }
+}
+const repository = new FinanceRepository();
+
+/** Estrae dallo stato completo solo le collezioni sincronizzabili. */
+const syncableState = (d) => ({ transactions: d.transactions, accounts: d.accounts, categories: d.categories, budgets: d.budgets, goals: d.goals, groups: d.groups });
+
+const SYNC_CFG_KEY = "aurora:sync";
+const DEFAULT_SYNC_CFG = { enabled: false, url: "", token: "", autoPush: true, lastSync: null };
+
+/** Codice Apps Script da incollare (mostrato in Impostazioni). */
+const APPS_SCRIPT_CODE = `// ===== Aurora · backend Google Sheets =====
+// 1. Apri il tuo foglio → Estensioni → Apps Script
+// 2. Incolla questo codice, sostituisci il TOKEN con una parola tua
+// 3. Distribuisci → Nuova distribuzione → Tipo: App web
+//    Esegui come: Me · Chi ha accesso: Chiunque
+// 4. Copia l'URL e incollalo in Aurora → Impostazioni
+
+const TOKEN = 'cambia-questo-token';
+
+function doPost(e) {
+  try {
+    const req = JSON.parse(e.postData.contents);
+    if (req.token !== TOKEN) return out({ ok: false, error: 'Token non corrispondente' });
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (req.action === 'ping') return out({ ok: true, title: ss.getName() });
+
+    if (req.action === 'read') {
+      const sheets = {};
+      (req.sheets || []).forEach(function (name) {
+        const sh = ss.getSheetByName(name);
+        sheets[name] = sh && sh.getLastRow() > 0
+          ? sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getDisplayValues()
+          : [];
+      });
+      return out({ ok: true, sheets: sheets });
+    }
+
+    if (req.action === 'write') {
+      (req.sheets || []).forEach(function (s) {
+        let sh = ss.getSheetByName(s.name) || ss.insertSheet(s.name);
+        sh.clear();
+        if (s.rows && s.rows.length) {
+          sh.getRange(1, 1, s.rows.length, s.rows[0].length).setValues(s.rows);
+          sh.setFrozenRows(1);
+          sh.getRange(1, 1, 1, s.rows[0].length).setFontWeight('bold');
+        }
+      });
+      return out({ ok: true, ts: new Date().toISOString() });
+    }
+    return out({ ok: false, error: 'Azione sconosciuta' });
+  } catch (err) {
+    return out({ ok: false, error: String(err) });
+  }
+}
+
+function out(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+/* ------------------ Numeri animati ------------------ */
+function useCountUp(value, duration = 900) {
+  const [display, setDisplay] = useState(value);
+  const prev = useRef(value);
+  useEffect(() => {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { setDisplay(value); prev.current = value; return; }
+    const from = prev.current, to = value, start = performance.now();
+    let raf;
+    const tick = (t) => {
+      const p = Math.min(1, (t - start) / duration);
+      const e = 1 - Math.pow(1 - p, 3);
+      setDisplay(from + (to - from) * e);
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else prev.current = to;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, duration]);
+  return display;
+}
+
+const CountEur = ({ value, cls }) => {
+  const v = useCountUp(value);
+  return <span className={cls}>{eur(v)}</span>;
+};
+
+/* ------------------ UI primitives ------------------ */
+const Card = ({ children, className = "", delay = 0, hover = true }) => (
+  <div className={`glass rounded-2xl ${hover ? "card-hover" : ""} ${className}`} style={{ animation: `fadeUp .55s cubic-bezier(.22,1,.36,1) both`, animationDelay: `${delay}ms` }}>
+    {children}
+  </div>
+);
+
+const Chip = ({ children, tone = "muted" }) => {
+  const tones = {
+    up: "text-emerald-300 bg-emerald-400/10 border-emerald-400/20",
+    down: "text-rose-300 bg-rose-400/10 border-rose-400/20",
+    muted: "text-slate-300 bg-white/5 border-white/10",
+  };
+  return <span className={`text-xs px-2 py-0.5 rounded-full border ${tones[tone]}`}>{children}</span>;
+};
+
+function Modal({ open, onClose, title, children, wide }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ animation: "fadeIn .2s both" }}>
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className={`relative glass-strong rounded-2xl w-full ${wide ? "max-w-2xl" : "max-w-md"} p-6 max-h-[85vh] overflow-y-auto`} style={{ animation: "popIn .3s cubic-bezier(.22,1,.36,1) both" }}>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-display text-lg text-white">{title}</h3>
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 transition-all hover:rotate-90">✕</button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const Spinner = ({ size = 12 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className="shrink-0" style={{ animation: "spin .8s linear infinite" }}>
+    <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity=".2" />
+    <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+  </svg>
+);
+
+const Input = (props) => <input {...props} className={`w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 outline-none hover:border-white/20 focus:border-indigo-400/60 focus:bg-white/[0.07] focus:ring-2 focus:ring-indigo-400/15 transition-all ${props.className || ""}`} />;
+const Select = (props) => <select {...props} className={`w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white outline-none hover:border-white/20 focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-400/15 transition-all [&>option]:bg-slate-900 ${props.className || ""}`} />;
+const Label = ({ children }) => <label className="block text-xs uppercase tracking-wider text-slate-400 mb-1.5">{children}</label>;
+const BtnPrimary = ({ children, ...p }) => <button {...p} className={`btn-shine relative overflow-hidden px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-400 via-violet-400 to-indigo-400 bg-[length:200%_100%] text-slate-950 text-sm font-semibold hover:bg-[position:100%_0] active:scale-[.97] transition-all duration-300 shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 ${p.className || ""}`}>{children}</button>;
+const BtnGhost = ({ children, ...p }) => <button {...p} className={`px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-slate-200 text-sm hover:bg-white/10 hover:border-white/20 active:scale-[.97] transition-all ${p.className || ""}`}>{children}</button>;
+
+/* ------------------ Logo Aurora ------------------ */
+const LOGO_GRAD = ["#8B9DF9", "#A78BFA", "#5EEAD4"];
+function Logo({ size = 32, tile = true }) {
+  const id = useRef("lg" + Math.random().toString(36).slice(2, 7)).current;
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Aurora">
+      <defs>
+        <linearGradient id={id + "a"} x1="8" y1="36" x2="42" y2="10" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={LOGO_GRAD[0]} />
+          <stop offset="55%" stopColor={LOGO_GRAD[1]} />
+          <stop offset="100%" stopColor={LOGO_GRAD[2]} />
+        </linearGradient>
+        <linearGradient id={id + "b"} x1="8" y1="30" x2="34" y2="12" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={LOGO_GRAD[0]} stopOpacity=".55" />
+          <stop offset="100%" stopColor={LOGO_GRAD[2]} stopOpacity=".55" />
+        </linearGradient>
+      </defs>
+      {tile && <rect x="1" y="1" width="46" height="46" rx="12" fill="#10131C" stroke="rgba(255,255,255,.09)" />}
+      <path d="M9 35 C 18 32, 24 24, 39 13" stroke={`url(#${id}a)`} strokeWidth="4" strokeLinecap="round" />
+      <path d="M9 27 C 16 25.5, 21 20, 30 14" stroke={`url(#${id}b)`} strokeWidth="3" strokeLinecap="round" />
+      <circle cx="39" cy="13" r="3" fill={LOGO_GRAD[2]} />
+      <circle cx="39" cy="13" r="6" fill={LOGO_GRAD[2]} opacity=".18" />
+    </svg>
+  );
+}
+const FAVICON_SVG = `<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="a" x1="8" y1="36" x2="42" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8B9DF9"/><stop offset="55%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#5EEAD4"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="#10131C"/><path d="M9 35 C 18 32, 24 24, 39 13" stroke="url(#a)" stroke-width="4.5" stroke-linecap="round"/><path d="M9 27 C 16 25.5, 21 20, 30 14" stroke="url(#a)" stroke-width="3" stroke-linecap="round" opacity=".55"/><circle cx="39" cy="13" r="3.2" fill="#5EEAD4"/></svg>`;
+
+/* ------------------ Tooltip grafici ------------------ */
+const ChartTip = ({ active, payload, label }) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-xl px-3.5 py-2.5 text-xs border border-indigo-300/20 shadow-2xl shadow-indigo-950/60" style={{ background: "rgba(14,17,26,0.96)", backdropFilter: "blur(16px)" }}>
+      <div className="text-slate-400 mb-1.5 font-medium tracking-wide">{label}</div>
+      {payload.map((p, i) => (
+        <div key={i} className="flex items-center gap-2 text-white py-0.5">
+          <span className="w-2 h-2 rounded-full shadow-sm" style={{ background: p.color || p.fill, boxShadow: `0 0 6px ${p.color || p.fill}66` }} />
+          <span className="text-slate-300">{p.name}</span>
+          <b className="ml-auto pl-3 tabular-nums">{eur(p.value)}</b>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/* ============================================================ */
+function App() {
+  const [data, setData] = useState(null);
+  const [loaded, setLoaded] = useState(false);
+  const [page, setPage] = useState("dashboard");
+  const [saveState, setSaveState] = useState("saved");
+  const [toast, setToast] = useState(null);
+  const [txModal, setTxModal] = useState(null); // null | {} | tx
+  const [catEditor, setCatEditor] = useState(null); // null | {cat?, prefillName?, prefillGroup?, onDone?}
+  const [confirmDlg, setConfirmDlg] = useState(null); // {msg, onOk}
+  const [palette, setPalette] = useState(false);
+  const [syncCfg, setSyncCfg] = useState(DEFAULT_SYNC_CFG);
+  const [syncState, setSyncState] = useState("idle"); // idle | pulling | pushing | ok | error
+  const [syncError, setSyncError] = useState(null);
+  const [pendingPush, setPendingPush] = useState(false);
+  const saveTimer = useRef(null);
+  const pushTimer = useRef(null);
+  const skipSave = useRef(true);
+  const skipPush = useRef(true);
+
+  const notify = useCallback((msg) => { setToast(msg); setTimeout(() => setToast(null), 2600); }, []);
+
+  /* favicon dinamica dal logo — deve stare PRIMA di qualsiasi early return */
+  useEffect(() => {
+    try {
+      const link = document.querySelector("link[rel~='icon']") || document.createElement("link");
+      link.rel = "icon";
+      link.href = "data:image/svg+xml," + encodeURIComponent(FAVICON_SVG);
+      document.head.appendChild(link);
+    } catch {}
+  }, []);
+
+  /* ---------- Normalizzazione / migrazioni ---------- */
+  const normalize = useCallback((d) => {
+    if (!d.trash) d.trash = [];
+    if (!d.settings) d.settings = { theme: "dark", onboarded: false };
+    if (!d.groups || !d.groups.length) d.groups = [...new Set((d.categories || []).map((c) => c.gruppo))];
+    (d.categories || []).forEach((c, i) => { if (c.ordine == null) c.ordine = i; if (!c.sottocategorie) c.sottocategorie = []; });
+    (d.accounts || []).forEach((a) => { if (!a.icona) a.icona = ACCOUNT_ICON_BY_TYPE[a.tipo] || "💼"; });
+    if (!d.budgets) d.budgets = {};
+    if (!d.goals) d.goals = [];
+    return d;
+  }, []);
+
+  /* ---------- Caricamento: locale subito, poi pull dal foglio ---------- */
+  useEffect(() => {
+    (async () => {
+      /* 1. configurazione sync */
+      let cfg = DEFAULT_SYNC_CFG;
+      try { const r = await window.storage.get(SYNC_CFG_KEY); if (r?.value) cfg = { ...DEFAULT_SYNC_CFG, ...JSON.parse(r.value) }; } catch {}
+      setSyncCfg(cfg);
+      repository.setRemote(cfg);
+
+      /* 2. dati locali (istantanei, funzionano offline) */
+      let d = await repository.loadLocal();
+      if (!d) { d = freshData(true); await repository.saveLocal(d); }
+      d = normalize(d);
+      setData(d);
+      if (d.settings?.lastDashboardMonth) setSelMonth(d.settings.lastDashboardMonth);
+      setTimeout(() => setLoaded(true), 150);
+
+      /* 3. pull dal foglio: il remoto è la fonte di verità condivisa */
+      if (repository.hasRemote) {
+        setSyncState("pulling");
+        try {
+          const remote = await repository.pull();
+          if (remote) {
+            const merged = normalize({ ...d, ...remote });
+            setData(merged);
+            await repository.saveLocal(merged);
+            setSyncState("ok"); setSyncError(null);
+          } else {
+            /* foglio vuoto → lo inizializzo coi dati locali */
+            const ts = await repository.push(syncableState(d));
+            setSyncState("ok"); setSyncError(null);
+            const next = { ...cfg, lastSync: ts };
+            setSyncCfg(next);
+            try { await window.storage.set(SYNC_CFG_KEY, JSON.stringify(next)); } catch {}
+            notify("Foglio inizializzato con i tuoi dati");
+          }
+        } catch (e) {
+          setSyncState("error");
+          setSyncError({ message: e.message, hint: e.hint || "", retriable: e.retriable !== false });
+        } finally { skipPush.current = true; }
+      }
+    })();
+  }, []); // eslint-disable-line
+
+  /* ---------- Config sync ---------- */
+  const saveSyncCfg = useCallback(async (cfg) => {
+    setSyncCfg(cfg);
+    repository.setRemote(cfg);
+    try { await window.storage.set(SYNC_CFG_KEY, JSON.stringify(cfg)); } catch {}
+  }, []);
+
+  /* ---------- Push / Pull manuali ---------- */
+  const pushNow = useCallback(async (state, silent) => {
+    if (!repository.hasRemote || !state) return;
+    setSyncState("pushing");
+    try {
+      const ts = await repository.push(syncableState(state));
+      setSyncState("ok"); setSyncError(null); setPendingPush(false);
+      setSyncCfg((c) => { const next = { ...c, lastSync: ts }; window.storage.set(SYNC_CFG_KEY, JSON.stringify(next)).catch(() => {}); return next; });
+      if (!silent) notify("Foglio aggiornato");
+    } catch (e) {
+      setSyncState("error"); setPendingPush(true);
+      setSyncError({ message: e.message, hint: e.hint || "", retriable: e.retriable !== false });
+      if (!silent) notify("Sincronizzazione non riuscita");
+    }
+  }, [notify]);
+
+  const pullNow = useCallback(async () => {
+    if (!repository.hasRemote) { notify("Configura prima il collegamento in Impostazioni"); return; }
+    setSyncState("pulling");
+    try {
+      const remote = await repository.pull();
+      if (!remote) { notify("Il foglio è vuoto: invia prima i tuoi dati"); setSyncState("ok"); return; }
+      setData((d) => { const merged = normalize({ ...d, ...remote }); repository.saveLocal(merged); return merged; });
+      skipPush.current = true;
+      setSyncState("ok"); setSyncError(null); setPendingPush(false);
+      notify("Dati aggiornati dal foglio");
+    } catch (e) {
+      setSyncState("error");
+      setSyncError({ message: e.message, hint: e.hint || "", retriable: e.retriable !== false });
+      notify("Lettura dal foglio non riuscita");
+    }
+  }, [notify, normalize]);
+
+  /* ---------- Autosave + backup rotativi ---------- */
+  useEffect(() => {
+    if (!data) return;
+    if (skipSave.current) { skipSave.current = false; return; }
+    setSaveState("saving");
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(async () => {
+      try {
+        const next = { ...data, saveCount: (data.saveCount || 0) + 1, savedAt: new Date().toISOString() };
+        await window.storage.set(STORAGE_KEY, JSON.stringify(next));
+        if (next.saveCount % 8 === 0) {
+          const slot = Math.floor(next.saveCount / 8) % 5;
+          await window.storage.set(BACKUP_PREFIX + slot, JSON.stringify({ ts: new Date().toISOString(), data: next }));
+        }
+        setSaveState("saved");
+      } catch { setSaveState("error"); }
+    }, 600);
+    return () => clearTimeout(saveTimer.current);
+  }, [data]);
+
+  /* ---------- Auto-push su Google Sheets (debounce) ---------- */
+  useEffect(() => {
+    if (!data || !loaded) return;
+    if (skipPush.current) { skipPush.current = false; return; }
+    if (!repository.hasRemote || !syncCfg.autoPush) return;
+    setPendingPush(true);
+    clearTimeout(pushTimer.current);
+    pushTimer.current = setTimeout(() => pushNow(data, true), 2500);
+    return () => clearTimeout(pushTimer.current);
+  }, [data, loaded, syncCfg.autoPush, syncCfg.url, pushNow]);
+
+  /* ---------- Ritorno online: riprova automaticamente ---------- */
+  useEffect(() => {
+    const onOnline = () => { if (pendingPush && repository.hasRemote) pushNow(data, true); };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [pendingPush, data, pushNow]);
+
+  const update = (fn) => setData((d) => fn(structuredClone(d)));
+
+  /* ---------- Derivati ---------- */
+  const txs = useMemo(() => (data ? data.transactions.filter((t) => !t.deletedAt) : []), [data]);
+  const catById = useMemo(() => Object.fromEntries((data?.categories || []).map((c) => [c.id, c])), [data]);
+  const accById = useMemo(() => Object.fromEntries((data?.accounts || []).map((a) => [a.id, a])), [data]);
+
+  const balances = useMemo(() => {
+    const b = {};
+    (data?.accounts || []).forEach((a) => (b[a.id] = a.saldoIniziale));
+    const has = (id) => Object.prototype.hasOwnProperty.call(b, id);
+    txs.forEach((t) => {
+      if (t.tipo === "entrata") { if (has(t.conto)) b[t.conto] += t.importo; }
+      else if (t.tipo === "spesa") { if (has(t.conto)) b[t.conto] -= t.importo; }
+      else if (t.tipo === "trasferimento") { if (has(t.conto)) b[t.conto] -= t.importo; if (has(t.contoDest)) b[t.contoDest] += t.importo; }
+    });
+    return b;
+  }, [txs, data]);
+
+  const patrimonio = useMemo(() => Object.values(balances).reduce((s, v) => s + v, 0), [balances]);
+  const investito = useMemo(() => txs.filter((t) => t.tipo === "spesa" && catById[t.categoria]?.gruppo === "Investimenti").reduce((s, t) => s + t.importo, 0), [txs, catById]);
+
+  const nowMk = monthKey(new Date());
+  const [selMonth, setSelMonth] = useState(nowMk);
+  const isCurrentMonth = selMonth === nowMk;
+
+  /* memorizza l'ultimo periodo visualizzato */
+  useEffect(() => {
+    if (!loaded || !data) return;
+    if (data.settings.lastDashboardMonth !== selMonth) update((d) => { d.settings.lastDashboardMonth = selMonth; return d; });
+  }, [selMonth, loaded]); // eslint-disable-line
+  const monthStats = useCallback((mk) => {
+    const mt = txs.filter((t) => monthKey(t.data) === mk);
+    const entrate = mt.filter((t) => t.tipo === "entrata").reduce((s, t) => s + t.importo, 0);
+    const uscite = mt.filter((t) => t.tipo === "spesa" && catById[t.categoria]?.gruppo !== "Investimenti").reduce((s, t) => s + t.importo, 0);
+    const inv = mt.filter((t) => t.tipo === "spesa" && catById[t.categoria]?.gruppo === "Investimenti").reduce((s, t) => s + t.importo, 0);
+    return { entrate, uscite, inv, risparmio: entrate - uscite - inv, mt };
+  }, [txs, catById]);
+  const cur = monthStats(selMonth);
+  const prev = monthStats(addMonthsMk(selMonth, -1));
+
+  const base0 = useMemo(() => (data?.accounts || []).reduce((s, a) => s + a.saldoIniziale, 0), [data]);
+  const patAt = useCallback((iso) => base0 + txs.filter((t) => t.data <= iso).reduce((s, t) => s + (t.tipo === "entrata" ? t.importo : t.tipo === "spesa" ? -t.importo : 0), 0), [base0, txs]);
+  const anchorIso = isCurrentMonth ? todayISO() : endOfMonthIso(selMonth);
+  const patrimonioShown = isCurrentMonth ? patrimonio : patAt(anchorIso);
+
+  const wealthSeries = useCallback((days, endIso) => {
+    const start0 = (data?.accounts || []).reduce((s, a) => s + a.saldoIniziale, 0);
+    const events = [...txs]
+      .sort((a, b) => a.data.localeCompare(b.data))
+      .map((t) => ({ d: t.data, delta: t.tipo === "entrata" ? t.importo : t.tipo === "spesa" ? -t.importo : 0 }));
+    const end = new Date(endIso + "T12:00:00");
+    const out = [];
+    let run = start0, ei = 0;
+    for (let i = days; i >= 0; i--) {
+      const d = new Date(end); d.setDate(d.getDate() - i);
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      while (ei < events.length && events[ei].d <= iso) run += events[ei++].delta;
+      out.push({ giorno: d.toLocaleDateString("it-IT", { day: "2-digit", month: "short" }), iso, valore: Math.round(run) });
+    }
+    return out.filter((_, i) => days <= 40 || i % Math.ceil(days / 40) === 0 || i === out.length - 1);
+  }, [txs, data]);
+
+  const [chartRange, setChartRange] = useState(30);
+  const series = useMemo(() => wealthSeries(chartRange, anchorIso), [wealthSeries, chartRange, anchorIso]);
+  const deltaMese = cur.risparmio + cur.inv;
+
+  /* ---------- Insight ---------- */
+  const insights = useMemo(() => {
+    const out = [];
+    const spendBy = (stats) => {
+      const m = {};
+      stats.mt.filter((t) => t.tipo === "spesa").forEach((t) => (m[t.categoria] = (m[t.categoria] || 0) + t.importo));
+      return m;
+    };
+    const c = spendBy(cur), p = spendBy(prev);
+    let best = null;
+    Object.keys(c).forEach((k) => {
+      if (p[k] > 20) {
+        const diff = ((c[k] - p[k]) / p[k]) * 100;
+        if (!best || Math.abs(diff) > Math.abs(best.diff)) best = { k, diff };
+      }
+    });
+    if (best) out.push(best.diff > 0
+      ? `Hai speso il ${Math.round(best.diff)}% in più in ${catById[best.k]?.nome} rispetto al mese precedente.`
+      : `Ottimo: −${Math.round(-best.diff)}% in ${catById[best.k]?.nome} rispetto al mese precedente.`);
+    if (cur.entrate > 0) out.push(`Tasso di risparmio del mese: ${Math.round(((cur.risparmio + cur.inv) / cur.entrate) * 100)}% delle entrate.`);
+    const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+    if (top) out.push(`${catById[top[0]]?.icona || ""} ${catById[top[0]]?.nome} è la categoria più costosa del mese (${eur0(top[1])}).`);
+    return out;
+  }, [cur, prev, catById]);
+
+  /* ---------- Azioni ---------- */
+  const saveTx = (tx) => {
+    update((d) => {
+      if (tx.id) {
+        const i = d.transactions.findIndex((t) => t.id === tx.id);
+        if (i >= 0) d.transactions[i] = tx; else d.transactions.unshift(tx);
+      } else {
+        tx.id = uid();
+        d.transactions.unshift(tx);
+      }
+      d.transactions.sort((a, b) => b.data.localeCompare(a.data));
+      return d;
+    });
+    setTxModal(null);
+    notify(tx.tipo === "trasferimento" ? "Trasferimento salvato" : tx.tipo === "entrata" ? "Entrata salvata" : "Spesa salvata");
+  };
+
+  const softDelete = (id) => setConfirmDlg({
+    msg: "Spostare questo movimento nel cestino? Potrai ripristinarlo in qualsiasi momento.",
+    onOk: () => { update((d) => { const t = d.transactions.find((x) => x.id === id); if (t) t.deletedAt = new Date().toISOString(); return d; }); notify("Spostato nel cestino"); },
+  });
+
+  const restoreTx = (id) => { update((d) => { const t = d.transactions.find((x) => x.id === id); if (t) delete t.deletedAt; return d; }); notify("Movimento ripristinato"); };
+  const hardDelete = (id) => setConfirmDlg({
+    msg: "Eliminare definitivamente? Questa azione non è reversibile.",
+    onOk: () => { update((d) => { d.transactions = d.transactions.filter((x) => x.id !== id); return d; }); notify("Eliminato definitivamente"); },
+  });
+
+  /* ---------- Backup / Export / Import ---------- */
+  const [backups, setBackups] = useState([]);
+  const loadBackups = useCallback(async () => {
+    const out = [];
+    for (let i = 0; i < 5; i++) {
+      try {
+        const r = await window.storage.get(BACKUP_PREFIX + i);
+        if (r?.value) { const b = JSON.parse(r.value); out.push({ slot: i, ts: b.ts, n: b.data.transactions.length }); }
+      } catch {}
+    }
+    setBackups(out.sort((a, b) => b.ts.localeCompare(a.ts)));
+  }, []);
+  useEffect(() => { if (page === "impostazioni") loadBackups(); }, [page, loadBackups]);
+
+  const manualBackup = async () => {
+    try {
+      const slot = ((data.saveCount || 0) + 1) % 5;
+      await window.storage.set(BACKUP_PREFIX + slot, JSON.stringify({ ts: new Date().toISOString(), data }));
+      notify("Backup creato");
+      loadBackups();
+    } catch { notify("Errore durante il backup"); }
+  };
+
+  const restoreBackup = (slot) => setConfirmDlg({
+    msg: "Ripristinare questo backup? I dati attuali verranno sostituiti.",
+    onOk: async () => {
+      try {
+        const r = await window.storage.get(BACKUP_PREFIX + slot);
+        const b = JSON.parse(r.value);
+        setData(b.data);
+        notify("Backup ripristinato");
+      } catch { notify("Impossibile leggere il backup"); }
+    },
+  });
+
+  const download = (name, content, type) => {
+    const blob = content instanceof Blob ? content : new Blob([content], { type });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const exportJSON = () => download(`aurora-backup-${todayISO()}.json`, JSON.stringify(data, null, 2), "application/json");
+  const exportCSV = () => {
+    const rows = [["Data", "Tipo", "Categoria", "Conto", "Importo", "Metodo", "Note", "Tag"]];
+    txs.forEach((t) => rows.push([t.data, t.tipo, catById[t.categoria]?.nome || "", accById[t.conto]?.nome || "", String(t.importo).replace(".", ","), t.metodo || "", (t.note || "").replace(/;/g, ","), (t.tags || []).join("|")]));
+    download(`aurora-movimenti-${todayISO()}.csv`, "\uFEFF" + rows.map((r) => r.join(";")).join("\n"), "text/csv");
+  };
+  const exportXLSX = () => {
+    const wb = XLSX.utils.book_new();
+    const movRows = txs.map((t) => ({ Data: t.data, Tipo: t.tipo, Categoria: catById[t.categoria]?.nome || "", Gruppo: catById[t.categoria]?.gruppo || "", Conto: accById[t.conto]?.nome || "", Importo: t.tipo === "spesa" ? -t.importo : t.importo, Metodo: t.metodo || "", Note: t.note || "" }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(movRows), "Movimenti");
+    const contiRows = (data.accounts || []).map((a) => ({ Conto: a.nome, Tipo: a.tipo, "Saldo iniziale": a.saldoIniziale, "Saldo attuale": Math.round((balances[a.id] || 0) * 100) / 100 }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(contiRows), "Conti");
+    const months = [...new Set(txs.map((t) => monthKey(t.data)))].sort();
+    const riep = months.map((mk) => { const s = monthStats(mk); return { Mese: mk, Entrate: s.entrate, Uscite: s.uscite, Investimenti: s.inv, Risparmio: s.risparmio }; });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(riep), "Riepilogo");
+    const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    download(`aurora-report-${todayISO()}.xlsx`, new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  };
+
+  const importJSON = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed.transactions)) throw new Error();
+        setConfirmDlg({ msg: `Importare ${parsed.transactions.length} movimenti? I dati attuali verranno sostituiti (viene creato un backup automatico prima).`, onOk: async () => { await manualBackup(); setData({ ...freshData(false), ...parsed, version: DATA_VERSION }); notify("Dati importati"); } });
+      } catch { notify("File non valido: atteso un backup JSON di Aurora"); }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  /* ---------- Command palette ---------- */
+  useEffect(() => {
+    const h = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette((p) => !p); }
+      if (e.key === "Escape") { setPalette(false); }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, []);
+
+  /* ---------- Skeleton loading ---------- */
+  if (!data) {
+    return (
+      <div className="min-h-screen bg-[#0A0C12] p-4 md:p-8">
+        <StyleTag />
+        <div className="max-w-6xl mx-auto md:pl-56">
+          <div className="skeleton h-4 w-24 rounded-md mb-2" />
+          <div className="skeleton h-8 w-72 rounded-lg mb-6" />
+          <div className="skeleton h-64 w-full rounded-2xl mb-5" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+            {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-2xl" style={{ animationDelay: `${i * 120}ms` }} />)}
+          </div>
+          <div className="grid lg:grid-cols-5 gap-5">
+            <div className="skeleton lg:col-span-3 h-72 rounded-2xl" />
+            <div className="skeleton lg:col-span-2 h-72 rounded-2xl" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const NAV = [
+    { id: "dashboard", label: "Dashboard", icon: "◈" },
+    { id: "movimenti", label: "Movimenti", icon: "⇄" },
+    { id: "budget", label: "Budget", icon: "◔" },
+    { id: "categorie", label: "Categorie", icon: "❖" },
+    { id: "conti", label: "Conti", icon: "▣" },
+    { id: "report", label: "Report", icon: "∿" },
+    { id: "obiettivi", label: "Obiettivi", icon: "◎" },
+    { id: "impostazioni", label: "Impostazioni", icon: "⚙" },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#0A0C12] text-slate-200 font-body overflow-x-hidden">
+      <StyleTag />
+      {/* aurora ambientale */}
+      <div className="fixed inset-0 pointer-events-none" aria-hidden>
+        <div className="absolute -top-40 -left-40 w-[560px] h-[560px] rounded-full opacity-25 blur-[120px]" style={{ background: "radial-gradient(circle, #6366F1, transparent 70%)", animation: "drift 26s ease-in-out infinite" }} />
+        <div className="absolute top-1/3 -right-52 w-[520px] h-[520px] rounded-full opacity-20 blur-[130px]" style={{ background: "radial-gradient(circle, #2DD4BF, transparent 70%)", animation: "drift 32s ease-in-out infinite reverse" }} />
+        <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 80% 60% at 50% -10%, rgba(139,157,249,0.06), transparent)" }} />
+      </div>
+
+      <div className="relative flex min-h-screen">
+        {/* Sidebar */}
+        <aside className="hidden md:flex flex-col w-56 shrink-0 p-5 gap-1 border-r border-white/5">
+          <div className="flex items-center gap-2.5 mb-8 px-1" style={{ animation: "fadeUp .5s both" }}>
+            <Logo size={34} />
+            <div>
+              <span className="font-display text-lg text-white tracking-tight leading-none block">Aurora</span>
+              <span className="text-[9px] uppercase tracking-[0.22em] text-slate-500">Finanze personali</span>
+            </div>
+          </div>
+          {NAV.map((n, i) => (
+            <button key={n.id} onClick={() => setPage(n.id)} className={`relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all duration-200 ${page === n.id ? "bg-white/[0.08] text-white" : "text-slate-400 hover:text-white hover:bg-white/5 hover:translate-x-0.5"}`} style={{ animation: `fadeUp .5s both`, animationDelay: `${60 + i * 40}ms` }}>
+              {page === n.id && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-full bg-gradient-to-b from-indigo-300 to-teal-300" style={{ animation: "fadeIn .25s both" }} />}
+              <span className={`text-base transition-opacity ${page === n.id ? "opacity-100" : "opacity-60"}`}>{n.icon}</span>{n.label}
+            </button>
+          ))}
+          <div className="mt-auto px-2">
+            <button onClick={() => setPalette(true)} className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-400 hover:bg-white/10 transition-all">
+              <span>Cerca ovunque</span><kbd className="px-1.5 py-0.5 rounded bg-white/10 text-[10px]">⌘K</kbd>
+            </button>
+            <div className="mt-3 space-y-2">
+              <div className={`flex items-center gap-1.5 text-[11px] transition-colors ${saveState === "error" ? "text-rose-400" : "text-slate-500"}`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${saveState === "saving" ? "bg-amber-400 animate-pulse" : saveState === "error" ? "bg-rose-400" : "bg-emerald-400"}`} />
+                {saveState === "saving" ? "Salvataggio…" : saveState === "error" ? "Errore di salvataggio" : "Salvato in locale"}
+              </div>
+              {repository.hasRemote && (
+                <button onClick={() => pullNow()} disabled={syncState === "pulling" || syncState === "pushing"} className="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] bg-white/5 border border-white/10 hover:bg-white/10 disabled:opacity-60 transition-all" title="Rileggi tutto dal foglio">
+                  {syncState === "pulling" || syncState === "pushing" ? <Spinner /> : <span className={`w-1.5 h-1.5 rounded-full ${syncState === "error" ? "bg-rose-400" : pendingPush ? "bg-amber-400" : "bg-emerald-400"}`} />}
+                  <span className={syncState === "error" ? "text-rose-300" : "text-slate-400"}>
+                    {syncState === "pulling" ? "Lettura foglio…" : syncState === "pushing" ? "Invio al foglio…" : syncState === "error" ? "Sync non riuscita" : pendingPush ? "In attesa di invio" : "Sincronizzato"}
+                  </span>
+                  <span className="ml-auto text-slate-600">⟳</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </aside>
+
+        {/* Main */}
+        <main className="flex-1 min-w-0 p-4 md:p-8 pb-24 md:pb-8">
+          {/* topbar mobile */}
+          <div className="md:hidden flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2"><Logo size={28} /><span className="font-display text-white">Aurora</span></div>
+            <button onClick={() => setPalette(true)} className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-400">Cerca ⌘K</button>
+          </div>
+
+          <div key={page} style={{ animation: "pageIn .32s cubic-bezier(.22,1,.36,1) both" }}>
+          {syncError && (
+            <div className="mb-4 rounded-2xl border border-rose-400/25 bg-rose-500/[0.07] p-4 flex flex-wrap items-center gap-3" style={{ animation: "fadeUp .35s both" }}>
+              <span className="text-lg">⚠</span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm text-rose-200">{syncError.message}</p>
+                {syncError.hint && <p className="text-xs text-slate-400 mt-0.5">{syncError.hint}</p>}
+                <p className="text-[11px] text-slate-500 mt-1">I tuoi dati restano al sicuro in locale: nulla è andato perso.</p>
+              </div>
+              <div className="flex gap-2">
+                {syncError.retriable && <BtnGhost onClick={() => pushNow(data)} disabled={syncState === "pushing"} className="!py-1.5 !text-xs">{syncState === "pushing" ? "Invio…" : "Riprova"}</BtnGhost>}
+                <button onClick={() => setSyncError(null)} className="text-xs text-slate-500 hover:text-white px-2 transition-colors">Chiudi</button>
+              </div>
+            </div>
+          )}
+          {page === "dashboard" && <Dashboard {...{ patrimonio: patrimonioShown, isCurrentMonth, selMonth, setSelMonth, deltaMese, cur, prev, series, chartRange, setChartRange, txs, catById, accById, insights, investito, data, setTxModal, softDelete, setPage }} />}
+          {page === "movimenti" && <Movimenti {...{ txs, catById, accById, data, setTxModal, softDelete }} />}
+          {page === "budget" && <BudgetPage {...{ data, update, cur, catById, notify }} />}
+          {page === "categorie" && <CategoriePage {...{ data, update, notify, setConfirmDlg, txs, setCatEditor }} />}
+          {page === "conti" && <Conti {...{ data, balances, update, notify, setConfirmDlg }} txsAll={txs} onTransfer={() => setTxModal({ tipo: "trasferimento" })} />}
+          {page === "report" && <Report {...{ txs, catById, monthStats, patrimonio, data, update }} />}
+          {page === "obiettivi" && <Obiettivi {...{ data, update, notify, setConfirmDlg }} />}
+          {page === "impostazioni" && <Impostazioni {...{ data, update, backups, manualBackup, restoreBackup, exportJSON, exportCSV, exportXLSX, importJSON, restoreTx, hardDelete, catById, notify, setConfirmDlg, setData, syncCfg, saveSyncCfg, syncState, pushNow, pullNow, pendingPush }} />}
+          </div>
+        </main>
+      </div>
+
+      {/* bottom nav mobile */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 glass-strong border-t border-white/10 flex justify-around py-2">
+        {NAV.slice(0, 5).map((n) => (
+          <button key={n.id} onClick={() => setPage(n.id)} className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] rounded-lg transition-all ${page === n.id ? "text-indigo-300" : "text-slate-500"}`}>
+            <span className="text-base">{n.icon}</span>{n.label}
+          </button>
+        ))}
+        <button onClick={() => setPage("impostazioni")} className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] rounded-lg ${page === "impostazioni" ? "text-indigo-300" : "text-slate-500"}`}><span className="text-base">⚙</span>Altro</button>
+      </nav>
+
+      {/* FAB */}
+      <button onClick={() => setTxModal({})} className="fixed bottom-16 md:bottom-8 right-5 md:right-8 z-40 w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-400 to-violet-500 text-slate-950 text-2xl font-light shadow-xl shadow-indigo-500/40 hover:scale-105 hover:shadow-indigo-500/60 active:scale-95 transition-all" title="Nuovo movimento">+</button>
+
+      {/* Toast */}
+      {toast && (
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[60] glass-strong rounded-xl px-4 py-2.5 text-sm text-white flex items-center gap-2 shadow-xl" style={{ animation: "slideDown .35s cubic-bezier(.22,1,.36,1) both" }}>
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />{toast}
+        </div>
+      )}
+
+      {/* Modali */}
+      <TxModal open={!!txModal} tx={txModal} onClose={() => setTxModal(null)} onSave={saveTx} data={data} setCatEditor={setCatEditor} />
+      <CatModal open={!!catEditor} cat={catEditor?.cat} prefillName={catEditor?.prefillName} prefillGroup={catEditor?.prefillGroup} onClose={() => setCatEditor(null)} data={data} update={update} notify={notify} setConfirmDlg={setConfirmDlg} onSaved={(id) => { catEditor?.onDone?.(id); setCatEditor(null); }} />
+      <Modal open={!!confirmDlg} onClose={() => setConfirmDlg(null)} title="Conferma">
+        <p className="text-sm text-slate-300 mb-5">{confirmDlg?.msg}</p>
+        <div className="flex gap-3 justify-end">
+          <BtnGhost onClick={() => setConfirmDlg(null)}>Annulla</BtnGhost>
+          <BtnPrimary onClick={() => { confirmDlg.onOk(); setConfirmDlg(null); }}>Conferma</BtnPrimary>
+        </div>
+      </Modal>
+      <CommandPalette open={palette} onClose={() => setPalette(false)} nav={NAV} setPage={setPage} txs={txs} catById={catById} onNew={() => setTxModal({})} />
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGINE
+   ============================================================ */
+
+/* ---- Navigatore mese: ◀ Luglio 2026 ▶ con salto rapido ---- */
+/* ---- Navigatore mese: ◀ Luglio 2026 ▶ — il calendario apre in un portal,
+       sopra qualsiasi card (backdrop-filter crea stacking context) ---- */
+function MonthNavigator({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [viewY, setViewY] = useState(parseMk(value).y);
+  const [pos, setPos] = useState({ top: 0, left: 0 });
+  const btnRef = useRef(null);
+  const panelRef = useRef(null);
+
+  const place = useCallback(() => {
+    const r = btnRef.current?.getBoundingClientRect();
+    if (!r) return;
+    const W = 288;
+    setPos({ top: Math.min(r.bottom + 8, window.innerHeight - 340), left: Math.max(8, Math.min(r.left + r.width / 2 - W / 2, window.innerWidth - W - 8)) });
+  }, []);
+
+  const toggle = () => { if (!open) { place(); setViewY(parseMk(value).y); } setOpen((o) => !o); };
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => { if (!btnRef.current?.contains(e.target) && !panelRef.current?.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    const onMove = () => place();
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onMove);
+    window.addEventListener("scroll", onMove, true);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); window.removeEventListener("resize", onMove); window.removeEventListener("scroll", onMove, true); };
+  }, [open, place]);
+
+  const { m: selM, y: selY } = parseMk(value);
+  const nowMk = monthKey(new Date());
+
+  return (
+    <>
+      <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-xl p-1" ref={btnRef}>
+        <button onClick={() => onChange(addMonthsMk(value, -1))} className="w-9 h-9 rounded-lg grid place-items-center text-slate-400 hover:text-white hover:bg-white/10 active:scale-90 transition-all" title="Mese precedente">◀</button>
+        <button onClick={toggle} className={`px-3 py-2 rounded-lg text-sm transition-all min-w-[9.5rem] text-center ${open ? "bg-white/15 text-white" : "text-white hover:bg-white/10"}`} title="Apri il calendario">
+          {labelMk(value)} <span className="text-slate-500 text-xs ml-1">▾</span>
+        </button>
+        <button onClick={() => onChange(addMonthsMk(value, 1))} className="w-9 h-9 rounded-lg grid place-items-center text-slate-400 hover:text-white hover:bg-white/10 active:scale-90 transition-all" title="Mese successivo">▶</button>
+      </div>
+      {open && createPortal(
+        <div ref={panelRef} className="fixed z-[95] w-72 rounded-2xl p-3 shadow-2xl border border-white/15" style={{ top: pos.top, left: pos.left, background: "rgba(14,17,26,0.97)", backdropFilter: "blur(24px)", animation: "popIn .2s cubic-bezier(.22,1,.36,1) both" }}>
+          <div className="flex items-center justify-between mb-3">
+            <button onClick={() => setViewY((y) => Math.max(YEAR_MIN, y - 1))} disabled={viewY <= YEAR_MIN} className="w-9 h-9 rounded-lg grid place-items-center text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-30 transition-all">◀</button>
+            <div className="flex gap-1">
+              {[viewY - 1, viewY, viewY + 1].filter((y) => y >= YEAR_MIN && y <= YEAR_MAX).map((y) => (
+                <button key={y} onClick={() => setViewY(y)} className={`px-2.5 py-1 rounded-lg text-sm transition-all ${y === viewY ? "font-display text-white bg-white/10" : "text-slate-500 hover:text-white"}`}>{y}</button>
+              ))}
+            </div>
+            <button onClick={() => setViewY((y) => Math.min(YEAR_MAX, y + 1))} disabled={viewY >= YEAR_MAX} className="w-9 h-9 rounded-lg grid place-items-center text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-30 transition-all">▶</button>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {MESI.map((label, m) => {
+              const mk = mkOf(viewY, m);
+              const active = m === selM && viewY === selY;
+              const isNow = mk === nowMk;
+              return (
+                <button key={m} onClick={() => { onChange(mk); setOpen(false); }} className={`py-2.5 rounded-xl text-sm transition-all active:scale-95 ${active ? "bg-gradient-to-r from-indigo-400 to-violet-400 text-slate-950 font-semibold shadow-lg shadow-indigo-500/30" : isNow ? "text-indigo-300 bg-indigo-400/10 border border-indigo-400/30 hover:bg-indigo-400/20" : "text-slate-300 bg-white/5 hover:bg-white/10 hover:text-white"}`}>{label}</button>
+              );
+            })}
+          </div>
+          <button onClick={() => { onChange(nowMk); setOpen(false); }} className="w-full mt-3 py-2 rounded-xl text-xs text-slate-400 bg-white/5 hover:bg-white/10 hover:text-white transition-all">Torna a oggi</button>
+        </div>,
+        document.body
+      )}
+    </>
+  );
+}
+
+/* selettore compatto Mese + Anno (per gli intervalli) */
+function MonthYearSelect({ value, onChange }) {
+  const { y, m } = parseMk(value);
+  return (
+    <div className="flex gap-1.5">
+      <Select value={m} onChange={(e) => onChange(mkOf(y, Number(e.target.value)))} className="!w-auto">{MESI.map((l, i) => <option key={i} value={i}>{l}</option>)}</Select>
+      <Select value={y} onChange={(e) => onChange(mkOf(Number(e.target.value), m))} className="!w-auto">{Array.from({ length: YEAR_MAX - YEAR_MIN + 1 }, (_, i) => YEAR_MIN + i).map((yy) => <option key={yy} value={yy}>{yy}</option>)}</Select>
+    </div>
+  );
+}
+
+
+function Dashboard({ patrimonio, isCurrentMonth, selMonth, setSelMonth, deltaMese, cur, prev, series, chartRange, setChartRange, txs, catById, accById, insights, investito, data, setTxModal, softDelete, setPage }) {
+  const budgetTot = Object.values(data.budgets || {}).reduce((s, v) => s + v, 0);
+  const budgetSpeso = Object.keys(data.budgets || {}).reduce((s, k) => s + cur.mt.filter((t) => t.tipo === "spesa" && t.categoria === k).reduce((x, t) => x + t.importo, 0), 0);
+  const monthTxs = useMemo(() => txs.filter((t) => monthKey(t.data) === selMonth).slice(0, 6), [txs, selMonth]);
+
+  return (
+    <div className="max-w-6xl mx-auto">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-3" style={{ animation: "fadeUp .5s both" }}>
+        <div>
+          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Panoramica</p>
+          <h1 className="font-display text-2xl md:text-3xl text-white mt-1">Le tue finanze, con calma.</h1>
+        </div>
+        <MonthNavigator value={selMonth} onChange={setSelMonth} />
+      </header>
+
+      {/* Hero patrimonio */}
+      <Card className="p-6 md:p-8 mb-5 relative overflow-hidden" delay={40} hover={false}>
+        <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-20 blur-3xl bg-gradient-to-br from-indigo-400 to-teal-300" />
+        <div className="flex flex-col md:flex-row md:items-end gap-6 justify-between relative">
+          <div key={selMonth} style={{ animation: "fadeUp .4s both" }}>
+            <p className="text-sm text-slate-400 mb-1">{isCurrentMonth ? "Patrimonio totale" : `Patrimonio a fine ${labelMk(selMonth).toLowerCase()}`}</p>
+            <CountEur value={patrimonio} cls="font-display text-4xl md:text-5xl text-white tracking-tight tabular-nums" />
+            <div className="mt-3 flex items-center gap-2 flex-wrap">
+              <Chip tone={deltaMese >= 0 ? "up" : "down"}>{deltaMese >= 0 ? "▲" : "▼"} {eur0(Math.abs(deltaMese))} nel mese</Chip>
+              {!isCurrentMonth && <Chip>Vista storica</Chip>}
+              {isCurrentMonth && <Chip>{investito > 0 ? `${eur0(investito)} investiti in totale` : "Nessun investimento"}</Chip>}
+            </div>
+          </div>
+          <div className="flex gap-1 bg-white/5 rounded-xl p-1 self-start md:self-end">
+            {[{ l: "7g", v: 7 }, { l: "1M", v: 30 }, { l: "3M", v: 90 }, { l: "1A", v: 365 }].map((r) => (
+              <button key={r.v} onClick={() => setChartRange(r.v)} className={`px-3 py-1 rounded-lg text-xs transition-all ${chartRange === r.v ? "bg-white/15 text-white" : "text-slate-400 hover:text-white"}`}>{r.l}</button>
+            ))}
+          </div>
+        </div>
+        <div className="h-48 md:h-56 mt-6 -mx-2">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={series} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
+              <defs>
+                <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#8B9DF9" stopOpacity={0.45} />
+                  <stop offset="100%" stopColor="#8B9DF9" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="gws" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#8B9DF9" />
+                  <stop offset="60%" stopColor="#A78BFA" />
+                  <stop offset="100%" stopColor="#5EEAD4" />
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="giorno" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={40} />
+              <YAxis hide domain={["dataMin - 200", "dataMax + 200"]} />
+              <Tooltip content={<ChartTip />} />
+              <Area type="monotone" dataKey="valore" name="Patrimonio" stroke="url(#gws)" strokeWidth={2.5} fill="url(#gw)" animationDuration={1100} activeDot={{ r: 4, fill: "#5EEAD4", stroke: "rgba(94,234,212,.3)", strokeWidth: 6 }} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+        {!isCurrentMonth && <p className="text-[11px] text-slate-600 mt-1">Andamento fino a fine {labelMk(selMonth).toLowerCase()}.</p>}
+      </Card>
+
+      {/* Quick stats */}
+      <div key={"qs-" + selMonth} className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        {[
+          { l: "Entrate mese", v: cur.entrate, tone: "text-emerald-300" },
+          { l: "Uscite mese", v: cur.uscite, tone: "text-rose-300" },
+          { l: "Risparmio", v: cur.risparmio, tone: cur.risparmio >= 0 ? "text-teal-300" : "text-rose-300" },
+          { l: "Budget rimanente", v: Math.max(0, budgetTot - budgetSpeso), tone: "text-indigo-300" },
+        ].map((s, i) => (
+          <Card key={s.l} className="p-4" delay={60 + i * 60}>
+            <p className="text-xs text-slate-400">{s.l}</p>
+            <CountEur value={s.v} cls={`font-display text-xl md:text-2xl mt-1 block tabular-nums ${s.tone}`} />
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid lg:grid-cols-5 gap-5">
+        {/* Movimenti del mese */}
+        <Card className="lg:col-span-3 p-5" delay={340} hover={false}>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-display text-white">Movimenti di {labelMk(selMonth).toLowerCase()}</h2>
+            <button onClick={() => setPage("movimenti")} className="text-xs text-indigo-300 hover:text-indigo-200 transition-colors">Vedi tutti →</button>
+          </div>
+          <div key={"tx-" + selMonth}>
+            <TxList txs={monthTxs} catById={catById} accById={accById} onEdit={setTxModal} onDelete={softDelete} compact />
+            {monthTxs.length === 0 && <EmptyState text={`Nessun movimento a ${labelMk(selMonth).toLowerCase()}. Tocca + per registrarne uno.`} />}
+          </div>
+        </Card>
+
+        {/* Insight */}
+        <Card className="lg:col-span-2 p-5" delay={400} hover={false}>
+          <h2 className="font-display text-white mb-3">Insight del mese</h2>
+          <div key={"in-" + selMonth} className="space-y-3">
+            {insights.map((t, i) => (
+              <div key={i} className="flex gap-3 items-start p-3 rounded-xl bg-white/[0.04] border border-white/[0.06]" style={{ animation: `fadeUp .5s both`, animationDelay: `${120 + i * 90}ms` }}>
+                <span className="text-indigo-300 mt-0.5">✦</span>
+                <p className="text-sm text-slate-300 leading-snug">{t}</p>
+              </div>
+            ))}
+            {insights.length === 0 && <EmptyState text="Gli insight appariranno quando ci saranno movimenti nel mese." />}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+
+const TxRow = memo(function TxRow({ t, c, contoNome, contoDestNome, onEdit, onDelete, compact, i }) {
+  const isIn = t.tipo === "entrata";
+  const isTr = t.tipo === "trasferimento";
+  return (
+    <div className="group flex items-center gap-3 py-2.5 px-1 rounded-lg hover:bg-white/[0.04] transition-colors" style={{ animation: `fadeUp .4s both`, animationDelay: `${Math.min(i, 12) * 35}ms` }}>
+      <div className="w-9 h-9 rounded-xl grid place-items-center text-base shrink-0" style={{ background: (c?.colore || "#94A3B8") + "1f", border: `1px solid ${(c?.colore || "#94A3B8")}33` }}>
+        {isTr ? "⇄" : c?.icona || "•"}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-white truncate">{t.note || (isTr ? "Trasferimento tra conti" : c?.nome || "Movimento")}</p>
+        <p className="text-xs text-slate-500 truncate">{[isTr ? `${contoNome || "?"} → ${contoDestNome || "?"}` : c ? c.nome + (t.sottocategoria ? " › " + t.sottocategoria : "") : null, !isTr ? contoNome : null, fmtDate(t.data)].filter(Boolean).join(" · ")}</p>
+      </div>
+      <span className={`text-sm tabular-nums font-medium ${isIn ? "text-emerald-300" : isTr ? "text-slate-400" : "text-slate-200"}`}>{isIn ? "+" : isTr ? "" : "−"}{eur(t.importo)}</span>
+      {!compact && (
+        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button onClick={() => onEdit(t)} className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-300 transition-all">✎</button>
+          <button onClick={() => onDelete(t.id)} className="w-7 h-7 rounded-lg bg-white/5 hover:bg-rose-500/20 text-xs text-slate-300 hover:text-rose-300 transition-all">🗑</button>
+        </div>
+      )}
+    </div>
+  );
+});
+
+function TxList({ txs, catById, accById, onEdit, onDelete, compact }) {
+  return (
+    <div className="divide-y divide-white/[0.05]">
+      {txs.map((t, i) => (
+        <TxRow key={t.id} t={t} c={catById[t.categoria]} contoNome={accById[t.conto]?.nome} contoDestNome={accById[t.contoDest]?.nome} onEdit={onEdit} onDelete={onDelete} compact={compact} i={i} />
+      ))}
+    </div>
+  );
+}
+
+function Movimenti({ txs, catById, accById, data, setTxModal, softDelete }) {
+  const nowMk = monthKey(new Date());
+  const curYear = new Date().getFullYear();
+  const [q, setQ] = useState("");
+  const dq = useDeferredValue(q);
+  const [fCat, setFCat] = useState("");
+  const [fConto, setFConto] = useState("");
+  const [fTipo, setFTipo] = useState("");
+  const [pmode, setPmode] = useState("tutto"); // tutto | mese | anno | intervallo
+  const [pMk, setPMk] = useState(nowMk);
+  const [pYear, setPYear] = useState(curYear);
+  const [pFrom, setPFrom] = useState(mkOf(curYear, 0));
+  const [pTo, setPTo] = useState(nowMk);
+  const [view, setView] = useState("gruppi"); // gruppi | lista
+  const [limit, setLimit] = useState(60);
+  useEffect(() => { setLimit(60); }, [dq, fCat, fConto, fTipo, pmode, pMk, pYear, pFrom, pTo]);
+
+  /* mesi del periodo (null = nessun filtro temporale) */
+  const periodMonths = useMemo(() => {
+    if (pmode === "mese") return [pMk];
+    if (pmode === "anno") return MESI.map((_, m) => mkOf(pYear, m));
+    if (pmode === "intervallo") {
+      let a = pFrom, b = pTo;
+      if (a > b) [a, b] = [b, a];
+      const out = []; let mk = a;
+      while (mk <= b && out.length < 72) { out.push(mk); mk = addMonthsMk(mk, 1); }
+      return out;
+    }
+    return null;
+  }, [pmode, pMk, pYear, pFrom, pTo]);
+  const periodSet = useMemo(() => (periodMonths ? new Set(periodMonths) : null), [periodMonths]);
+  const periodLabel = pmode === "tutto" ? "Tutto lo storico" : pmode === "mese" ? labelMk(pMk) : pmode === "anno" ? `Anno ${pYear}` : `${labelMk(periodMonths[0])} → ${labelMk(periodMonths[periodMonths.length - 1])}`;
+
+  const filtered = useMemo(() => txs.filter((t) => {
+    if (periodSet && !periodSet.has(monthKey(t.data))) return false;
+    if (fCat && t.categoria !== fCat) return false;
+    if (fConto && t.conto !== fConto && t.contoDest !== fConto) return false;
+    if (fTipo && t.tipo !== fTipo) return false;
+    if (dq) {
+      const s = `${t.note || ""} ${catById[t.categoria]?.nome || ""} ${t.sottocategoria || ""} ${accById[t.conto]?.nome || ""} ${(t.tags || []).join(" ")}`.toLowerCase();
+      if (!s.includes(dq.toLowerCase())) return false;
+    }
+    return true;
+  }), [txs, dq, fCat, fConto, fTipo, periodSet, catById, accById]);
+
+  /* totali del set filtrato */
+  const tot = useMemo(() => {
+    const spese = filtered.filter((t) => t.tipo === "spesa").reduce((s, t) => s + t.importo, 0);
+    const entrate = filtered.filter((t) => t.tipo === "entrata").reduce((s, t) => s + t.importo, 0);
+    return { spese, entrate };
+  }, [filtered]);
+
+  /* raggruppamento per mese (desc) */
+  const groups = useMemo(() => {
+    const m = new Map();
+    filtered.forEach((t) => { const mk = monthKey(t.data); if (!m.has(mk)) m.set(mk, []); m.get(mk).push(t); });
+    return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([mk, list]) => ({
+      mk, list,
+      spese: list.filter((t) => t.tipo === "spesa").reduce((s, t) => s + t.importo, 0),
+      entrate: list.filter((t) => t.tipo === "entrata").reduce((s, t) => s + t.importo, 0),
+    }));
+  }, [filtered]);
+
+  /* grafico spese mese per mese sul periodo (anno o intervallo) */
+  const chartData = useMemo(() => {
+    if (!periodMonths || pmode === "mese") return null;
+    return periodMonths.map((mk) => {
+      const mt = filtered.filter((t) => monthKey(t.data) === mk);
+      return {
+        mese: periodMonths.length > 12 ? labelMkShort(mk) : MESI[parseMk(mk).m],
+        Spese: Math.round(mt.filter((t) => t.tipo === "spesa").reduce((s, t) => s + t.importo, 0)),
+        Entrate: Math.round(mt.filter((t) => t.tipo === "entrata").reduce((s, t) => s + t.importo, 0)),
+      };
+    });
+  }, [periodMonths, pmode, filtered]);
+  const chartAvg = useMemo(() => {
+    if (!chartData) return null;
+    const attivi = chartData.filter((r) => r.Spese > 0);
+    return attivi.length ? attivi.reduce((s, r) => s + r.Spese, 0) / attivi.length : 0;
+  }, [chartData]);
+
+  /* distribuzione categorie del periodo filtrato */
+  const catDist = useMemo(() => {
+    const m = {};
+    filtered.filter((t) => t.tipo === "spesa").forEach((t) => (m[t.categoria] = (m[t.categoria] || 0) + t.importo));
+    const entries = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const max = Math.max(1, ...entries.map(([, v]) => v));
+    return { entries, max };
+  }, [filtered]);
+
+  const visible = filtered.slice(0, limit);
+
+  return (
+    <div className="max-w-4xl mx-auto">
+      <header className="mb-5 flex items-end justify-between gap-3 flex-wrap" style={{ animation: "fadeUp .5s both" }}>
+        <div>
+          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Movimenti</p>
+          <h1 className="font-display text-2xl text-white mt-1">Spese ed entrate nel tempo</h1>
+        </div>
+        <BtnPrimary onClick={() => setTxModal({})}>+ Nuovo</BtnPrimary>
+      </header>
+
+      {/* filtro periodo */}
+      <Card className="p-4 mb-4" hover={false} delay={40}>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex gap-1 bg-white/5 rounded-xl p-1">
+            {[{ v: "tutto", l: "Tutto" }, { v: "mese", l: "Mese" }, { v: "anno", l: "Anno" }, { v: "intervallo", l: "Intervallo" }].map((t) => (
+              <button key={t.v} onClick={() => setPmode(t.v)} className={`px-3 py-1.5 rounded-lg text-xs transition-all ${pmode === t.v ? "bg-white/15 text-white" : "text-slate-400 hover:text-white"}`}>{t.l}</button>
+            ))}
+          </div>
+          {pmode === "mese" && <MonthNavigator value={pMk} onChange={setPMk} />}
+          {pmode === "anno" && (
+            <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-xl p-1 flex-wrap">
+              <button onClick={() => setPYear((y) => Math.max(YEAR_MIN, y - 1))} disabled={pYear <= YEAR_MIN} className="w-8 h-8 rounded-lg grid place-items-center text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-30 transition-all">◀</button>
+              {Array.from({ length: YEAR_MAX - YEAR_MIN + 1 }, (_, i) => YEAR_MIN + i).map((y) => (
+                <button key={y} onClick={() => setPYear(y)} className={`px-2.5 py-1.5 rounded-lg text-xs transition-all ${pYear === y ? "bg-white/15 text-white" : "text-slate-500 hover:text-white"}`}>{y}</button>
+              ))}
+              <button onClick={() => setPYear((y) => Math.min(YEAR_MAX, y + 1))} disabled={pYear >= YEAR_MAX} className="w-8 h-8 rounded-lg grid place-items-center text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-30 transition-all">▶</button>
+            </div>
+          )}
+          {pmode === "intervallo" && (
+            <div className="flex flex-wrap items-center gap-2">
+              <MonthYearSelect value={pFrom} onChange={setPFrom} />
+              <span className="text-slate-500 text-sm">→</span>
+              <MonthYearSelect value={pTo} onChange={setPTo} />
+            </div>
+          )}
+        </div>
+        <div className="grid md:grid-cols-4 gap-3 mt-3">
+          <Input placeholder="Cerca note, categorie, tag…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Select value={fTipo} onChange={(e) => setFTipo(e.target.value)}><option value="">Tutti i tipi</option><option value="spesa">Spese</option><option value="entrata">Entrate</option><option value="trasferimento">Trasferimenti</option></Select>
+          <Select value={fCat} onChange={(e) => setFCat(e.target.value)}><option value="">Tutte le categorie</option>{[...data.categories].sort((a, b) => a.ordine - b.ordine).map((c) => <option key={c.id} value={c.id}>{c.icona} {c.nome}</option>)}</Select>
+          <Select value={fConto} onChange={(e) => setFConto(e.target.value)}><option value="">Tutti i conti</option>{data.accounts.map((a) => <option key={a.id} value={a.id}>{a.icona} {a.nome}</option>)}</Select>
+        </div>
+      </Card>
+
+      {/* riepilogo del periodo filtrato */}
+      <div key={"sum-" + periodLabel + fCat + fConto + fTipo} className="grid grid-cols-3 gap-3 mb-4">
+        <Card className="p-3.5" delay={60}><p className="text-[11px] text-slate-500">Spese · {periodLabel.toLowerCase()}</p><CountEur value={tot.spese} cls="font-display text-lg text-rose-300 tabular-nums" /></Card>
+        <Card className="p-3.5" delay={110}><p className="text-[11px] text-slate-500">Entrate</p><CountEur value={tot.entrate} cls="font-display text-lg text-emerald-300 tabular-nums" /></Card>
+        <Card className="p-3.5" delay={160}><p className="text-[11px] text-slate-500">Saldo</p><CountEur value={tot.entrate - tot.spese} cls={`font-display text-lg tabular-nums ${tot.entrate - tot.spese >= 0 ? "text-teal-300" : "text-rose-300"}`} /></Card>
+      </div>
+
+      {/* grafici del periodo (anno / intervallo) */}
+      {chartData && (
+        <Card className="p-5 mb-4" hover={false} delay={180}>
+          <h2 className="font-display text-white mb-3">Spese mese per mese · {periodLabel}</h2>
+          <div className="h-52">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={chartData} barGap={3}>
+                <CartesianGrid vertical={false} stroke="rgba(255,255,255,.05)" />
+                <XAxis dataKey="mese" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={10} />
+                <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} width={44} />
+                <Tooltip content={<ChartTip />} cursor={{ fill: "rgba(255,255,255,.04)" }} />
+                <Bar dataKey="Spese" fill="#FB7185" fillOpacity={0.85} radius={[6, 6, 0, 0]} animationDuration={900} />
+                <Line type="monotone" dataKey="Spese" name="Andamento" stroke="#FDA4AF" strokeWidth={2} dot={{ r: 2.5, fill: "#FDA4AF" }} animationDuration={1100} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+          {chartAvg > 0 && <p className="text-[11px] text-slate-500 mt-2">Media dei mesi con spese: <b className="text-slate-300">{eur0(chartAvg)}</b> · i mesi sopra la media meritano un'occhiata.</p>}
+          {catDist.entries.length > 0 && (
+            <div className="mt-4 space-y-2">
+              <p className="text-[11px] uppercase tracking-wider text-slate-500">Distribuzione categorie</p>
+              {catDist.entries.map(([k, v]) => {
+                const c = catById[k];
+                return (
+                  <div key={k} className="flex items-center gap-2.5">
+                    <span className="w-6 text-center text-sm shrink-0">{c?.icona || "•"}</span>
+                    <span className="text-xs text-slate-300 w-28 truncate shrink-0">{c?.nome || "Senza categoria"}</span>
+                    <div className="flex-1 h-2 rounded-full bg-white/5 overflow-hidden">
+                      <div className="h-full rounded-full transition-all duration-700 ease-out" style={{ width: `${(v / catDist.max) * 100}%`, background: c?.colore || "#8B9DF9" }} />
+                    </div>
+                    <span className="text-xs text-slate-400 tabular-nums w-20 text-right shrink-0">{eur0(v)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* vista: raggruppata / lista */}
+      <div className="flex items-center justify-between mb-3" style={{ animation: "fadeUp .4s both" }}>
+        <p className="text-xs text-slate-500">{filtered.length} movimenti</p>
+        <div className="flex gap-1 bg-white/5 rounded-xl p-1">
+          {[{ v: "gruppi", l: "Per mese" }, { v: "lista", l: "Lista" }].map((t) => (
+            <button key={t.v} onClick={() => setView(t.v)} className={`px-3 py-1 rounded-lg text-xs transition-all ${view === t.v ? "bg-white/15 text-white" : "text-slate-400 hover:text-white"}`}>{t.l}</button>
+          ))}
+        </div>
+      </div>
+
+      {view === "gruppi" ? (
+        <div className="space-y-4">
+          {groups.map((g, gi) => (
+            <Card key={g.mk} className="p-4" hover={false} delay={Math.min(gi, 6) * 60}>
+              <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
+                <h3 className="font-display text-white">{labelMk(g.mk)}</h3>
+                <div className="flex gap-2 text-xs">
+                  {g.spese > 0 && <Chip tone="down">Spese {eur0(g.spese)}</Chip>}
+                  {g.entrate > 0 && <Chip tone="up">Entrate {eur0(g.entrate)}</Chip>}
+                </div>
+              </div>
+              <TxList txs={g.list} catById={catById} accById={accById} onEdit={setTxModal} onDelete={softDelete} />
+              <p className="text-[11px] text-slate-500 mt-2 pt-2 border-t border-white/[0.05] text-right">Totale {MESI[parseMk(g.mk).m]}: <b className="text-slate-300">{eur0(g.spese)}</b> di spese{g.entrate > 0 ? ` · ${eur0(g.entrate)} di entrate` : ""}</p>
+            </Card>
+          ))}
+          {groups.length === 0 && <Card className="p-4" hover={false}><EmptyState text="Nessun movimento con questi filtri." /></Card>}
+        </div>
+      ) : (
+        <Card className="p-4" hover={false}>
+          <TxList txs={visible} catById={catById} accById={accById} onEdit={setTxModal} onDelete={softDelete} />
+          {filtered.length === 0 && <EmptyState text="Nessun risultato con questi filtri." />}
+          {filtered.length > visible.length && (
+            <button onClick={() => setLimit((l) => l + 100)} className="w-full mt-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 hover:bg-white/10 transition-all">Mostra altri {Math.min(100, filtered.length - visible.length)}</button>
+          )}
+        </Card>
+      )}
+    </div>
+  );
+}
+
+
+/* ============================================================
+   CATEGORIE — gestione completa
+   ============================================================ */
+const EMOJI_SET = ["🏠", "💡", "🛒", "⛽", "🛡️", "❤️", "🚆", "🍜", "☕", "✈️", "🛍️", "👟", "🎮", "🎾", "🎬", "🎵", "💿", "📚", "🐾", "💊", "📈", "📊", "🪙", "💼", "🎁", "↩️", "🧑‍💻", "🏋️", "🚗", "📱", "🎓", "🍺"];
+const COLOR_SET = ["#8B9DF9", "#A5B4FC", "#C4B5FD", "#F0ABFC", "#F9A8D4", "#FDA4AF", "#FCA5A5", "#FDBA74", "#FDE68A", "#86EFAC", "#5EEAD4", "#67E8F9", "#7DD3FC", "#93C5FD", "#94A3B8", "#E2E8F0"];
+
+function CategoriePage({ data, update, notify, setConfirmDlg, txs, setCatEditor }) {
+  const [newGroup, setNewGroup] = useState("");
+  const dragId = useRef(null);
+  const [dragOver, setDragOver] = useState(null);
+
+  const usage = useMemo(() => {
+    const m = {};
+    txs.forEach((t) => { if (t.categoria) m[t.categoria] = (m[t.categoria] || 0) + 1; });
+    return m;
+  }, [txs]);
+
+  const byGroup = useMemo(() => {
+    const m = {};
+    data.groups.forEach((g) => (m[g] = []));
+    [...data.categories].sort((a, b) => a.ordine - b.ordine).forEach((c) => { (m[c.gruppo] = m[c.gruppo] || []).push(c); });
+    return m;
+  }, [data]);
+
+  const onDrop = (targetId, targetGroup) => {
+    const id = dragId.current;
+    dragId.current = null;
+    setDragOver(null);
+    if (!id || id === targetId) return;
+    update((d) => {
+      const ordered = [...d.categories].sort((a, b) => a.ordine - b.ordine);
+      const dragged = ordered.find((c) => c.id === id);
+      if (!dragged) return d;
+      const rest = ordered.filter((c) => c.id !== id);
+      dragged.gruppo = targetGroup;
+      const idx = targetId ? rest.findIndex((c) => c.id === targetId) : rest.length;
+      rest.splice(idx < 0 ? rest.length : idx, 0, dragged);
+      rest.forEach((c, i) => { const orig = d.categories.find((x) => x.id === c.id); orig.ordine = i; orig.gruppo = c.gruppo; });
+      return d;
+    });
+  };
+
+  const deleteCat = (c) => setConfirmDlg({
+    msg: usage[c.id]
+      ? `"${c.nome}" è usata in ${usage[c.id]} movimenti: verranno mantenuti nello storico come "Senza categoria". Eliminare la categoria?`
+      : `Eliminare la categoria "${c.nome}"?`,
+    onOk: () => { update((d) => { d.categories = d.categories.filter((x) => x.id !== c.id); delete d.budgets[c.id]; return d; }); notify("Categoria eliminata"); },
+  });
+
+  const deleteGroup = (g) => {
+    if ((byGroup[g] || []).length) { notify("Sposta o elimina prima le categorie del gruppo"); return; }
+    setConfirmDlg({ msg: `Eliminare il gruppo vuoto "${g}"?`, onOk: () => update((d) => { d.groups = d.groups.filter((x) => x !== g); return d; }) });
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto">
+      <header className="mb-5 flex items-end justify-between" style={{ animation: "fadeUp .5s both" }}>
+        <div>
+          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Categorie</p>
+          <h1 className="font-display text-2xl text-white mt-1">La tua struttura, le tue regole</h1>
+        </div>
+        <BtnPrimary onClick={() => setCatEditor({})}>+ Nuova</BtnPrimary>
+      </header>
+      <p className="text-xs text-slate-500 mb-4" style={{ animation: "fadeUp .5s both", animationDelay: "60ms" }}>Trascina le categorie per riordinarle o spostarle in un altro gruppo. Tocca una categoria per modificarla.</p>
+
+      {data.groups.map((g, gi) => (
+        <Card key={g} className="p-4 mb-4" hover={false} delay={80 + gi * 60}>
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="font-display text-white text-sm uppercase tracking-wider">{g}</h2>
+            <button onClick={() => deleteGroup(g)} className="text-[11px] text-slate-600 hover:text-rose-300 transition-colors">Elimina gruppo</button>
+          </div>
+          <div className="space-y-1" onDragOver={(e) => e.preventDefault()} onDrop={() => onDrop(null, g)}>
+            {(byGroup[g] || []).map((c) => (
+              <div
+                key={c.id}
+                draggable
+                onDragStart={() => (dragId.current = c.id)}
+                onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setDragOver(c.id); }}
+                onDragLeave={() => setDragOver((x) => (x === c.id ? null : x))}
+                onDrop={(e) => { e.stopPropagation(); onDrop(c.id, g); }}
+                onClick={() => setCatEditor({ cat: c })}
+                className={`group flex items-center gap-3 p-2 rounded-xl cursor-grab active:cursor-grabbing transition-all border ${dragOver === c.id ? "border-indigo-400/60 bg-indigo-400/10" : "border-transparent hover:bg-white/[0.05]"}`}
+              >
+                <span className="text-slate-600 text-xs select-none">⠿</span>
+                <span className="w-8 h-8 rounded-lg grid place-items-center text-base" style={{ background: c.colore + "1f", border: `1px solid ${c.colore}33` }}>{c.icona}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-white truncate">{c.nome}</p>
+                  <p className="text-[11px] text-slate-500 truncate">
+                    {[c.sottocategorie.length ? `${c.sottocategorie.length} sottocategorie` : null, data.budgets[c.id] ? `budget ${eur0(data.budgets[c.id])}` : null, usage[c.id] ? `${usage[c.id]} movimenti` : "mai usata"].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                <span className="w-3 h-3 rounded-full shrink-0" style={{ background: c.colore }} />
+                <button onClick={(e) => { e.stopPropagation(); deleteCat(c); }} className="w-7 h-7 rounded-lg text-xs text-slate-500 opacity-0 group-hover:opacity-100 hover:bg-rose-500/20 hover:text-rose-300 transition-all">🗑</button>
+              </div>
+            ))}
+            {(byGroup[g] || []).length === 0 && <p className="text-xs text-slate-600 py-2 px-2">Gruppo vuoto: trascina qui una categoria.</p>}
+          </div>
+        </Card>
+      ))}
+
+      <Card className="p-4" hover={false} delay={200}>
+        <p className="text-sm text-white mb-3">Nuovo gruppo</p>
+        <div className="flex gap-3">
+          <Input placeholder="es. Famiglia, Auto, Business…" value={newGroup} onChange={(e) => setNewGroup(e.target.value)} />
+          <BtnPrimary onClick={() => { const g = newGroup.trim(); if (!g || data.groups.includes(g)) return; update((d) => { d.groups.push(g); return d; }); setNewGroup(""); notify(`Gruppo "${g}" creato`); }}>Crea</BtnPrimary>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function CatModal({ open, cat, prefillName, prefillGroup, onClose, data, update, notify, setConfirmDlg, onSaved }) {
+  const isEdit = !!cat?.id;
+  const [f, setF] = useState(null);
+  const [subInput, setSubInput] = useState("");
+  useEffect(() => {
+    if (open) {
+      setF({ nome: cat?.nome || prefillName || "", gruppo: cat?.gruppo || prefillGroup || data.groups[0], icona: cat?.icona || "✨", colore: cat?.colore || "#8B9DF9", sottocategorie: [...(cat?.sottocategorie || [])], budget: cat?.id && data.budgets[cat.id] ? String(data.budgets[cat.id]) : "" });
+      setSubInput("");
+    }
+  }, [open, cat, prefillName, prefillGroup, data]);
+  if (!open || !f) return null;
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const addSub = () => { const s = subInput.trim(); if (!s || f.sottocategorie.includes(s)) return; set("sottocategorie", [...f.sottocategorie, s]); setSubInput(""); };
+  const save = () => {
+    if (!f.nome.trim()) return;
+    let id = cat?.id;
+    update((d) => {
+      if (isEdit) {
+        const c = d.categories.find((x) => x.id === id);
+        Object.assign(c, { nome: f.nome.trim(), gruppo: f.gruppo, icona: f.icona, colore: f.colore, sottocategorie: f.sottocategorie });
+      } else {
+        id = uid();
+        d.categories.push({ id, nome: f.nome.trim(), gruppo: f.gruppo, icona: f.icona, colore: f.colore, sottocategorie: f.sottocategorie, ordine: Math.max(-1, ...d.categories.map((c) => c.ordine)) + 1 });
+      }
+      const b = Number(f.budget);
+      if (b > 0) d.budgets[id] = b; else delete d.budgets[id];
+      return d;
+    });
+    notify(isEdit ? "Categoria aggiornata" : `Categoria "${f.nome.trim()}" creata`);
+    if (onSaved) onSaved(id); else onClose();
+  };
+  const remove = () => {
+    const n = data.transactions.filter((t) => t.categoria === cat.id).length;
+    setConfirmDlg({
+      msg: n ? `"${cat.nome}" è usata in ${n} movimenti: resteranno nello storico come "Senza categoria". Eliminare la categoria?` : `Eliminare la categoria "${cat.nome}"?`,
+      onOk: () => { update((d) => { d.categories = d.categories.filter((x) => x.id !== cat.id); delete d.budgets[cat.id]; return d; }); notify("Categoria eliminata"); onClose(); },
+    });
+  };
+  return (
+    <Modal open={open} onClose={onClose} title={isEdit ? "Modifica categoria" : "Nuova categoria"} wide>
+      <div className="grid sm:grid-cols-2 gap-4">
+        <div><Label>Nome</Label><Input value={f.nome} onChange={(e) => set("nome", e.target.value)} placeholder="es. Palestra" autoFocus /></div>
+        <div><Label>Gruppo</Label><Select value={f.gruppo} onChange={(e) => set("gruppo", e.target.value)}>{data.groups.map((g) => <option key={g}>{g}</option>)}</Select></div>
+      </div>
+      <div className="mt-4"><Label>Icona</Label>
+        <div className="flex flex-wrap gap-1.5">
+          {EMOJI_SET.map((e) => (
+            <button key={e} onClick={() => set("icona", e)} className={`w-9 h-9 rounded-xl grid place-items-center text-base transition-all ${f.icona === e ? "bg-indigo-400/25 border border-indigo-400/60 scale-110" : "bg-white/5 border border-white/10 hover:bg-white/10"}`}>{e}</button>
+          ))}
+          <input value={f.icona} onChange={(e) => set("icona", e.target.value)} maxLength={4} className="w-14 h-9 rounded-xl bg-white/5 border border-white/10 text-center text-base outline-none focus:border-indigo-400/60" title="Oppure digita un'emoji" />
+        </div>
+      </div>
+      <div className="mt-4"><Label>Colore</Label>
+        <div className="flex flex-wrap gap-2 items-center">
+          {COLOR_SET.map((c) => (
+            <button key={c} onClick={() => set("colore", c)} className={`w-7 h-7 rounded-full transition-transform ${f.colore === c ? "scale-125 ring-2 ring-white/70" : "hover:scale-110"}`} style={{ background: c }} />
+          ))}
+          <input type="color" value={f.colore} onChange={(e) => set("colore", e.target.value)} className="w-9 h-8 rounded-lg bg-transparent border border-white/10 cursor-pointer" title="Colore personalizzato" />
+        </div>
+      </div>
+      <div className="mt-4"><Label>Sottocategorie</Label>
+        <div className="flex flex-wrap gap-1.5 mb-2">
+          {f.sottocategorie.map((s) => (
+            <span key={s} className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-white/5 border border-white/10 text-slate-300">
+              {s}<button onClick={() => set("sottocategorie", f.sottocategorie.filter((x) => x !== s))} className="text-slate-500 hover:text-rose-300 transition-colors">✕</button>
+            </span>
+          ))}
+          {f.sottocategorie.length === 0 && <span className="text-xs text-slate-600">Nessuna: aggiungine quante vuoi.</span>}
+        </div>
+        <div className="flex gap-2">
+          <Input placeholder="es. Bollette luce" value={subInput} onChange={(e) => setSubInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addSub()} />
+          <BtnGhost onClick={addSub}>Aggiungi</BtnGhost>
+        </div>
+      </div>
+      <div className="mt-4"><Label>Budget mensile (opzionale)</Label><Input type="number" placeholder="es. 150" value={f.budget} onChange={(e) => set("budget", e.target.value)} /></div>
+      <div className="flex items-center gap-3 mt-6">
+        {isEdit && <button onClick={remove} className="text-xs text-rose-300/80 hover:text-rose-300 transition-colors">Elimina categoria</button>}
+        <div className="flex-1" />
+        <BtnGhost onClick={onClose}>Annulla</BtnGhost>
+        <BtnPrimary onClick={save}>{isEdit ? "Salva modifiche" : "Crea categoria"}</BtnPrimary>
+      </div>
+    </Modal>
+  );
+}
+
+
+function BudgetPage({ data, update, cur, catById, notify }) {
+  const [editCat, setEditCat] = useState("");
+  const [editVal, setEditVal] = useState("");
+  const spentFor = (k) => cur.mt.filter((t) => t.tipo === "spesa" && t.categoria === k).reduce((s, t) => s + t.importo, 0);
+  const entries = Object.entries(data.budgets || {});
+  const spendCats = data.categories.filter((c) => c.gruppo !== "Entrate");
+
+  return (
+    <div className="max-w-3xl mx-auto">
+      <header className="mb-5" style={{ animation: "fadeUp .5s both" }}>
+        <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Budget mensili</p>
+        <h1 className="font-display text-2xl text-white mt-1">Limiti sotto controllo</h1>
+      </header>
+      <Card className="p-4 mb-5" hover={false} delay={60}>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Select value={editCat} onChange={(e) => setEditCat(e.target.value)} className="flex-1"><option value="">Scegli categoria…</option>{spendCats.map((c) => <option key={c.id} value={c.id}>{c.icona} {c.nome}</option>)}</Select>
+          <Input type="number" placeholder="Limite €" value={editVal} onChange={(e) => setEditVal(e.target.value)} className="sm:w-36" />
+          <BtnPrimary onClick={() => { if (!editCat || !editVal) return; update((d) => { d.budgets[editCat] = Number(editVal); return d; }); setEditCat(""); setEditVal(""); notify("Budget aggiornato"); }}>Imposta</BtnPrimary>
+        </div>
+      </Card>
+      <div className="space-y-3">
+        {entries.map(([k, limite], i) => {
+          const speso = spentFor(k);
+          const pct = Math.min(100, (speso / limite) * 100);
+          const over = speso > limite;
+          const c = catById[k];
+          return (
+            <Card key={k} className="p-4" delay={100 + i * 60}>
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-lg">{c?.icona}</span>
+                  <span className="text-sm text-white">{c?.nome}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-xs text-slate-400 tabular-nums">{eur0(speso)} / {eur0(limite)}</span>
+                  <button onClick={() => update((d) => { delete d.budgets[k]; return d; })} className="text-slate-600 hover:text-rose-300 text-xs transition-colors">✕</button>
+                </div>
+              </div>
+              <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+                <div className="h-full rounded-full transition-all duration-1000 ease-out" style={{ width: `${pct}%`, background: over ? "linear-gradient(90deg,#FB7185,#F43F5E)" : pct > 80 ? "linear-gradient(90deg,#FBBF24,#F59E0B)" : `linear-gradient(90deg,${c?.colore || "#8B9DF9"},#8B9DF9)` }} />
+              </div>
+              <p className={`text-xs mt-1.5 ${over ? "text-rose-300" : "text-slate-500"}`}>{over ? `Superato di ${eur0(speso - limite)}` : `Restano ${eur0(limite - speso)}`}</p>
+            </Card>
+          );
+        })}
+        {entries.length === 0 && <EmptyState text="Nessun budget impostato. Scegli una categoria qui sopra." />}
+      </div>
+    </div>
+  );
+}
+
+function Conti({ data, balances, update, onTransfer, notify, setConfirmDlg, txsAll }) {
+  const [accModal, setAccModal] = useState(null); // null | {} | conto
+  const usage = useMemo(() => {
+    const m = {};
+    (txsAll || []).forEach((t) => { if (t.conto) m[t.conto] = (m[t.conto] || 0) + 1; if (t.contoDest) m[t.contoDest] = (m[t.contoDest] || 0) + 1; });
+    return m;
+  }, [txsAll]);
+
+  const deleteAcc = (a) => setConfirmDlg({
+    msg: usage[a.id]
+      ? `"${a.nome}" è collegato a ${usage[a.id]} movimenti: resteranno nello storico ma non conteranno più nel patrimonio. Eliminare il conto?`
+      : `Eliminare il conto "${a.nome}"?`,
+    onOk: () => { update((d) => { d.accounts = d.accounts.filter((x) => x.id !== a.id); return d; }); notify("Conto eliminato"); },
+  });
+
+  return (
+    <div className="max-w-3xl mx-auto">
+      <header className="mb-5 flex items-end justify-between gap-3" style={{ animation: "fadeUp .5s both" }}>
+        <div>
+          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Conti</p>
+          <h1 className="font-display text-2xl text-white mt-1">Dove vivono i tuoi soldi</h1>
+        </div>
+        <div className="flex gap-2">
+          <BtnGhost onClick={onTransfer}>⇄ Trasferisci</BtnGhost>
+          <BtnPrimary onClick={() => setAccModal({})}>+ Nuovo</BtnPrimary>
+        </div>
+      </header>
+      <p className="text-xs text-slate-500 mb-4" style={{ animation: "fadeUp .5s both", animationDelay: "60ms" }}>Tocca un conto per modificarlo: nome, tipo, icona, colore e saldo iniziale. Ogni modifica si riflette subito su saldi, patrimonio e movimenti.</p>
+      <div className="grid sm:grid-cols-2 gap-4">
+        {data.accounts.map((a, i) => (
+          <Card key={a.id} className="p-5 relative overflow-hidden cursor-pointer" delay={60 + i * 70}>
+            <div onClick={() => setAccModal(a)}>
+              <div className="absolute top-0 right-0 w-28 h-28 rounded-full opacity-15 blur-2xl" style={{ background: a.colore }} />
+              <div className="flex items-center gap-2.5">
+                <span className="w-9 h-9 rounded-xl grid place-items-center text-lg" style={{ background: a.colore + "1f", border: `1px solid ${a.colore}33` }}>{a.icona}</span>
+                <div>
+                  <p className="text-white leading-tight">{a.nome}</p>
+                  <p className="text-[11px] text-slate-500">{a.tipo}{usage[a.id] ? ` · ${usage[a.id]} movimenti` : ""}</p>
+                </div>
+              </div>
+              <CountEur value={balances[a.id] || 0} cls="font-display text-2xl mt-3 block text-white tabular-nums" />
+              <p className="text-[11px] text-slate-600 mt-0.5">Saldo iniziale {eur(a.saldoIniziale)}</p>
+            </div>
+            <div className="absolute bottom-3 right-3 flex gap-2">
+              <button onClick={(e) => { e.stopPropagation(); setAccModal(a); }} className="text-xs text-slate-500 hover:text-white transition-colors">Modifica</button>
+              <button onClick={(e) => { e.stopPropagation(); deleteAcc(a); }} className="text-xs text-slate-600 hover:text-rose-300 transition-colors">Elimina</button>
+            </div>
+          </Card>
+        ))}
+        {data.accounts.length === 0 && <EmptyState text='Nessun conto: creane uno con "+ Nuovo".' />}
+      </div>
+      <AccountModal open={!!accModal} acc={accModal} onClose={() => setAccModal(null)} update={update} notify={notify} />
+    </div>
+  );
+}
+
+function AccountModal({ open, acc, onClose, update, notify }) {
+  const isEdit = !!acc?.id;
+  const ICONS = ["🏦", "💳", "💵", "🏛️", "📈", "🪙", "💼", "🐖", "🧧", "📱", "🌍", "🔒"];
+  const [f, setF] = useState(null);
+  useEffect(() => {
+    if (open) setF({ nome: acc?.nome || "", tipo: acc?.tipo || "Conto corrente", icona: acc?.icona || "🏦", colore: acc?.colore || "#8B9DF9", saldoIniziale: acc?.saldoIniziale ?? "" });
+  }, [open, acc]);
+  if (!open || !f) return null;
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const save = () => {
+    if (!f.nome.trim()) return;
+    update((d) => {
+      if (isEdit) {
+        const a = d.accounts.find((x) => x.id === acc.id);
+        Object.assign(a, { nome: f.nome.trim(), tipo: f.tipo, icona: f.icona, colore: f.colore, saldoIniziale: Number(f.saldoIniziale) || 0 });
+      } else {
+        d.accounts.push({ id: uid(), nome: f.nome.trim(), tipo: f.tipo, icona: f.icona, colore: f.colore, saldoIniziale: Number(f.saldoIniziale) || 0 });
+      }
+      return d;
+    });
+    notify(isEdit ? "Conto aggiornato" : `Conto "${f.nome.trim()}" creato`);
+    onClose();
+  };
+  return (
+    <Modal open={open} onClose={onClose} title={isEdit ? "Modifica conto" : "Nuovo conto"}>
+      <div className="space-y-3">
+        <div><Label>Nome</Label><Input value={f.nome} onChange={(e) => set("nome", e.target.value)} placeholder="es. Conto Intesa" autoFocus /></div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>Tipo</Label><Select value={f.tipo} onChange={(e) => { set("tipo", e.target.value); if (!isEdit) set("icona", ACCOUNT_ICON_BY_TYPE[e.target.value] || "💼"); }}>{ACCOUNT_TYPES.map((t) => <option key={t}>{t}</option>)}</Select></div>
+          <div><Label>Saldo iniziale €</Label><Input type="number" step="0.01" value={f.saldoIniziale} onChange={(e) => set("saldoIniziale", e.target.value)} placeholder="0,00" /></div>
+        </div>
+        <div><Label>Icona</Label>
+          <div className="flex flex-wrap gap-1.5">
+            {ICONS.map((e) => (
+              <button key={e} onClick={() => set("icona", e)} className={`w-9 h-9 rounded-xl grid place-items-center text-base transition-all ${f.icona === e ? "bg-indigo-400/25 border border-indigo-400/60 scale-110" : "bg-white/5 border border-white/10 hover:bg-white/10"}`}>{e}</button>
+            ))}
+            <input value={f.icona} onChange={(e) => set("icona", e.target.value)} maxLength={4} className="w-14 h-9 rounded-xl bg-white/5 border border-white/10 text-center text-base outline-none focus:border-indigo-400/60" title="Oppure digita un'emoji" />
+          </div>
+        </div>
+        <div><Label>Colore</Label>
+          <div className="flex flex-wrap gap-2 items-center">
+            {COLOR_SET.map((c) => (
+              <button key={c} onClick={() => set("colore", c)} className={`w-7 h-7 rounded-full transition-transform ${f.colore === c ? "scale-125 ring-2 ring-white/70" : "hover:scale-110"}`} style={{ background: c }} />
+            ))}
+            <input type="color" value={f.colore} onChange={(e) => set("colore", e.target.value)} className="w-9 h-8 rounded-lg bg-transparent border border-white/10 cursor-pointer" />
+          </div>
+        </div>
+        {isEdit && <p className="text-[11px] text-slate-500">Modificando il saldo iniziale, il saldo attuale e il patrimonio vengono ricalcolati automaticamente su tutto lo storico.</p>}
+      </div>
+      <div className="flex justify-end gap-3 mt-5">
+        <BtnGhost onClick={onClose}>Annulla</BtnGhost>
+        <BtnPrimary onClick={save}>{isEdit ? "Salva modifiche" : "Crea conto"}</BtnPrimary>
+      </div>
+    </Modal>
+  );
+}
+
+const MESI = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
+
+function Report({ txs, catById, monthStats, patrimonio, data, update }) {
+  const [showTr, setShowTr] = useState(false);
+  const nowMk = monthKey(new Date());
+  const curYear = new Date().getFullYear();
+
+  /* ---- filtro periodo: mese / anno / intervallo ---- */
+  const saved = data.settings?.lastReportPeriod || {};
+  const [mode, setMode] = useState(saved.mode || "mese");
+  const [pMk, setPMk] = useState(saved.pMk || nowMk);
+  const [pYear, setPYear] = useState(saved.pYear || curYear);
+  const [pFrom, setPFrom] = useState(saved.pFrom || mkOf(curYear, 0));
+  const [pTo, setPTo] = useState(saved.pTo || nowMk);
+  const [year, setYear] = useState(saved.pYear || curYear); // sezione annuale
+  const [compare, setCompare] = useState(false);
+
+  /* memorizza l'ultimo periodo del report */
+  useEffect(() => {
+    const p = { mode, pMk, pYear, pFrom, pTo };
+    const old = data.settings?.lastReportPeriod;
+    if (JSON.stringify(old) !== JSON.stringify(p)) update((d) => { d.settings.lastReportPeriod = p; return d; });
+  }, [mode, pMk, pYear, pFrom, pTo]); // eslint-disable-line
+  useEffect(() => { if (mode === "anno") setYear(pYear); }, [mode, pYear]);
+
+  /* mesi del periodo selezionato */
+  const periodMonths = useMemo(() => {
+    if (mode === "mese") return [pMk];
+    if (mode === "anno") return MESI.map((_, m) => mkOf(pYear, m));
+    let a = pFrom, b = pTo;
+    if (a > b) [a, b] = [b, a];
+    const out = [];
+    let mk = a;
+    while (mk <= b && out.length < 72) { out.push(mk); mk = addMonthsMk(mk, 1); }
+    return out;
+  }, [mode, pMk, pYear, pFrom, pTo]);
+  const periodSet = useMemo(() => new Set(periodMonths), [periodMonths]);
+  const periodEndIso = endOfMonthIso(periodMonths[periodMonths.length - 1]);
+  const periodLabel = mode === "mese" ? labelMk(pMk) : mode === "anno" ? `Anno ${pYear}` : `${labelMk(periodMonths[0])} → ${labelMk(periodMonths[periodMonths.length - 1])}`;
+
+  /* patrimonio a una certa data */
+  const base0 = useMemo(() => (data?.accounts || []).reduce((s, a) => s + a.saldoIniziale, 0), [data]);
+  const patAt = useCallback((iso) => base0 + txs.filter((t) => t.data <= iso).reduce((s, t) => s + (t.tipo === "entrata" ? t.importo : t.tipo === "spesa" ? -t.importo : 0), 0), [base0, txs]);
+
+  /* statistiche aggregate del periodo */
+  const pStats = useMemo(() => {
+    const per = periodMonths.map((mk) => ({ mk, ...monthStats(mk) }));
+    const entrate = per.reduce((s, x) => s + x.entrate, 0);
+    const uscite = per.reduce((s, x) => s + x.uscite, 0);
+    const inv = per.reduce((s, x) => s + x.inv, 0);
+    return { per, entrate, uscite, inv, risparmio: entrate - uscite - inv };
+  }, [periodMonths, monthStats]);
+
+  /* barre mensili del periodo */
+  const barsData = useMemo(() => pStats.per.map((x) => {
+    const trasf = txs.filter((t) => t.tipo === "trasferimento" && monthKey(t.data) === x.mk).reduce((s, t) => s + t.importo, 0);
+    return { mese: periodMonths.length > 12 ? labelMkShort(x.mk) : MESI[parseMk(x.mk).m] + (mode === "intervallo" ? " " + String(parseMk(x.mk).y).slice(2) : ""), Entrate: x.entrate, Uscite: x.uscite, Trasferiti: trasf };
+  }), [pStats, txs, periodMonths, mode]);
+
+  /* donut categorie del periodo */
+  const donut = useMemo(() => {
+    const m = {};
+    txs.filter((t) => t.tipo === "spesa" && periodSet.has(monthKey(t.data))).forEach((t) => (m[t.categoria] = (m[t.categoria] || 0) + t.importo));
+    return Object.entries(m).map(([k, v]) => ({ name: catById[k]?.nome || "Senza categoria", value: Math.round(v), fill: catById[k]?.colore || "#8B9DF9" })).sort((a, b) => b.value - a.value).slice(0, 8);
+  }, [txs, catById, periodSet]);
+
+  /* heatmap giorno per giorno (solo modalità mese) */
+  const heat = useMemo(() => {
+    if (mode !== "mese") return null;
+    const { y, m } = parseMk(pMk);
+    const daysIn = new Date(y, m + 1, 0).getDate();
+    const arr = Array.from({ length: daysIn }, (_, i) => ({ d: i + 1, v: 0 }));
+    txs.filter((t) => t.tipo === "spesa" && monthKey(t.data) === pMk).forEach((t) => { arr[new Date(t.data + "T12:00:00").getDate() - 1].v += t.importo; });
+    const max = Math.max(1, ...arr.map((x) => x.v));
+    return { arr, max };
+  }, [txs, mode, pMk]);
+
+  /* confronto stesso mese anno precedente (modalità mese) */
+  const yoy = useMemo(() => {
+    if (mode !== "mese") return null;
+    const { y, m } = parseMk(pMk);
+    const prevMk = mkOf(y - 1, m);
+    const a = monthStats(pMk), b = monthStats(prevMk);
+    if (b.entrate === 0 && b.uscite === 0) return null;
+    return { prevMk, dSpese: a.uscite - b.uscite, pctSpese: b.uscite > 0 ? ((a.uscite - b.uscite) / b.uscite) * 100 : null, dEntrate: a.entrate - b.entrate };
+  }, [mode, pMk, monthStats]);
+
+  const mediaGiorn = useMemo(() => {
+    if (mode !== "mese") return null;
+    const { y, m } = parseMk(pMk);
+    const days = pMk === nowMk ? new Date().getDate() : new Date(y, m + 1, 0).getDate();
+    return pStats.uscite / Math.max(1, days);
+  }, [mode, pMk, pStats, nowMk]);
+
+  /* ---- sezione annuale (come prima, con anni 2024-2028) ---- */
+  const years = useMemo(() => {
+    const ys = new Set(txs.map((t) => Number(t.data.slice(0, 4))));
+    for (let y = YEAR_MIN; y <= YEAR_MAX; y++) ys.add(y);
+    return [...ys].sort((a, b) => b - a);
+  }, [txs]);
+
+  const annual = useMemo(() => {
+    const now = new Date();
+    const upTo = year === now.getFullYear() ? now.getMonth() : 11;
+    const rows = MESI.map((label, m) => {
+      const s = monthStats(mkOf(year, m));
+      return { m, mese: label, Entrate: s.entrate, Spese: s.uscite, Investimenti: s.inv, Risparmio: s.risparmio, futuro: year === now.getFullYear() && m > upTo };
+    });
+    const attivi = rows.filter((r) => !r.futuro);
+    const totSpese = attivi.reduce((s, r) => s + r.Spese, 0);
+    const totEntrate = attivi.reduce((s, r) => s + r.Entrate, 0);
+    const totInv = attivi.reduce((s, r) => s + r.Investimenti, 0);
+    const conDati = attivi.filter((r) => r.Spese > 0 || r.Entrate > 0);
+    const maxSpesa = conDati.length ? conDati.reduce((a, b) => (b.Spese > a.Spese ? b : a)) : null;
+    const maxRisp = conDati.length ? conDati.reduce((a, b) => (b.Risparmio > a.Risparmio ? b : a)) : null;
+    const media = conDati.length ? totSpese / (upTo + 1) : 0;
+    const spese = txs.filter((t) => t.tipo === "spesa" && t.data.startsWith(String(year)));
+    const byCatSum = {}, byCatCount = {};
+    spese.forEach((t) => { byCatSum[t.categoria] = (byCatSum[t.categoria] || 0) + t.importo; byCatCount[t.categoria] = (byCatCount[t.categoria] || 0) + 1; });
+    const topSum = Object.entries(byCatSum).sort((a, b) => b[1] - a[1])[0];
+    const topCount = Object.entries(byCatCount).sort((a, b) => b[1] - a[1])[0];
+    const patEnd = patAt(year === now.getFullYear() ? todayISO() : endOfMonthIso(mkOf(year, 11)));
+    const patEndPrev = patAt(endOfMonthIso(mkOf(year - 1, 11)));
+    return { rows, totSpese, totEntrate, totInv, risparmioTot: totEntrate - totSpese - totInv, media, maxSpesa, maxRisp, topSum, topCount, patEnd, patEndPrev };
+  }, [year, monthStats, txs, patAt]);
+
+  const patSeries = useMemo(() => {
+    const now = new Date();
+    const patStart = patAt(endOfMonthIso(mkOf(year - 1, 11)));
+    return MESI.map((label, m) => {
+      const isFuture = year === now.getFullYear() && m > now.getMonth();
+      const p = isFuture ? null : patAt(endOfMonthIso(mkOf(year, m)));
+      const row = { mese: label, [String(year)]: p, "Risparmio accumulato": p == null ? null : Math.round(p - patStart) };
+      if (compare) {
+        const prevFuture = year - 1 === now.getFullYear() && m > now.getMonth();
+        row[String(year - 1)] = prevFuture ? null : patAt(endOfMonthIso(mkOf(year - 1, m)));
+      }
+      return row;
+    });
+  }, [year, compare, patAt]);
+
+  const crescita = annual.patEnd - annual.patEndPrev;
+  const crescitaPct = annual.patEndPrev !== 0 ? (crescita / Math.abs(annual.patEndPrev)) * 100 : null;
+
+  return (
+    <div className="max-w-5xl mx-auto">
+      <header className="mb-5" style={{ animation: "fadeUp .5s both" }}>
+        <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Report</p>
+        <h1 className="font-display text-2xl text-white mt-1">Analisi e tendenze</h1>
+      </header>
+
+      {/* filtro periodo */}
+      <Card className="p-4 mb-5" hover={false} delay={40}>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex gap-1 bg-white/5 rounded-xl p-1">
+            {[{ v: "mese", l: "Mese" }, { v: "anno", l: "Anno" }, { v: "intervallo", l: "Intervallo" }].map((t) => (
+              <button key={t.v} onClick={() => setMode(t.v)} className={`px-3 py-1.5 rounded-lg text-xs transition-all ${mode === t.v ? "bg-white/15 text-white" : "text-slate-400 hover:text-white"}`}>{t.l}</button>
+            ))}
+          </div>
+          {mode === "mese" && <MonthNavigator value={pMk} onChange={setPMk} />}
+          {mode === "anno" && (
+            <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-xl p-1">
+              <button onClick={() => setPYear((y) => Math.max(YEAR_MIN, y - 1))} disabled={pYear <= YEAR_MIN} className="w-8 h-8 rounded-lg grid place-items-center text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-30 transition-all">◀</button>
+              {Array.from({ length: YEAR_MAX - YEAR_MIN + 1 }, (_, i) => YEAR_MIN + i).map((y) => (
+                <button key={y} onClick={() => setPYear(y)} className={`px-2.5 py-1.5 rounded-lg text-xs transition-all ${pYear === y ? "bg-white/15 text-white" : "text-slate-500 hover:text-white"}`}>{y}</button>
+              ))}
+              <button onClick={() => setPYear((y) => Math.min(YEAR_MAX, y + 1))} disabled={pYear >= YEAR_MAX} className="w-8 h-8 rounded-lg grid place-items-center text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-30 transition-all">▶</button>
+            </div>
+          )}
+          {mode === "intervallo" && (
+            <div className="flex flex-wrap items-center gap-2">
+              <MonthYearSelect value={pFrom} onChange={setPFrom} />
+              <span className="text-slate-500 text-sm">→</span>
+              <MonthYearSelect value={pTo} onChange={setPTo} />
+            </div>
+          )}
+        </div>
+      </Card>
+
+      {/* stats del periodo */}
+      <div key={"ps-" + periodLabel} className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+        {[
+          { l: `Entrate · ${mode === "mese" ? "mese" : "periodo"}`, v: eur0(pStats.entrate), tone: "text-emerald-300" },
+          { l: `Spese · ${mode === "mese" ? "mese" : "periodo"}`, v: eur0(pStats.uscite), tone: "text-rose-300" },
+          { l: "Risparmio", v: eur0(pStats.risparmio), tone: pStats.risparmio >= 0 ? "text-teal-300" : "text-rose-300" },
+          mode === "mese"
+            ? { l: "Media giornaliera", v: eur(mediaGiorn || 0), tone: "text-indigo-300" }
+            : { l: "Patrimonio a fine periodo", v: eur0(patAt(periodEndIso)), tone: "text-indigo-300" },
+        ].map((s, i) => (
+          <Card key={s.l} className="p-4" delay={i * 50}><p className="text-xs text-slate-400">{s.l}</p><p className={`font-display text-xl mt-1 tabular-nums ${s.tone}`}>{s.v}</p></Card>
+        ))}
+      </div>
+
+      {yoy && (
+        <Card className="p-4 mb-5" hover={false} delay={150}>
+          <p className="text-sm text-slate-300">
+            <span className="text-indigo-300">↔</span> Rispetto a <b className="text-white">{labelMk(yoy.prevMk).toLowerCase()}</b>: spese {yoy.dSpese >= 0 ? "aumentate" : "diminuite"} di <b className={yoy.dSpese >= 0 ? "text-rose-300" : "text-emerald-300"}>{eur0(Math.abs(yoy.dSpese))}</b>
+            {yoy.pctSpese != null && <span className="text-slate-500"> ({yoy.dSpese >= 0 ? "+" : "−"}{Math.abs(yoy.pctSpese).toFixed(0)}%)</span>}, entrate {yoy.dEntrate >= 0 ? "in crescita" : "in calo"} di <b className={yoy.dEntrate >= 0 ? "text-emerald-300" : "text-rose-300"}>{eur0(Math.abs(yoy.dEntrate))}</b>.
+          </p>
+        </Card>
+      )}
+
+      <div className="grid lg:grid-cols-2 gap-5 mb-5">
+        <Card className="p-5" hover={false} delay={200}>
+          <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+            <h2 className="font-display text-white">Entrate vs uscite · {periodLabel}</h2>
+            <button onClick={() => setShowTr((v) => !v)} className={`text-[11px] px-2.5 py-1 rounded-full border transition-all ${showTr ? "text-slate-200 border-slate-400/40 bg-slate-400/10" : "text-slate-500 border-white/10 hover:text-slate-300"}`}>⇄ Trasferimenti: {showTr ? "visibili" : "esclusi"}</button>
+          </div>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={barsData} barGap={4}>
+                <CartesianGrid vertical={false} stroke="rgba(255,255,255,.05)" />
+                <XAxis dataKey="mese" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={12} />
+                <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} width={44} />
+                <Tooltip content={<ChartTip />} cursor={{ fill: "rgba(255,255,255,.04)" }} />
+                <Bar dataKey="Entrate" fill="#4ADE80" radius={[6, 6, 0, 0]} animationDuration={900} />
+                <Bar dataKey="Uscite" fill="#FB7185" radius={[6, 6, 0, 0]} animationDuration={900} />
+                {showTr && <Bar dataKey="Trasferiti" fill="#94A3B8" radius={[6, 6, 0, 0]} animationDuration={700} />}
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-[11px] text-slate-600 mt-2">I trasferimenti tra conti sono spostamenti interni: non contano mai come entrate, uscite, budget o risparmio.</p>
+        </Card>
+        <Card className="p-5" hover={false} delay={260}>
+          <h2 className="font-display text-white mb-3">Spese per categoria · {periodLabel}</h2>
+          <div className="h-56 flex items-center">
+            <ResponsiveContainer width="55%" height="100%">
+              <PieChart>
+                <Pie data={donut} dataKey="value" innerRadius={52} outerRadius={80} paddingAngle={3} animationDuration={1000}>
+                  {donut.map((e, i) => <Cell key={i} fill={e.fill} stroke="transparent" />)}
+                </Pie>
+                <Tooltip content={<ChartTip />} />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="flex-1 space-y-1.5 text-xs max-h-52 overflow-y-auto pr-1">
+              {donut.map((d) => (
+                <div key={d.name} className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-slate-300 truncate"><span className="w-2 h-2 rounded-full shrink-0" style={{ background: d.fill }} />{d.name}</span>
+                  <span className="text-slate-400 tabular-nums">{eur0(d.value)}</span>
+                </div>
+              ))}
+              {donut.length === 0 && <p className="text-slate-500">Nessuna spesa nel periodo.</p>}
+            </div>
+          </div>
+        </Card>
+      </div>
+      {heat && (
+        <Card className="p-5 mb-8" hover={false} delay={320}>
+          <h2 className="font-display text-white mb-3">Intensità di spesa · {labelMk(pMk).toLowerCase()}</h2>
+          <div className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(28px, 1fr))" }}>
+            {heat.arr.map((x) => (
+              <div key={x.d} title={`Giorno ${x.d}: ${eur(x.v)}`} className="aspect-square rounded-md transition-transform hover:scale-110 grid place-items-center text-[9px] text-slate-500" style={{ background: x.v === 0 ? "rgba(255,255,255,.04)" : `rgba(139,157,249,${0.15 + 0.75 * (x.v / heat.max)})` }}>{x.d}</div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {/* ==================== VISTA ANNUALE ==================== */}
+      <header className="mb-4 flex items-end justify-between gap-3 flex-wrap" style={{ animation: "fadeUp .5s both" }}>
+        <div>
+          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Vista annuale</p>
+          <h1 className="font-display text-2xl text-white mt-1">L'anno in prospettiva</h1>
+        </div>
+        <div className="flex gap-1 bg-white/5 rounded-xl p-1 flex-wrap">
+          {years.filter((y) => y >= YEAR_MIN && y <= YEAR_MAX).sort((a, b) => a - b).map((y) => (
+            <button key={y} onClick={() => setYear(y)} className={`px-3 py-1 rounded-lg text-xs transition-all ${year === y ? "bg-white/15 text-white" : "text-slate-400 hover:text-white"}`}>{y}</button>
+          ))}
+        </div>
+      </header>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+        {[
+          { l: `Entrate ${year}`, v: eur0(annual.totEntrate), tone: "text-emerald-300" },
+          { l: `Spese ${year}`, v: eur0(annual.totSpese), tone: "text-rose-300" },
+          { l: "Risparmio totale", v: eur0(annual.risparmioTot), tone: annual.risparmioTot >= 0 ? "text-teal-300" : "text-rose-300" },
+          { l: "Media spese / mese", v: eur0(annual.media), tone: "text-indigo-300" },
+        ].map((s, i) => (
+          <Card key={s.l} className="p-4" delay={i * 50}><p className="text-xs text-slate-400">{s.l}</p><p className={`font-display text-xl mt-1 tabular-nums ${s.tone}`}>{s.v}</p></Card>
+        ))}
+      </div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        <Card className="p-4" delay={80}><p className="text-xs text-slate-400">Mese più costoso</p><p className="text-white mt-1">{annual.maxSpesa ? `${annual.maxSpesa.mese} · ${eur0(annual.maxSpesa.Spese)}` : "—"}</p></Card>
+        <Card className="p-4" delay={130}><p className="text-xs text-slate-400">Miglior risparmio</p><p className="text-white mt-1">{annual.maxRisp ? `${annual.maxRisp.mese} · ${eur0(annual.maxRisp.Risparmio)}` : "—"}</p></Card>
+        <Card className="p-4" delay={180}><p className="text-xs text-slate-400">Categoria più costosa</p><p className="text-white mt-1 truncate">{annual.topSum ? `${catById[annual.topSum[0]]?.icona || ""} ${catById[annual.topSum[0]]?.nome || "?"} · ${eur0(annual.topSum[1])}` : "—"}</p></Card>
+        <Card className="p-4" delay={230}><p className="text-xs text-slate-400">Categoria più usata</p><p className="text-white mt-1 truncate">{annual.topCount ? `${catById[annual.topCount[0]]?.icona || ""} ${catById[annual.topCount[0]]?.nome || "?"} · ${annual.topCount[1]} volte` : "—"}</p></Card>
+      </div>
+      <Card className="p-4 mb-5" hover={false} delay={260}>
+        <div className="flex items-center gap-3">
+          <span className="text-lg">{crescita >= 0 ? "📈" : "📉"}</span>
+          <p className="text-sm text-slate-300">
+            Patrimonio {crescita >= 0 ? "cresciuto" : "diminuito"} di <b className={crescita >= 0 ? "text-emerald-300" : "text-rose-300"}>{eur0(Math.abs(crescita))}</b>
+            {crescitaPct != null && <span className="text-slate-500"> ({crescita >= 0 ? "+" : "−"}{Math.abs(crescitaPct).toFixed(1)}%)</span>} rispetto a fine {year - 1}.
+          </p>
+        </div>
+      </Card>
+
+      <Card className="p-5 mb-5" hover={false} delay={300}>
+        <h2 className="font-display text-white mb-3">Spese mensili · {year}</h2>
+        <div className="h-60">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={annual.rows} barGap={3}>
+              <CartesianGrid vertical={false} stroke="rgba(255,255,255,.05)" />
+              <XAxis dataKey="mese" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} width={44} />
+              <Tooltip content={<ChartTip />} cursor={{ fill: "rgba(255,255,255,.04)" }} />
+              <Bar dataKey="Spese" radius={[6, 6, 0, 0]} animationDuration={900}>
+                {annual.rows.map((r, i) => <Cell key={i} fill={annual.maxSpesa && r.m === annual.maxSpesa.m && r.Spese > 0 ? "#FB7185" : "#8B9DF9"} fillOpacity={r.futuro ? 0.15 : 0.9} />)}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </Card>
+
+      <Card className="p-5 mb-5" hover={false} delay={340}>
+        <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+          <h2 className="font-display text-white">Evoluzione patrimonio · {year}</h2>
+          <button onClick={() => setCompare((v) => !v)} className={`text-[11px] px-2.5 py-1 rounded-full border transition-all ${compare ? "text-indigo-200 border-indigo-400/40 bg-indigo-400/10" : "text-slate-500 border-white/10 hover:text-slate-300"}`}>Confronta con {year - 1}</button>
+        </div>
+        <div className="h-64">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={patSeries}>
+              <defs>
+                <linearGradient id="gy" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#8B9DF9" stopOpacity={0.4} />
+                  <stop offset="100%" stopColor="#8B9DF9" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid vertical={false} stroke="rgba(255,255,255,.05)" />
+              <XAxis dataKey="mese" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} width={52} />
+              <Tooltip content={<ChartTip />} />
+              <Area type="monotone" dataKey={String(year)} name={`Patrimonio ${year}`} stroke="#A5B4FC" strokeWidth={2.5} fill="url(#gy)" animationDuration={1000} connectNulls={false} />
+              <Line type="monotone" dataKey="Risparmio accumulato" stroke="#5EEAD4" strokeWidth={2} dot={false} animationDuration={1100} connectNulls={false} />
+              {compare && <Line type="monotone" dataKey={String(year - 1)} name={`Patrimonio ${year - 1}`} stroke="#94A3B8" strokeWidth={1.5} strokeDasharray="5 4" dot={false} animationDuration={800} connectNulls={false} />}
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="flex gap-4 mt-2 text-[11px] text-slate-500 flex-wrap">
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-indigo-300" />Patrimonio {year}</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-teal-300" />Risparmio accumulato da inizio anno</span>
+          {compare && <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-slate-400" />Patrimonio {year - 1}</span>}
+        </div>
+      </Card>
+
+      <Card className="p-5" hover={false} delay={380}>
+        <h2 className="font-display text-white mb-3">Mese per mese · {year}</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-[11px] uppercase tracking-wider text-slate-500">
+                <th className="py-2 pr-3 font-normal">Mese</th>
+                <th className="py-2 pr-3 font-normal text-right">Entrate</th>
+                <th className="py-2 pr-3 font-normal text-right">Spese</th>
+                <th className="py-2 pr-3 font-normal text-right">Investiti</th>
+                <th className="py-2 font-normal text-right">Risparmio</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.05]">
+              {annual.rows.map((r) => {
+                const isMax = annual.maxSpesa && r.m === annual.maxSpesa.m && r.Spese > 0;
+                const isBest = annual.maxRisp && r.m === annual.maxRisp.m && r.Risparmio > 0;
+                return (
+                  <tr key={r.m} className="hover:bg-white/[0.03] transition-colors">
+                    <td className={`py-2 pr-3 ${r.futuro ? "text-slate-600" : "text-slate-200"}`}>{r.mese} {isMax && <span title="Mese più costoso">🔥</span>}{isBest && <span title="Miglior risparmio">🏆</span>}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums text-emerald-300/90">{r.Entrate ? eur0(r.Entrate) : "—"}</td>
+                    <td className={`py-2 pr-3 text-right tabular-nums ${isMax ? "text-rose-300 font-medium" : "text-slate-300"}`}>{r.Spese ? eur0(r.Spese) : "—"}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums text-slate-400">{r.Investimenti ? eur0(r.Investimenti) : "—"}</td>
+                    <td className={`py-2 text-right tabular-nums ${isBest ? "text-teal-300 font-medium" : r.Risparmio < 0 ? "text-rose-300/90" : "text-slate-300"}`}>{r.Entrate || r.Spese ? eur0(r.Risparmio) : "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+
+function Obiettivi({ data, update, notify, setConfirmDlg }) {
+  const [nome, setNome] = useState("");
+  const [target, setTarget] = useState("");
+  const addTo = (id, amt) => update((d) => { const g = d.goals.find((x) => x.id === id); if (g) g.salvato = Math.max(0, g.salvato + amt); return d; });
+  return (
+    <div className="max-w-3xl mx-auto">
+      <header className="mb-5" style={{ animation: "fadeUp .5s both" }}>
+        <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Obiettivi di risparmio</p>
+        <h1 className="font-display text-2xl text-white mt-1">Ogni euro ha una destinazione</h1>
+      </header>
+      <div className="space-y-4 mb-5">
+        {data.goals.map((g, i) => {
+          const pct = Math.min(100, (g.salvato / g.target) * 100);
+          return (
+            <Card key={g.id} className="p-5" delay={60 + i * 70}>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-white">{g.nome}</p>
+                <span className="text-xs text-slate-400 tabular-nums">{eur0(g.salvato)} / {eur0(g.target)} · {Math.round(pct)}%</span>
+              </div>
+              <div className="h-2.5 rounded-full bg-white/5 overflow-hidden mb-3">
+                <div className="h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden" style={{ width: `${pct}%`, background: `linear-gradient(90deg,${g.colore},#A5B4FC)` }}>
+                  <div className="absolute inset-0 opacity-40" style={{ background: "linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent)", animation: "shimmer 2.2s linear infinite" }} />
+                </div>
+              </div>
+              <div className="flex gap-2">
+                {[50, 100, 250].map((a) => <BtnGhost key={a} onClick={() => { addTo(g.id, a); notify(`+${eur0(a)} verso ${g.nome}`); }} className="!px-3 !py-1.5 !text-xs">+{a}€</BtnGhost>)}
+                <button onClick={() => setConfirmDlg({ msg: `Eliminare l'obiettivo "${g.nome}"?`, onOk: () => update((d) => { d.goals = d.goals.filter((x) => x.id !== g.id); return d; }) })} className="ml-auto text-xs text-slate-600 hover:text-rose-300 transition-colors">Elimina</button>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+      <Card className="p-4" hover={false} delay={260}>
+        <p className="text-sm text-white mb-3">Nuovo obiettivo</p>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <Input placeholder="Nome (es. Viaggio in Giappone)" value={nome} onChange={(e) => setNome(e.target.value)} />
+          <Input type="number" placeholder="Traguardo €" value={target} onChange={(e) => setTarget(e.target.value)} />
+          <BtnPrimary onClick={() => { if (!nome || !target) return; update((d) => { d.goals.push({ id: uid(), nome, target: Number(target), salvato: 0, colore: "#5EEAD4" }); return d; }); setNome(""); setTarget(""); notify("Obiettivo creato"); }}>Crea</BtnPrimary>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function SheetsSettings({ syncCfg, saveSyncCfg, syncState, pushNow, pullNow, pendingPush, data, notify }) {
+  const [f, setF] = useState(syncCfg);
+  const [testing, setTesting] = useState(false);
+  const [testRes, setTestRes] = useState(null);
+  const [showCode, setShowCode] = useState(false);
+  useEffect(() => { setF(syncCfg); }, [syncCfg]);
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const busy = syncState === "pulling" || syncState === "pushing";
+
+  const test = async () => {
+    setTesting(true); setTestRes(null);
+    try {
+      const r = await googleSheetsService.ping({ url: f.url.trim(), token: f.token });
+      setTestRes({ ok: true, msg: `Collegato a "${r.title || "foglio"}"` });
+    } catch (e) {
+      setTestRes({ ok: false, msg: e.message, hint: e.hint });
+    } finally { setTesting(false); }
+  };
+
+  const salva = async () => {
+    await saveSyncCfg({ ...f, url: f.url.trim(), enabled: !!f.url.trim() && f.enabled });
+    notify("Configurazione salvata");
+  };
+
+  return (
+    <Card className="p-5 mb-4" hover={false} delay={30}>
+      <div className="flex items-start justify-between gap-3 mb-1">
+        <div>
+          <h2 className="font-display text-white">Google Sheets come database</h2>
+          <p className="text-xs text-slate-500 mt-0.5">Ogni modifica viene scritta sul tuo foglio. Il locale resta come copia offline, così non perdi mai nulla.</p>
+        </div>
+        <button onClick={() => set("enabled", !f.enabled)} className={`shrink-0 w-12 h-6 rounded-full transition-all relative ${f.enabled ? "bg-gradient-to-r from-indigo-400 to-violet-400" : "bg-white/10"}`} title={f.enabled ? "Disattiva" : "Attiva"}>
+          <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${f.enabled ? "left-[26px]" : "left-0.5"}`} />
+        </button>
+      </div>
+
+      <div className="space-y-3 mt-4">
+        <div><Label>URL app web (Apps Script)</Label><Input placeholder="https://script.google.com/macros/s/…/exec" value={f.url} onChange={(e) => set("url", e.target.value)} /></div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <div><Label>Token condiviso</Label><Input placeholder="la parola scelta nello script" value={f.token} onChange={(e) => set("token", e.target.value)} /></div>
+          <div>
+            <Label>Sincronizzazione automatica</Label>
+            <button onClick={() => set("autoPush", !f.autoPush)} className={`w-full px-3 py-2 rounded-xl text-sm border transition-all ${f.autoPush ? "bg-indigo-400/10 border-indigo-400/40 text-indigo-200" : "bg-white/5 border-white/10 text-slate-400"}`}>
+              {f.autoPush ? "Attiva · salva a ogni modifica" : "Manuale · solo col pulsante"}
+            </button>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <BtnPrimary onClick={salva}>Salva configurazione</BtnPrimary>
+          <BtnGhost onClick={test} disabled={testing || !f.url.trim()}>{testing ? <span className="flex items-center gap-2"><Spinner />Verifica…</span> : "Prova collegamento"}</BtnGhost>
+          <BtnGhost onClick={() => pullNow()} disabled={busy || !syncCfg.enabled}>{syncState === "pulling" ? <span className="flex items-center gap-2"><Spinner />Lettura…</span> : "⟳ Sincronizza (leggi dal foglio)"}</BtnGhost>
+          <BtnGhost onClick={() => pushNow(data)} disabled={busy || !syncCfg.enabled}>{syncState === "pushing" ? <span className="flex items-center gap-2"><Spinner />Invio…</span> : "↑ Invia al foglio"}</BtnGhost>
+        </div>
+
+        {testRes && (
+          <div className={`rounded-xl p-3 text-xs border ${testRes.ok ? "border-emerald-400/25 bg-emerald-500/[0.07] text-emerald-200" : "border-rose-400/25 bg-rose-500/[0.07] text-rose-200"}`} style={{ animation: "fadeUp .3s both" }}>
+            {testRes.ok ? "✓ " : "⚠ "}{testRes.msg}
+            {testRes.hint && <p className="text-slate-400 mt-1">{testRes.hint}</p>}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 pt-1">
+          <span className="flex items-center gap-1.5"><span className={`w-1.5 h-1.5 rounded-full ${syncState === "error" ? "bg-rose-400" : pendingPush ? "bg-amber-400" : syncCfg.enabled ? "bg-emerald-400" : "bg-slate-600"}`} />{syncCfg.enabled ? (pendingPush ? "Modifiche in attesa di invio" : "Sincronizzato") : "Sincronizzazione disattivata"}</span>
+          {syncCfg.lastSync && <span>Ultimo salvataggio sul foglio: {new Date(syncCfg.lastSync).toLocaleString("it-IT")}</span>}
+        </div>
+
+        <button onClick={() => setShowCode((v) => !v)} className="text-xs text-indigo-300 hover:text-indigo-200 transition-colors">{showCode ? "Nascondi" : "Come si configura in 4 passaggi →"}</button>
+        {showCode && (
+          <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2" style={{ animation: "fadeUp .3s both" }}>
+            <ol className="text-xs text-slate-300 space-y-1 list-decimal pl-4">
+              <li>Crea un foglio su Google Sheets, poi apri <b>Estensioni → Apps Script</b>.</li>
+              <li>Incolla il codice qui sotto e cambia il <b>TOKEN</b> con una parola tua (la stessa che metti qui sopra).</li>
+              <li><b>Distribuisci → Nuova distribuzione → App web</b>: "Esegui come: <b>Me</b>", "Chi ha accesso: <b>Chiunque</b>". Autorizza quando richiesto.</li>
+              <li>Copia l'URL che finisce con <code className="text-indigo-300">/exec</code> e incollalo nel campo qui sopra.</li>
+            </ol>
+            <div className="relative">
+              <pre className="text-[10px] leading-relaxed text-slate-400 bg-black/40 rounded-lg p-3 overflow-x-auto max-h-56 overflow-y-auto whitespace-pre">{APPS_SCRIPT_CODE}</pre>
+              <button onClick={() => { navigator.clipboard?.writeText(APPS_SCRIPT_CODE); notify("Codice copiato"); }} className="absolute top-2 right-2 px-2 py-1 rounded-lg bg-white/10 text-[10px] text-slate-200 hover:bg-white/20 transition-all">Copia</button>
+            </div>
+            <p className="text-[11px] text-slate-500">I fogli vengono creati da soli: {SCHEMA_KEYS.map((k) => SHEET_SCHEMA[k].sheet).join(", ")}. Puoi modificarli a mano e poi premere "Sincronizza".</p>
+            <p className="text-[11px] text-amber-300/80">Nota: chi ha l'URL e il token può leggere e scrivere sul foglio. Non condividerli, e non pubblicare questo file HTML online con le credenziali dentro.</p>
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function Impostazioni({ data, update, backups, manualBackup, restoreBackup, exportJSON, exportCSV, exportXLSX, importJSON, restoreTx, hardDelete, catById, notify, setConfirmDlg, setData, syncCfg, saveSyncCfg, syncState, pushNow, pullNow, pendingPush }) {
+  const trash = data.transactions.filter((t) => t.deletedAt);
+  const fileRef = useRef(null);
+  return (
+    <div className="max-w-3xl mx-auto">
+      <header className="mb-5" style={{ animation: "fadeUp .5s both" }}>
+        <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Impostazioni</p>
+        <h1 className="font-display text-2xl text-white mt-1">Dati, backup e sicurezza</h1>
+      </header>
+
+      <SheetsSettings {...{ syncCfg, saveSyncCfg, syncState, pushNow, pullNow, pendingPush, data, notify }} />
+
+      <Card className="p-5 mb-4" hover={false} delay={60}>
+        <h2 className="font-display text-white mb-1">Esporta e importa</h2>
+        <p className="text-xs text-slate-500 mb-4">Tutti i tuoi dati, sempre tuoi. Il salvataggio è comunque automatico e persistente.</p>
+        <div className="flex flex-wrap gap-3">
+          <BtnPrimary onClick={exportXLSX}>Excel (.xlsx)</BtnPrimary>
+          <BtnGhost onClick={exportCSV}>CSV</BtnGhost>
+          <BtnGhost onClick={exportJSON}>Backup JSON</BtnGhost>
+          <BtnGhost onClick={() => fileRef.current?.click()}>Importa JSON</BtnGhost>
+          <input ref={fileRef} type="file" accept=".json" className="hidden" onChange={importJSON} />
+        </div>
+      </Card>
+
+      <Card className="p-5 mb-4" hover={false} delay={120}>
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h2 className="font-display text-white">Backup automatici</h2>
+            <p className="text-xs text-slate-500 mt-0.5">Creati periodicamente durante l'uso. Ripristino con un clic.</p>
+          </div>
+          <BtnGhost onClick={manualBackup}>Crea ora</BtnGhost>
+        </div>
+        <div className="space-y-2">
+          {backups.map((b) => (
+            <div key={b.slot} className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
+              <div>
+                <p className="text-sm text-white">{new Date(b.ts).toLocaleString("it-IT")}</p>
+                <p className="text-xs text-slate-500">{b.n} movimenti</p>
+              </div>
+              <BtnGhost onClick={() => restoreBackup(b.slot)} className="!py-1.5 !text-xs">Ripristina</BtnGhost>
+            </div>
+          ))}
+          {backups.length === 0 && <p className="text-xs text-slate-500">Nessun backup ancora: verranno creati automaticamente mentre usi l'app.</p>}
+        </div>
+      </Card>
+
+      <Card className="p-5 mb-4" hover={false} delay={180}>
+        <h2 className="font-display text-white mb-1">Cestino</h2>
+        <p className="text-xs text-slate-500 mb-3">I movimenti eliminati restano qui finché non decidi tu.</p>
+        <div className="space-y-2">
+          {trash.map((t) => (
+            <div key={t.id} className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
+              <div className="min-w-0">
+                <p className="text-sm text-white truncate">{t.note || catById[t.categoria]?.nome} · {eur(t.importo)}</p>
+                <p className="text-xs text-slate-500">Eliminato il {new Date(t.deletedAt).toLocaleDateString("it-IT")}</p>
+              </div>
+              <div className="flex gap-2 shrink-0">
+                <BtnGhost onClick={() => restoreTx(t.id)} className="!py-1.5 !text-xs">Ripristina</BtnGhost>
+                <button onClick={() => hardDelete(t.id)} className="text-xs text-rose-300/80 hover:text-rose-300 px-2 transition-colors">Elimina</button>
+              </div>
+            </div>
+          ))}
+          {trash.length === 0 && <p className="text-xs text-slate-500">Il cestino è vuoto.</p>}
+        </div>
+      </Card>
+
+      <Card className="p-5" hover={false} delay={240}>
+        <h2 className="font-display text-white mb-1">Zona rossa</h2>
+        <p className="text-xs text-slate-500 mb-3">Azioni irreversibili, con doppia conferma.</p>
+        <BtnGhost onClick={() => setConfirmDlg({ msg: "Azzerare TUTTI i dati e ripartire da zero? Viene creato un backup automatico prima dell'azzeramento.", onOk: async () => { await manualBackup(); setData(freshData(false)); notify("Dati azzerati (backup disponibile)"); } })} className="!text-rose-300 hover:!bg-rose-500/10">Azzera tutti i dati</BtnGhost>
+      </Card>
+    </div>
+  );
+}
+
+/* ============================================================
+   MODALI
+   ============================================================ */
+/* ---- Selettore categorie stile Notion/GitHub labels ---- */
+function CategoryPicker({ data, value, tipoEntrata, onSelect, onEditCat, onCreate }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const boxRef = useRef(null);
+  const inputRef = useRef(null);
+  useEffect(() => {
+    const h = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
+  }, []);
+  useEffect(() => { if (open) setTimeout(() => inputRef.current?.focus(), 40); else setQ(""); }, [open]);
+
+  const sel = data.categories.find((c) => c.id === value);
+  const cats = [...data.categories].sort((a, b) => a.ordine - b.ordine).filter((c) => (tipoEntrata ? c.gruppo === "Entrate" : c.gruppo !== "Entrate"));
+  const ql = q.trim().toLowerCase();
+  const filtered = ql ? cats.filter((c) => c.nome.toLowerCase().includes(ql) || c.gruppo.toLowerCase().includes(ql)) : cats;
+  const exactMatch = cats.some((c) => c.nome.toLowerCase() === ql);
+  const canCreate = ql.length > 0 && !exactMatch;
+
+  const pick = (id) => { onSelect(id); setOpen(false); };
+  const onKey = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (filtered.length > 0) pick(filtered[0].id);
+      else if (canCreate) { onCreate(q.trim()); setOpen(false); }
+    }
+    if (e.key === "Escape") setOpen(false);
+  };
+
+  return (
+    <div className="relative" ref={boxRef}>
+      <button type="button" onClick={() => setOpen((o) => !o)} className={`w-full flex items-center gap-2 bg-white/5 border rounded-xl px-3 py-2 text-sm text-left transition-all ${open ? "border-indigo-400/60 bg-white/[0.07]" : "border-white/10 hover:border-white/25"}`}>
+        {sel ? (
+          <>
+            <span className="w-6 h-6 rounded-lg grid place-items-center text-sm" style={{ background: sel.colore + "1f", border: `1px solid ${sel.colore}33` }}>{sel.icona}</span>
+            <span className="text-white">{sel.nome}</span>
+            <span className="text-[10px] text-slate-500 uppercase tracking-wider">{sel.gruppo}</span>
+          </>
+        ) : (
+          <span className="text-slate-500">Cerca o crea una categoria…</span>
+        )}
+        <span className={`ml-auto text-slate-500 text-xs transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
+      </button>
+
+      {open && (
+        <div className="absolute z-30 mt-1.5 w-full glass-strong rounded-xl overflow-hidden shadow-2xl" style={{ animation: "popIn .18s cubic-bezier(.22,1,.36,1) both" }}>
+          <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Digita per cercare o creare…" className="w-full bg-transparent px-3 py-2.5 text-sm text-white placeholder-slate-500 outline-none border-b border-white/10" />
+          <div className="max-h-52 overflow-y-auto p-1">
+            {filtered.map((c) => (
+              <div key={c.id} className={`group flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer transition-colors ${value === c.id ? "bg-indigo-400/15" : "hover:bg-white/[0.07]"}`} onClick={() => pick(c.id)}>
+                <span className="w-6 h-6 rounded-lg grid place-items-center text-sm shrink-0" style={{ background: c.colore + "1f", border: `1px solid ${c.colore}33` }}>{c.icona}</span>
+                <span className="text-sm text-slate-200 truncate">{c.nome}</span>
+                <span className="text-[10px] text-slate-600 uppercase tracking-wider">{c.gruppo}</span>
+                {c.sottocategorie?.length > 0 && <span className="text-[10px] text-slate-600">· {c.sottocategorie.length} sub</span>}
+                <button type="button" onClick={(e) => { e.stopPropagation(); onEditCat(c); setOpen(false); }} title="Modifica categoria" className="ml-auto w-6 h-6 rounded-md text-xs text-slate-500 opacity-0 group-hover:opacity-100 hover:bg-white/10 hover:text-white transition-all shrink-0">✎</button>
+              </div>
+            ))}
+            {filtered.length === 0 && !canCreate && <p className="text-xs text-slate-500 px-2 py-3">Nessuna categoria.</p>}
+            {canCreate && (
+              <button type="button" onClick={() => { onCreate(q.trim()); setOpen(false); }} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-sm text-indigo-300 hover:bg-indigo-400/10 transition-colors" style={{ animation: "fadeUp .2s both" }}>
+                <span className="w-6 h-6 rounded-lg grid place-items-center bg-indigo-400/15 border border-indigo-400/30">＋</span>
+                Crea "{q.trim()}"
+              </button>
+            )}
+            {!ql && (
+              <button type="button" onClick={() => { onCreate(""); setOpen(false); }} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-xs text-slate-400 hover:bg-white/[0.07] hover:text-white transition-colors">
+                <span className="w-6 h-6 rounded-lg grid place-items-center bg-white/5 border border-white/10">＋</span>
+                Nuova categoria…
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TxModal({ open, tx, onClose, onSave, data, setCatEditor }) {
+  const isEdit = !!tx?.id;
+  const [form, setForm] = useState(null);
+  useEffect(() => {
+    if (open) setForm({ tipo: tx?.tipo || "spesa", importo: tx?.importo || "", data: tx?.data || todayISO(), categoria: tx?.categoria || "", sottocategoria: tx?.sottocategoria || "", conto: tx?.conto || data.accounts[0]?.id || "", contoDest: tx?.contoDest || data.accounts[1]?.id || "", metodo: tx?.metodo || "Carta", note: tx?.note || "", tags: (tx?.tags || []).join(", "), id: tx?.id });
+  }, [open, tx, data]);
+  if (!open || !form) return null;
+  const isTr = form.tipo === "trasferimento";
+  const selCat = data.categories.find((c) => c.id === form.categoria);
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+
+  const submit = () => {
+    const importo = Number(form.importo);
+    if (!(importo > 0)) return;
+    if (isTr) {
+      if (!form.conto || !form.contoDest || form.conto === form.contoDest) return;
+      onSave({ id: form.id, tipo: "trasferimento", importo, data: form.data, conto: form.conto, contoDest: form.contoDest, categoria: null, sottocategoria: "", metodo: "Trasferimento", note: form.note, tags: [] });
+    } else {
+      if (!form.categoria) return;
+      onSave({ ...form, contoDest: undefined, importo, tags: form.tags.split(",").map((s) => s.trim()).filter(Boolean) });
+    }
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} title={isEdit ? "Modifica movimento" : "Nuovo movimento"}>
+      <div className="flex gap-1 bg-white/5 rounded-xl p-1 mb-4">
+        {[{ v: "spesa", l: "Spesa" }, { v: "entrata", l: "Entrata" }, { v: "trasferimento", l: "Trasferimento" }].map((t) => (
+          <button key={t.v} onClick={() => setForm((f) => ({ ...f, tipo: t.v, categoria: t.v === f.tipo ? f.categoria : "", sottocategoria: "" }))} className={`flex-1 py-1.5 rounded-lg text-sm transition-all ${form.tipo === t.v ? "bg-white/15 text-white" : "text-slate-400"}`}>{t.l}</button>
+        ))}
+      </div>
+      {isTr && <p className="text-[11px] text-slate-500 mb-3 -mt-1">Sposta denaro tra i tuoi conti: non conta come spesa né come entrata, e il patrimonio totale resta invariato.</p>}
+      <div className="space-y-3">
+        <div><Label>Importo</Label><Input type="number" step="0.01" placeholder="0,00" value={form.importo} onChange={(e) => set("importo", e.target.value)} autoFocus /></div>
+        {isTr ? (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>Dal conto</Label><Select value={form.conto} onChange={(e) => set("conto", e.target.value)}>{data.accounts.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}</Select></div>
+              <div><Label>Al conto</Label><Select value={form.contoDest} onChange={(e) => set("contoDest", e.target.value)}>{data.accounts.filter((a) => a.id !== form.conto).map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}</Select></div>
+            </div>
+            <div><Label>Data</Label><Input type="date" value={form.data} onChange={(e) => set("data", e.target.value)} /></div>
+            <div><Label>Note (facoltative)</Label><Input placeholder="es. Ricarica carta per le vacanze" value={form.note} onChange={(e) => set("note", e.target.value)} /></div>
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>Data</Label><Input type="date" value={form.data} onChange={(e) => set("data", e.target.value)} /></div>
+              <div><Label>Conto</Label><Select value={form.conto} onChange={(e) => set("conto", e.target.value)}>{data.accounts.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}</Select></div>
+            </div>
+            <div><Label>Categoria</Label>
+              <CategoryPicker
+                data={data}
+                value={form.categoria}
+                tipoEntrata={form.tipo === "entrata"}
+                onSelect={(id) => setForm((f) => ({ ...f, categoria: id, sottocategoria: "" }))}
+                onEditCat={(c) => setCatEditor({ cat: c, onDone: (id) => setForm((f) => ({ ...f, categoria: id })) })}
+                onCreate={(name) => setCatEditor({ prefillName: name, prefillGroup: form.tipo === "entrata" ? "Entrate" : undefined, onDone: (id) => setForm((f) => ({ ...f, categoria: id, sottocategoria: "" })) })}
+              />
+            </div>
+            {selCat?.sottocategorie?.length > 0 && (
+              <div style={{ animation: "fadeUp .3s both" }}><Label>Sottocategoria</Label>
+                <Select value={form.sottocategoria} onChange={(e) => set("sottocategoria", e.target.value)}>
+                  <option value="">Nessuna</option>
+                  {selCat.sottocategorie.map((s) => <option key={s} value={s}>{s}</option>)}
+                </Select>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>Metodo</Label><Select value={form.metodo} onChange={(e) => set("metodo", e.target.value)}>{["Carta", "Contanti", "Bonifico", "Addebito", "Altro"].map((m) => <option key={m}>{m}</option>)}</Select></div>
+              <div><Label>Tag</Label><Input placeholder="es. vacanza, lavoro" value={form.tags} onChange={(e) => set("tags", e.target.value)} /></div>
+            </div>
+            <div><Label>Note</Label><Input placeholder="Descrizione…" value={form.note} onChange={(e) => set("note", e.target.value)} /></div>
+          </>
+        )}
+      </div>
+      <div className="flex justify-end gap-3 mt-5">
+        <BtnGhost onClick={onClose}>Annulla</BtnGhost>
+        <BtnPrimary onClick={submit}>{isEdit ? "Salva modifiche" : isTr ? "Trasferisci" : "Aggiungi"}</BtnPrimary>
+      </div>
+    </Modal>
+  );
+}
+
+
+function CommandPalette({ open, onClose, nav, setPage, txs, catById, onNew }) {
+  const [q, setQ] = useState("");
+  const ref = useRef(null);
+  useEffect(() => { if (open) { setQ(""); setTimeout(() => ref.current?.focus(), 60); } }, [open]);
+  if (!open) return null;
+  const ql = q.toLowerCase();
+  const pages = nav.filter((n) => n.label.toLowerCase().includes(ql));
+  const found = q.length > 1 ? txs.filter((t) => `${t.note || ""} ${catById[t.categoria]?.nome || ""}`.toLowerCase().includes(ql)).slice(0, 5) : [];
+  return (
+    <div className="fixed inset-0 z-[70] flex items-start justify-center pt-24 p-4" style={{ animation: "fadeIn .15s both" }}>
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative glass-strong rounded-2xl w-full max-w-lg overflow-hidden" style={{ animation: "popIn .25s cubic-bezier(.22,1,.36,1) both" }}>
+        <input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca pagine, movimenti, azioni…" className="w-full bg-transparent px-5 py-4 text-white placeholder-slate-500 outline-none border-b border-white/10" />
+        <div className="max-h-72 overflow-y-auto p-2">
+          <p className="px-3 py-1 text-[10px] uppercase tracking-wider text-slate-500">Azioni</p>
+          <button onClick={() => { onNew(); onClose(); }} className="w-full text-left px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/10 transition-colors">＋ Nuovo movimento</button>
+          <p className="px-3 py-1 mt-1 text-[10px] uppercase tracking-wider text-slate-500">Pagine</p>
+          {pages.map((n) => (
+            <button key={n.id} onClick={() => { setPage(n.id); onClose(); }} className="w-full text-left px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/10 transition-colors flex items-center gap-2"><span className="opacity-70">{n.icon}</span>{n.label}</button>
+          ))}
+          {found.length > 0 && <p className="px-3 py-1 mt-1 text-[10px] uppercase tracking-wider text-slate-500">Movimenti</p>}
+          {found.map((t) => (
+            <button key={t.id} onClick={() => { setPage("movimenti"); onClose(); }} className="w-full text-left px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-white/10 transition-colors flex justify-between">
+              <span className="truncate">{catById[t.categoria]?.icona} {t.note || catById[t.categoria]?.nome}</span>
+              <span className="text-slate-500 tabular-nums shrink-0 ml-3">{eur(t.importo)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const EmptyState = ({ text }) => <p className="text-sm text-slate-500 py-6 text-center">{text}</p>;
+
+/* ------------------ Stili globali ------------------ */
+function StyleTag() {
+  return (
+    <style>{`
+      @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+      .font-display { font-family: 'Sora', system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+      .font-body { font-family: 'Inter', system-ui, sans-serif; }
+      .glass { position: relative; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+      .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0) 28%); opacity: .7; }
+      .glass-strong { background: rgba(16,19,28,0.88); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+      .card-hover { transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s, border-color .35s; }
+      .card-hover:hover { transform: translateY(-3px); border-color: rgba(165,180,252,0.25); box-shadow: 0 20px 44px -20px rgba(99,102,241,0.4), 0 0 0 1px rgba(139,157,249,0.08); }
+      @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      @keyframes pageIn { from { opacity: 0; transform: translateY(10px) scale(.995); } to { opacity: 1; transform: none; } }
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes popIn { from { opacity: 0; transform: scale(.96) translateY(8px); } to { opacity: 1; transform: none; } }
+      @keyframes slideDown { from { opacity: 0; transform: translate(-50%,-12px); } to { opacity: 1; transform: translate(-50%,0); } }
+      @keyframes breath { 0%,100% { transform: scale(1); opacity:.9 } 50% { transform: scale(1.12); opacity:1 } }
+      @keyframes drift { 0%,100% { transform: translate(0,0); } 50% { transform: translate(40px,30px); } }
+      @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(200%); } }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .skeleton { position: relative; overflow: hidden; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.06); animation: fadeUp .5s both; }
+      .skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent); animation: shimmer 1.6s ease-in-out infinite; }
+      .card-hover, .glass-strong { will-change: transform; }
+      .btn-shine::after { content: ""; position: absolute; inset: 0; transform: translateX(-110%) skewX(-18deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transition: transform .55s ease; }
+      .btn-shine:hover::after { transform: translateX(110%) skewX(-18deg); }
+      :focus-visible { outline: 2px solid rgba(139,157,249,.65); outline-offset: 2px; border-radius: 10px; }
+      ::selection { background: rgba(139,157,249,.35); color: #fff; }
+      tbody tr { transition: background .18s ease; }
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 8px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001s !important; transition-duration: .001s !important; } }
+    `}</style>
+  );
+}
+
+document.getElementById("boot").remove();
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
