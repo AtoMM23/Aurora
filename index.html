@@ -520,6 +520,23 @@ const Chip = ({ children, tone = "muted" }) => {
 };
 
 function Modal({ open, onClose, title, children, wide }) {
+  /* Altezza calcolata in JS: non dipende né dalle classi generate a runtime
+     né dal supporto a dvh, quindi il popup non può mai sforare lo schermo. */
+  const [maxH, setMaxH] = useState(null);
+  useEffect(() => {
+    if (!open) return;
+    const misura = () => {
+      const vv = window.visualViewport;              // su iOS tiene conto delle barre
+      const h = Math.round(vv?.height || window.innerHeight || 600);
+      const margine = window.innerWidth < 640 ? 8 : 24;
+      setMaxH(Math.max(220, h - margine));
+    };
+    misura();
+    window.addEventListener("resize", misura);
+    window.visualViewport?.addEventListener("resize", misura);
+    return () => { window.removeEventListener("resize", misura); window.visualViewport?.removeEventListener("resize", misura); };
+  }, [open]);
+
   /* blocca lo scroll di fondo mentre il popup è aperto (soprattutto su iOS) */
   useEffect(() => {
     if (!open) return;
@@ -529,23 +546,40 @@ function Modal({ open, onClose, title, children, wide }) {
     document.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = prev; document.removeEventListener("keydown", onKey); };
   }, [open, onClose]);
+
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center sm:p-4" style={{ animation: "fadeIn .2s both" }}>
-      <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={onClose} />
-      {/* mobile: foglio dal basso · desktop: dialogo centrato — mai fuori dallo schermo */}
-      <div className={`relative glass-strong w-full ${wide ? "sm:max-w-2xl" : "sm:max-w-md"} rounded-t-3xl sm:rounded-2xl flex flex-col`}
-        style={{ animation: "sheetIn .32s cubic-bezier(.22,1,.36,1) both", maxHeight: "min(88dvh, 88vh)" }}>
-        <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0"><span className="w-10 h-1 rounded-full bg-white/20" /></div>
-        <div className="flex items-center justify-between gap-3 px-5 sm:px-6 pt-3 sm:pt-6 pb-3 shrink-0 border-b border-white/[0.06]">
-          <h3 className="font-display text-base sm:text-lg text-white truncate">{title}</h3>
-          <button onClick={onClose} aria-label="Chiudi" className="w-9 h-9 shrink-0 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 transition-all hover:rotate-90">✕</button>
-        </div>
-        <div className="px-5 sm:px-6 py-4 sm:py-5 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: "touch", paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
-          {children}
+  /* Portal su <body>: indispensabile perché un antenato con transform animato
+     (la transizione tra pagine) diventerebbe il contenitore di riferimento per
+     position:fixed, confinando velo e popup dentro il riquadro della pagina. */
+  return createPortal(
+    <>
+      {/* velo sempre a tutto schermo, indipendente dallo scroll del contenuto */}
+      <div className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm" style={{ animation: "fadeIn .2s both" }} onClick={onClose} />
+      {/* wrapper scrollabile: se anche il contenuto fosse più alto, si scorre invece di tagliarsi.
+          La chiusura scatta solo se si preme davvero sull'area vuota attorno al popup: usare
+          onClick generico chiuderebbe il popup anche cliccando elementi interni che spariscono
+          subito dopo (per esempio un suggerimento in un elenco a discesa). */}
+      <div className="fixed inset-0 z-[71] overflow-y-auto overscroll-contain"
+        onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}>
+        <div className="min-h-full flex items-end sm:items-center justify-center p-0 sm:p-3"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}>
+          <div
+            className={`modal-sheet relative glass-strong w-full ${wide ? "sm:max-w-2xl" : "sm:max-w-md"} rounded-t-3xl sm:rounded-2xl flex flex-col`}
+            style={{ animation: "sheetIn .32s cubic-bezier(.22,1,.36,1) both", maxHeight: maxH ? `${maxH}px` : "88vh" }}>
+            <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0"><span className="w-10 h-1 rounded-full bg-white/20" /></div>
+            <div className="flex items-center justify-between gap-3 px-5 sm:px-6 pt-3 sm:pt-5 pb-3 shrink-0 border-b border-white/[0.06]">
+              <h3 className="font-display text-base sm:text-lg text-white truncate">{title}</h3>
+              <button onClick={onClose} aria-label="Chiudi" className="w-9 h-9 shrink-0 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 transition-all hover:rotate-90">✕</button>
+            </div>
+            {/* min-h-0: senza, un figlio flex non si restringe sotto il proprio contenuto e trabocca */}
+            <div className="px-5 sm:px-6 py-4 sm:py-5 overflow-y-auto overscroll-contain flex-1 min-h-0" style={{ WebkitOverflowScrolling: "touch", paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
+              {children}
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </>,
+    document.body
   );
 }
 
@@ -1076,7 +1110,7 @@ function App() {
             <button onClick={() => setPalette(true)} aria-label="Cerca" className="w-10 h-10 shrink-0 rounded-xl bg-white/5 border border-white/10 text-slate-400 active:scale-95 transition-transform">⌕</button>
           </div>
 
-          <div key={page} style={{ animation: "pageIn .32s cubic-bezier(.22,1,.36,1) both" }}>
+          <div key={page} style={{ animation: "pageIn .32s cubic-bezier(.22,1,.36,1)" }}>
           {syncError && (
             <div className="mb-4 rounded-2xl border border-rose-400/25 bg-rose-500/[0.07] p-4 flex flex-wrap items-center gap-3" style={{ animation: "fadeUp .35s both" }}>
               <span className="text-lg">⚠</span>
@@ -1177,7 +1211,7 @@ function App() {
       <CatModal open={!!catEditor} cat={catEditor?.cat} prefillName={catEditor?.prefillName} prefillGroup={catEditor?.prefillGroup} onClose={() => setCatEditor(null)} data={data} update={update} notify={notify} setConfirmDlg={setConfirmDlg} onSaved={(id) => { catEditor?.onDone?.(id); setCatEditor(null); }} />
       <Modal open={!!confirmDlg} onClose={() => setConfirmDlg(null)} title="Conferma">
         <p className="text-sm text-slate-300 mb-5">{confirmDlg?.msg}</p>
-        <div className="flex gap-3 justify-end">
+        <div className="modal-actions flex gap-3 justify-end">
           <BtnGhost onClick={() => setConfirmDlg(null)}>Annulla</BtnGhost>
           <BtnPrimary onClick={() => { confirmDlg.onOk(); setConfirmDlg(null); }}>Conferma</BtnPrimary>
         </div>
@@ -2735,9 +2769,9 @@ function TripDetail({ trip, data, update, notify, setConfirmDlg, onClose, onEdit
     notify(trip.syncFinanza ? "Spese scollegate dal bilancio" : "Le nuove spese verranno registrate nel bilancio");
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[80] overflow-y-auto" style={{ animation: "fadeIn .2s both" }}>
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <div className="relative max-w-3xl mx-auto sm:my-8 rounded-none sm:rounded-3xl overflow-hidden border-0 sm:border border-white/10 min-h-full sm:min-h-0" style={{ background: "rgba(12,15,23,.98)", animation: "popIn .32s cubic-bezier(.22,1,.36,1) both", paddingBottom: "env(safe-area-inset-bottom)" }}>
         {/* hero */}
         <div className="h-40 sm:h-52 md:h-56 relative" style={{ background: `linear-gradient(135deg, ${trip.colore}55, #0F1420)` }}>
@@ -2888,7 +2922,7 @@ function TripDetail({ trip, data, update, notify, setConfirmDlg, onClose, onEdit
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-white/[0.06]">
+          <div className="modal-actions flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-white/[0.06]">
             <BtnGhost onClick={onEdit}>Modifica</BtnGhost>
             <button onClick={onDelete} className="text-xs text-rose-300/70 hover:text-rose-300 px-2 transition-colors">Elimina</button>
             <div className="flex-1" />
@@ -2906,7 +2940,8 @@ function TripDetail({ trip, data, update, notify, setConfirmDlg, onClose, onEdit
           <span className="absolute bottom-6 text-xs text-slate-400">{lightbox + 1} / {trip.foto.length}</span>
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -2937,7 +2972,7 @@ function TripExpenseModal({ open, exp, trip, accounts, onClose, onSave }) {
         </div>
         {trip.syncFinanza && <p className="text-[11px] text-indigo-300/80">Questa spesa verrà registrata anche nel bilancio principale.</p>}
       </div>
-      <div className="flex justify-end gap-3 mt-5">
+      <div className="modal-actions flex justify-end gap-3 mt-5">
         <BtnGhost onClick={onClose}>Annulla</BtnGhost>
         <BtnPrimary onClick={() => { const v = Number(f.importo); if (v > 0) onSave({ ...f, importo: v }); }}>{exp?.id ? "Salva" : "Aggiungi"}</BtnPrimary>
       </div>
@@ -3020,16 +3055,16 @@ function TripModal({ open, trip, onClose, onSave }) {
         </div>
 
         <div><Label>Icona</Label>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="grid grid-cols-7 sm:grid-cols-14 gap-1.5">
             {TRIP_ICONS.map((e) => (
-              <button key={e} onClick={() => set("icona", e)} className={`w-9 h-9 rounded-xl grid place-items-center text-base transition-all ${f.icona === e ? "bg-indigo-400/25 border border-indigo-400/60 scale-110" : "bg-white/5 border border-white/10 hover:bg-white/10"}`}>{e}</button>
+              <button key={e} onClick={() => set("icona", e)} className={`aspect-square rounded-xl grid place-items-center text-base transition-all ${f.icona === e ? "bg-indigo-400/25 border border-indigo-400/60" : "bg-white/5 border border-white/10 hover:bg-white/10"}`}>{e}</button>
             ))}
           </div>
         </div>
         <div><Label>Colore</Label>
-          <div className="flex flex-wrap gap-2 items-center">
-            {COLOR_SET.map((c) => <button key={c} onClick={() => set("colore", c)} className={`w-7 h-7 rounded-full transition-transform ${f.colore === c ? "scale-125 ring-2 ring-white/70" : "hover:scale-110"}`} style={{ background: c }} />)}
-            <input type="color" value={f.colore} onChange={(e) => set("colore", e.target.value)} className="w-9 h-8 rounded-lg bg-transparent border border-white/10 cursor-pointer" />
+          <div className="grid grid-cols-9 sm:grid-cols-[repeat(17,minmax(0,1fr))] gap-1.5 items-center">
+            {COLOR_SET.map((c) => <button key={c} onClick={() => set("colore", c)} className={`aspect-square rounded-full transition-transform ${f.colore === c ? "scale-110 ring-2 ring-white/70" : "hover:scale-110"}`} style={{ background: c }} />)}
+            <input type="color" value={f.colore} onChange={(e) => set("colore", e.target.value)} className="aspect-square w-full rounded-lg bg-transparent border border-white/10 cursor-pointer p-0" />
           </div>
         </div>
 
@@ -3092,7 +3127,7 @@ function TripModal({ open, trip, onClose, onSave }) {
           <span className="text-sm text-slate-300 text-left">Registra automaticamente le spese nel bilancio principale</span>
         </button>
       </div>
-      <div className="flex justify-end gap-3 mt-5">
+      <div className="modal-actions flex justify-end gap-3 mt-5">
         <BtnGhost onClick={onClose}>Annulla</BtnGhost>
         <BtnPrimary onClick={() => { if (!f.nome.trim() || !f.paese) return; onSave({ ...f, id: f.id || uid(), nome: f.nome.trim(), budget: Number(f.budget) || 0 }); }}>{f.id ? "Salva modifiche" : "Crea viaggio"}</BtnPrimary>
       </div>
@@ -3263,7 +3298,7 @@ function Wishlist({ data, update, notify, setConfirmDlg, wishEdit, setWishEdit, 
             <div><Label>Note</Label><Input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="Periodo migliore, cosa vedere…" /></div>
           </div>
         )}
-        <div className="flex justify-end gap-3 mt-5">
+        <div className="modal-actions flex justify-end gap-3 mt-5">
           <BtnGhost onClick={() => { setWishEdit(null); setF(null); }}>Annulla</BtnGhost>
           <BtnPrimary onClick={save}>Salva</BtnPrimary>
         </div>
@@ -3428,19 +3463,19 @@ function CatModal({ open, cat, prefillName, prefillGroup, onClose, data, update,
         <div><Label>Gruppo</Label><Select value={f.gruppo} onChange={(e) => set("gruppo", e.target.value)}>{data.groups.map((g) => <option key={g}>{g}</option>)}</Select></div>
       </div>
       <div className="mt-4"><Label>Icona</Label>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="grid grid-cols-8 sm:grid-cols-11 gap-1.5">
           {EMOJI_SET.map((e) => (
-            <button key={e} onClick={() => set("icona", e)} className={`w-9 h-9 rounded-xl grid place-items-center text-base transition-all ${f.icona === e ? "bg-indigo-400/25 border border-indigo-400/60 scale-110" : "bg-white/5 border border-white/10 hover:bg-white/10"}`}>{e}</button>
+            <button key={e} onClick={() => set("icona", e)} className={`aspect-square rounded-xl grid place-items-center text-base transition-all ${f.icona === e ? "bg-indigo-400/25 border border-indigo-400/60" : "bg-white/5 border border-white/10 hover:bg-white/10"}`}>{e}</button>
           ))}
-          <input value={f.icona} onChange={(e) => set("icona", e.target.value)} maxLength={4} className="w-14 h-9 rounded-xl bg-white/5 border border-white/10 text-center text-base outline-none focus:border-indigo-400/60" title="Oppure digita un'emoji" />
+          <input value={f.icona} onChange={(e) => set("icona", e.target.value)} maxLength={4} className="aspect-square rounded-xl bg-white/5 border border-white/10 text-center text-base outline-none focus:border-indigo-400/60 min-w-0" title="Emoji personalizzata" />
         </div>
       </div>
       <div className="mt-4"><Label>Colore</Label>
-        <div className="flex flex-wrap gap-2 items-center">
+        <div className="grid grid-cols-9 sm:grid-cols-[repeat(17,minmax(0,1fr))] gap-1.5 items-center">
           {COLOR_SET.map((c) => (
-            <button key={c} onClick={() => set("colore", c)} className={`w-7 h-7 rounded-full transition-transform ${f.colore === c ? "scale-125 ring-2 ring-white/70" : "hover:scale-110"}`} style={{ background: c }} />
+            <button key={c} onClick={() => set("colore", c)} className={`aspect-square rounded-full transition-transform ${f.colore === c ? "scale-110 ring-2 ring-white/70" : "hover:scale-110"}`} style={{ background: c }} />
           ))}
-          <input type="color" value={f.colore} onChange={(e) => set("colore", e.target.value)} className="w-9 h-8 rounded-lg bg-transparent border border-white/10 cursor-pointer" title="Colore personalizzato" />
+          <input type="color" value={f.colore} onChange={(e) => set("colore", e.target.value)} className="aspect-square w-full rounded-lg bg-transparent border border-white/10 cursor-pointer p-0" title="Colore personalizzato" />
         </div>
       </div>
       <div className="mt-4"><Label>Sottocategorie</Label>
@@ -3458,7 +3493,7 @@ function CatModal({ open, cat, prefillName, prefillGroup, onClose, data, update,
         </div>
       </div>
       <div className="mt-4"><Label>Budget mensile (opzionale)</Label><Input type="number" placeholder="es. 150" value={f.budget} onChange={(e) => set("budget", e.target.value)} /></div>
-      <div className="flex items-center gap-3 mt-6">
+      <div className="modal-actions flex items-center gap-3 mt-6">
         {isEdit && <button onClick={remove} className="text-xs text-rose-300/80 hover:text-rose-300 transition-colors">Elimina categoria</button>}
         <div className="flex-1" />
         <BtnGhost onClick={onClose}>Annulla</BtnGhost>
@@ -3608,24 +3643,24 @@ function AccountModal({ open, acc, onClose, update, notify }) {
           <div><Label>Saldo iniziale €</Label><Input type="number" step="0.01" value={f.saldoIniziale} onChange={(e) => set("saldoIniziale", e.target.value)} placeholder="0,00" /></div>
         </div>
         <div><Label>Icona</Label>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="grid grid-cols-7 sm:grid-cols-9 gap-1.5">
             {ICONS.map((e) => (
-              <button key={e} onClick={() => set("icona", e)} className={`w-9 h-9 rounded-xl grid place-items-center text-base transition-all ${f.icona === e ? "bg-indigo-400/25 border border-indigo-400/60 scale-110" : "bg-white/5 border border-white/10 hover:bg-white/10"}`}>{e}</button>
+              <button key={e} onClick={() => set("icona", e)} className={`aspect-square rounded-xl grid place-items-center text-base transition-all ${f.icona === e ? "bg-indigo-400/25 border border-indigo-400/60" : "bg-white/5 border border-white/10 hover:bg-white/10"}`}>{e}</button>
             ))}
-            <input value={f.icona} onChange={(e) => set("icona", e.target.value)} maxLength={4} className="w-14 h-9 rounded-xl bg-white/5 border border-white/10 text-center text-base outline-none focus:border-indigo-400/60" title="Oppure digita un'emoji" />
+            <input value={f.icona} onChange={(e) => set("icona", e.target.value)} maxLength={4} className="aspect-square rounded-xl bg-white/5 border border-white/10 text-center text-base outline-none focus:border-indigo-400/60 min-w-0" title="Emoji personalizzata" />
           </div>
         </div>
         <div><Label>Colore</Label>
-          <div className="flex flex-wrap gap-2 items-center">
+          <div className="grid grid-cols-9 sm:grid-cols-[repeat(17,minmax(0,1fr))] gap-1.5 items-center">
             {COLOR_SET.map((c) => (
-              <button key={c} onClick={() => set("colore", c)} className={`w-7 h-7 rounded-full transition-transform ${f.colore === c ? "scale-125 ring-2 ring-white/70" : "hover:scale-110"}`} style={{ background: c }} />
+              <button key={c} onClick={() => set("colore", c)} className={`aspect-square rounded-full transition-transform ${f.colore === c ? "scale-110 ring-2 ring-white/70" : "hover:scale-110"}`} style={{ background: c }} />
             ))}
-            <input type="color" value={f.colore} onChange={(e) => set("colore", e.target.value)} className="w-9 h-8 rounded-lg bg-transparent border border-white/10 cursor-pointer" />
+            <input type="color" value={f.colore} onChange={(e) => set("colore", e.target.value)} className="aspect-square w-full rounded-lg bg-transparent border border-white/10 cursor-pointer p-0" />
           </div>
         </div>
-        {isEdit && <p className="text-[11px] text-slate-500">Modificando il saldo iniziale, il saldo attuale e il patrimonio vengono ricalcolati automaticamente su tutto lo storico.</p>}
+        {isEdit && <p className="text-[11px] text-slate-500 leading-snug">Cambiando il saldo iniziale, saldo attuale e patrimonio si ricalcolano su tutto lo storico.</p>}
       </div>
-      <div className="flex justify-end gap-3 mt-5">
+      <div className="modal-actions flex justify-end gap-3 mt-5">
         <BtnGhost onClick={onClose}>Annulla</BtnGhost>
         <BtnPrimary onClick={save}>{isEdit ? "Salva modifiche" : "Crea conto"}</BtnPrimary>
       </div>
@@ -4375,7 +4410,7 @@ function TxModal({ open, tx, onClose, onSave, data, setCatEditor }) {
           </>
         )}
       </div>
-      <div className="flex justify-end gap-3 mt-5">
+      <div className="modal-actions flex justify-end gap-3 mt-5">
         <BtnGhost onClick={onClose}>Annulla</BtnGhost>
         <BtnPrimary onClick={submit}>{isEdit ? "Salva modifiche" : isTr ? "Trasferisci" : "Aggiungi"}</BtnPrimary>
       </div>
@@ -4436,6 +4471,9 @@ function StyleTag() {
       @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
       @keyframes sheetIn { from { opacity: 0; transform: translateY(24px) scale(.99); } to { opacity: 1; transform: none; } }
       @media (min-width: 640px) { @keyframes sheetIn { from { opacity: 0; transform: scale(.96) translateY(8px); } to { opacity: 1; transform: none; } } }
+      /* i pulsanti restano sempre a portata, anche a modale scorrevole */
+      .modal-sheet .modal-actions { position: sticky; bottom: -1rem; z-index: 2; padding: .75rem 0 1rem;
+        margin-bottom: -1rem; background: linear-gradient(to top, rgba(16,19,28,.98) 62%, rgba(16,19,28,0)); }
       @keyframes drawerIn { from { opacity: .4; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
       @keyframes popIn { from { opacity: 0; transform: scale(.96) translateY(8px); } to { opacity: 1; transform: none; } }
       @keyframes slideDown { from { opacity: 0; transform: translate(-50%,-12px); } to { opacity: 1; transform: translate(-50%,0); } }
