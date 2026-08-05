@@ -2044,6 +2044,37 @@ const driveService = {
 
   async elimina(fileId) { try { await this._api(`https://www.googleapis.com/drive/v3/files/${fileId}`, { method: "DELETE" }); } catch (e) { if (e.tipo !== "nonTrovato") throw e; } },
 
+  /** cerca una cartella per nome senza crearla; null se non esiste */
+  async trovaCartella(nome, genitore) {
+    const q = [`name='${nome.replace(/'/g, "\\'")}'`, "mimeType='application/vnd.google-apps.folder'", "trashed=false", genitore ? `'${genitore}' in parents` : "'root' in parents"].join(" and ");
+    const r = await this._api(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=1`);
+    return (await r.json()).files?.[0]?.id || null;
+  },
+
+  /** percorso già esistente, senza crearne di nuovi */
+  async percorsoEsistente(parti) {
+    let padre = null;
+    for (const nome of parti) {
+      padre = await this.trovaCartella(nome, padre);
+      if (!padre) return null;
+    }
+    return padre;
+  },
+
+  /** tutti i file di una categoria, comprese le sottocartelle per anno */
+  async scansiona(cartellaCategoria) {
+    const base = await this.percorsoEsistente([...DRIVE_ROOT, cartellaCategoria]);
+    if (!base) return [];
+    const dentro = await this.elenca(base);
+    const file = dentro.filter((f) => !/folder/.test(f.mimeType)).map((f) => ({ ...f, anno: "" }));
+    const sottocartelle = dentro.filter((f) => /folder/.test(f.mimeType));
+    for (const c of sottocartelle) {
+      const figli = await this.elenca(c.id);
+      figli.filter((f) => !/folder/.test(f.mimeType)).forEach((f) => file.push({ ...f, anno: /^20\d{2}$/.test(c.name) ? c.name : "" }));
+    }
+    return file;
+  },
+
   /** elenca i PDF di una cartella (serve per l'importazione automatica) */
   async elenca(cartellaId) {
     const q = `'${cartellaId}' in parents and trashed=false`;
@@ -4560,19 +4591,21 @@ function VisoreCedolino({ valore, dati, onClose }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[118] flex flex-col" style={{ background: "rgba(6,8,13,.97)", animation: "fadeIn .2s both" }}>
-      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 shrink-0">
-        <p className="text-sm text-white truncate">{valore?.nome || "Cedolino"}</p>
-        <div className="flex items-center gap-1.5">
+      {/* barra superiore: la safe area evita che finisca sotto la tacca dell'iPhone */}
+      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 shrink-0"
+        style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.75rem)" }}>
+        <p className="text-sm text-white truncate min-w-0">{valore?.nome || "Cedolino"}</p>
+        <div className="flex items-center gap-1.5 shrink-0">
           {isImg && (
-            <>
+            <div className="hidden sm:flex items-center gap-1.5">
               <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 transition-all">−</button>
               <span className="text-[11px] text-slate-400 w-12 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
               <button onClick={() => setZoom((z) => Math.min(5, z + 0.25))} className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 transition-all">+</button>
               <button onClick={() => { setZoom(1); setPos({ x: 0, y: 0 }); }} className="px-2.5 h-9 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300 hover:bg-white/10 transition-all">Adatta</button>
-            </>
+            </div>
           )}
-          <button onClick={scarica} className="px-3 h-9 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-200 hover:bg-white/10 transition-all">Scarica</button>
-          <button onClick={onClose} aria-label="Chiudi" className="w-9 h-9 rounded-full bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 transition-all">✕</button>
+          <button onClick={scarica} className="hidden sm:block px-3 h-9 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-200 hover:bg-white/10 transition-all">Scarica</button>
+          <button onClick={onClose} aria-label="Chiudi" className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-white/10 border border-white/15 text-slate-200 hover:bg-white/20 active:scale-95 transition-all text-lg">✕</button>
         </div>
       </div>
       <div className="flex-1 min-h-0 overflow-hidden grid place-items-center p-3"
@@ -4594,7 +4627,20 @@ function VisoreCedolino({ valore, dati, onClose }) {
           <iframe title="Cedolino" src={src} className="w-full h-full rounded-lg bg-white/5 border border-white/10" />
         )}
       </div>
-      <p className="text-[11px] text-slate-600 text-center py-2 shrink-0">{isImg ? "Rotella per zoomare, trascina per spostare" : "Se il PDF non compare, usa Scarica per aprirlo"}</p>
+      {/* su telefono i comandi stanno in basso: in alto sarebbero fuori portata */}
+      <div className="sm:hidden shrink-0 border-t border-white/10 px-3 pt-2.5 flex items-center gap-2"
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.625rem)" }}>
+        {isImg && (
+          <>
+            <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} className="w-12 h-11 rounded-xl bg-white/5 border border-white/10 text-slate-200 text-lg active:scale-95 transition-all">−</button>
+            <span className="text-[11px] text-slate-400 w-12 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
+            <button onClick={() => setZoom((z) => Math.min(5, z + 0.25))} className="w-12 h-11 rounded-xl bg-white/5 border border-white/10 text-slate-200 text-lg active:scale-95 transition-all">+</button>
+          </>
+        )}
+        <button onClick={scarica} className="flex-1 h-11 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 active:scale-95 transition-all">Scarica</button>
+        <button onClick={onClose} className="flex-1 h-11 rounded-xl bg-gradient-to-r from-indigo-400 to-violet-400 text-slate-950 text-sm font-semibold active:scale-95 transition-all">Chiudi</button>
+      </div>
+      <p className="hidden sm:block text-[11px] text-slate-600 text-center py-2 shrink-0">{isImg ? "Rotella per zoomare, trascina per spostare" : "Se il PDF non compare, usa Scarica per aprirlo"}</p>
     </div>,
     document.body
   );
@@ -4607,6 +4653,16 @@ function VisoreCedolino({ valore, dati, onClose }) {
    ============================================================ */
 function ArchivioPage({ data, update, notify, setConfirmDlg }) {
   const documenti = data.documenti || [];
+  /* i cedolini allegati alle buste paga fanno parte dell'archivio a tutti gli effetti */
+  const daBustePaga = useMemo(() => (data.payslips || [])
+    .filter((p) => p.cedolino?.driveFileId)
+    .map((p) => ({
+      id: "busta:" + p.id, tipo: "cedolini", titolo: `Cedolino ${labelMk(p.mese)}`, nomeFile: p.cedolino.nome,
+      driveFileId: p.cedolino.driveFileId, cartella: "Cedolini", anno: p.mese.slice(0, 4), mese: p.mese,
+      dataCaricamento: p.cedolino.dataCaricamento || "", dimensione: p.cedolino.dimensione || 0,
+      mime: p.cedolino.mime || "application/pdf", daBusta: true,
+    })), [data.payslips]);
+
   const [categoria, setCategoria] = useState(null);      // null = panoramica
   const [anno, setAnno] = useState(new Date().getFullYear());
   const [cerca, setCerca] = useState("");
@@ -4622,17 +4678,24 @@ function ArchivioPage({ data, update, notify, setConfirmDlg }) {
   const perCategoria = useMemo(() => {
     const m = {};
     DOC_CATEGORIE.forEach((c) => (m[c.id] = []));
-    documenti.forEach((d) => (m[d.tipo] = m[d.tipo] || []).push(d));
+    const idNoti = new Set();
+    [...documenti, ...daBustePaga].forEach((d) => {
+      if (idNoti.has(d.driveFileId)) return;
+      idNoti.add(d.driveFileId);
+      (m[d.tipo] = m[d.tipo] || []).push(d);
+    });
     return m;
-  }, [documenti]);
+  }, [documenti, daBustePaga]);
 
   const elenco = useMemo(() => {
-    let l = categoria ? perCategoria[categoria] || [] : documenti;
+    const idNoti = new Set(documenti.map((d) => d.driveFileId));
+    const tutti = [...documenti, ...daBustePaga.filter((d) => !idNoti.has(d.driveFileId))];
+    let l = categoria ? tutti.filter((d) => d.tipo === categoria) : tutti;
     if (categoria && docCat(categoria).perAnno) l = l.filter((d) => !d.anno || String(d.anno) === String(anno));
     const q = cerca.trim().toLowerCase();
     if (q) l = l.filter((d) => `${d.titolo} ${d.nomeFile} ${d.note}`.toLowerCase().includes(q));
     return [...l].sort((a, b) => (b.dataCaricamento || "").localeCompare(a.dataCaricamento || ""));
-  }, [categoria, perCategoria, documenti, anno, cerca]);
+  }, [categoria, documenti, daBustePaga, anno, cerca]);
 
   /* --- caricamento su Drive --- */
   const carica = async (file, tipo) => {
@@ -4693,6 +4756,45 @@ function ArchivioPage({ data, update, notify, setConfirmDlg }) {
     } catch (e) { notify(e.suggerimento || "Impossibile scaricare il documento"); }
   };
 
+  /* --- recupera i documenti già presenti su Drive (anche caricati da altri dispositivi) --- */
+  const [recupero, setRecupero] = useState(null);
+  const recuperaDaDrive = async () => {
+    if (!collegato) { notify("Collega prima Google Drive"); return; }
+    const categorie = categoria ? [docCat(categoria)] : DOC_CATEGORIE;
+    setRecupero({ fase: "lettura", nuovi: 0 });
+    let nuovi = 0;
+    try {
+      for (const cat of categorie) {
+        setRecupero({ fase: "lettura", corrente: cat.nome, nuovi });
+        const file = await driveService.scansiona(cat.cartella);
+        if (!file.length) continue;
+        update((d) => {
+          if (!d.documenti) d.documenti = [];
+          const noti = new Set(d.documenti.map((x) => x.driveFileId));
+          /* i cedolini già collegati alle buste paga non vanno duplicati */
+          (d.payslips || []).forEach((p) => p.cedolino?.driveFileId && noti.add(p.cedolino.driveFileId));
+          file.forEach((f) => {
+            if (noti.has(f.id)) return;
+            const mese = meseDaNomeFile(f.name);
+            d.documenti.push({
+              id: uid(), tipo: cat.id, titolo: f.name.replace(/\.[a-z0-9]+$/i, ""), nomeFile: f.name,
+              driveFileId: f.id, cartella: cat.cartella, anno: f.anno || (mese ? mese.slice(0, 4) : ""),
+              mese: mese || "", dataCaricamento: (f.createdTime || "").slice(0, 10),
+              dimensione: Number(f.size) || 0, mime: f.mimeType, collegatoA: "", note: "Recuperato da Drive",
+            });
+            nuovi++;
+          });
+          return d;
+        });
+      }
+      setRecupero({ fase: "fatto", nuovi });
+      notify(nuovi ? `${nuovi} documenti recuperati da Drive` : "Nessun documento nuovo su Drive");
+      setTimeout(() => setRecupero(null), 2500);
+    } catch (e) {
+      setRecupero({ fase: "errore", messaggio: e.suggerimento || e.message });
+    }
+  };
+
   /* --- controllo dello stato su Drive --- */
   const verificaTutti = async () => {
     const out = {};
@@ -4720,6 +4822,7 @@ function ArchivioPage({ data, update, notify, setConfirmDlg }) {
           <span className={`text-[11px] px-2.5 py-1 rounded-full border ${collegato ? "text-emerald-200 border-emerald-400/30 bg-emerald-400/10" : "text-amber-200 border-amber-400/30 bg-amber-400/10"}`}>
             {collegato ? "☁️ Drive collegato" : "Drive non collegato"}
           </span>
+          {collegato && <BtnGhost onClick={recuperaDaDrive} className="!py-1.5 !text-xs">⟳ Recupera da Drive</BtnGhost>}
           {collegato && documenti.length > 0 && <BtnGhost onClick={verificaTutti} className="!py-1.5 !text-xs">Verifica archivio</BtnGhost>}
         </div>
       </header>
@@ -4728,6 +4831,20 @@ function ArchivioPage({ data, update, notify, setConfirmDlg }) {
         <Card className="p-4 mb-4 border-amber-400/25" hover={false}>
           <p className="text-sm text-amber-200">Per archiviare i documenti serve il collegamento a Google Drive.</p>
           <p className="text-[11px] text-slate-400 mt-1">Vai in Impostazioni → Documenti su Google Drive. Ricorda che Google non consente l'accesso se apri l'app come file locale: serve un indirizzo https.</p>
+        </Card>
+      )}
+
+      {recupero && (
+        <Card className={`p-3.5 mb-4 ${recupero.fase === "errore" ? "border-rose-400/30" : ""}`} hover={false}>
+          <div className="flex items-center gap-3">
+            {recupero.fase === "lettura" ? <Spinner size={16} /> : <span>{recupero.fase === "fatto" ? "✅" : "⚠"}</span>}
+            <p className="text-sm text-slate-200 flex-1 min-w-0">
+              {recupero.fase === "lettura" ? `Leggo il tuo Drive${recupero.corrente ? ` · ${recupero.corrente}` : ""}…`
+                : recupero.fase === "fatto" ? (recupero.nuovi ? `${recupero.nuovi} documenti aggiunti all'archivio` : "Archivio già allineato con Drive")
+                : recupero.messaggio}
+            </p>
+            {recupero.fase !== "lettura" && <button onClick={() => setRecupero(null)} className="text-xs text-slate-500 hover:text-white transition-colors">Chiudi</button>}
+          </div>
         </Card>
       )}
 
@@ -4800,6 +4917,7 @@ function ArchivioPage({ data, update, notify, setConfirmDlg }) {
                       <p className="text-[11px] text-slate-500 truncate">
                         {d.nomeFile} · {d.dimensione ? `${(d.dimensione / 1024).toFixed(0)} KB` : "—"}
                         {d.dataCaricamento ? ` · ${fmtDate(d.dataCaricamento)}` : ""}
+                        {d.daBusta && <span className="text-indigo-300"> · collegato alla busta paga</span>}
                         {v && <span className={v.stato === "ok" ? " text-emerald-300" : " text-amber-300"}> · {v.stato === "ok" ? "presente su Drive ✅" : v.stato === "cestinato" ? "nel cestino di Drive" : "non trovato su Drive"}</span>}
                       </p>
                     </div>
@@ -4807,7 +4925,7 @@ function ArchivioPage({ data, update, notify, setConfirmDlg }) {
                       <button onClick={() => setAperto(d)} className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-200 hover:bg-white/10 transition-all">Apri</button>
                       <button onClick={() => scarica(d)} title="Scarica" className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300 hover:bg-white/10 transition-all">⭳</button>
                       <button onClick={() => { setDaSostituire(d); setTimeout(() => sostituisciRef.current?.click(), 0); }} title="Sostituisci" className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300 hover:bg-white/10 transition-all">⇄</button>
-                      <button onClick={() => elimina(d)} title="Elimina" className="w-8 h-8 rounded-lg text-[11px] text-slate-500 hover:text-rose-300 hover:bg-rose-500/10 transition-all">🗑</button>
+                      {!d.daBusta && <button onClick={() => elimina(d)} title="Elimina" className="w-8 h-8 rounded-lg text-[11px] text-slate-500 hover:text-rose-300 hover:bg-rose-500/10 transition-all">🗑</button>}
                     </div>
                   </div>
                 </Card>
