@@ -148,6 +148,13 @@ function freshData(withDemo) {
     trips: [],
     tripExpenses: [],
     wishlist: [],
+    jobs: [],
+    salaryEvents: [],
+    payslips: [],
+    tfrEntries: [],
+    assets: [],
+    trades: [],
+    quotes: {},
     trash: [],
     settings: { theme: "dark", onboarded: false },
     saveCount: 0,
@@ -319,6 +326,71 @@ SHEET_SCHEMA.wishlist = {
   unpack: (rows) => rows.filter((r) => s(r[0])).map((r) => ({ id: s(r[0]), nome: s(r[1]), paese: s(r[2]), citta: s(r[3]), lat: n(r[4]), lon: n(r[5]), priorita: s(r[6]) || "media", costo: n(r[7]), note: s(r[8]), link: s(r[9]), foto: s(r[10]) })),
 };
 
+/* --- Carriera: contratti, eventi retributivi, TFR --- */
+SHEET_SCHEMA.jobs = {
+  sheet: "Lavoro",
+  headers: ["ID", "Azienda", "Ruolo", "CCNL", "Livello", "Assunzione", "Fine", "RAL", "Mensilita", "NettoMensile", "LordoMensile", "TfrInAzienda", "Note"],
+  pack: (st) => (st.jobs || []).map((j) => [j.id, j.azienda, j.ruolo, s(j.ccnl), s(j.livello), j.assunzione, s(j.fine), j.ral, j.mensilita, j.netto, j.lordo, j.tfrInAzienda ? "SI" : "NO", s(j.note)]),
+  unpack: (rows) => rows.filter((r) => s(r[0])).map((r) => ({
+    id: s(r[0]), azienda: s(r[1]), ruolo: s(r[2]), ccnl: s(r[3]), livello: s(r[4]),
+    assunzione: s(r[5]).slice(0, 10), fine: s(r[6]).slice(0, 10), ral: n(r[7]), mensilita: n(r[8]) || 13,
+    netto: n(r[9]), lordo: n(r[10]), tfrInAzienda: s(r[11]).toUpperCase() !== "NO", note: s(r[12]),
+  })),
+};
+SHEET_SCHEMA.salaryEvents = {
+  sheet: "Retribuzioni",
+  headers: ["ID", "LavoroID", "Data", "Tipo", "Importo", "RALDopo", "Descrizione"],
+  pack: (st) => (st.salaryEvents || []).map((e) => [e.id, s(e.jobId), e.data, e.tipo, e.importo, e.ralDopo || "", s(e.note)]),
+  unpack: (rows) => rows.filter((r) => s(r[0])).map((r) => ({ id: s(r[0]), jobId: s(r[1]), data: s(r[2]).slice(0, 10), tipo: s(r[3]) || "bonus", importo: n(r[4]), ralDopo: n(r[5]), note: s(r[6]) })),
+};
+
+/* --- Investimenti: strumenti, operazioni, quotazioni --- */
+SHEET_SCHEMA.assets = {
+  sheet: "Investimenti",
+  headers: ["ID", "Nome", "Ticker", "ISIN", "Tipo", "Mercato", "Valuta", "Broker", "Area", "Settore", "Note"],
+  pack: (st) => (st.assets || []).map((a) => [a.id, a.nome, a.ticker, s(a.isin), a.tipo || "ETF", s(a.mercato), a.valuta || "EUR", s(a.broker), s(a.area), s(a.settore), s(a.note)]),
+  unpack: (rows) => rows.filter((r) => s(r[0])).map((r) => ({ id: s(r[0]), nome: s(r[1]), ticker: s(r[2]).toUpperCase(), isin: s(r[3]).toUpperCase(), tipo: s(r[4]) || "ETF", mercato: s(r[5]), valuta: s(r[6]) || "EUR", broker: s(r[7]), area: s(r[8]), settore: s(r[9]), note: s(r[10]) })),
+};
+SHEET_SCHEMA.trades = {
+  sheet: "Operazioni",
+  headers: ["ID", "AssetID", "Data", "Tipo", "Quantita", "Prezzo", "Commissioni", "Note"],
+  pack: (st) => (st.trades || []).map((t) => [t.id, t.assetId, t.data, t.tipo, t.quantita, t.prezzo, t.commissioni || 0, s(t.note)]),
+  unpack: (rows) => rows.filter((r) => s(r[0])).map((r) => ({ id: s(r[0]), assetId: s(r[1]), data: s(r[2]).slice(0, 10), tipo: s(r[3]) || "acquisto", quantita: n(r[4]), prezzo: n(r[5]), commissioni: n(r[6]), note: s(r[7]) })),
+};
+SHEET_SCHEMA.quotes = {
+  sheet: "Quotazioni",
+  headers: ["AssetID", "Prezzo", "Variazione", "Aggiornato", "Fonte"],
+  pack: (st) => Object.entries(st.quotes || {}).map(([k, q]) => [k, q.prezzo, q.varGiorno ?? "", q.ts || "", q.fonte || "manuale"]),
+  unpack: (rows) => { const o = {}; rows.filter((r) => s(r[0])).forEach((r) => { o[s(r[0])] = { prezzo: n(r[1]), varGiorno: r[2] === "" ? null : n(r[2]), ts: s(r[3]), fonte: s(r[4]) || "manuale" }; }); return o; },
+};
+
+/* --- Buste paga: il percepito reale, mese per mese --- */
+SHEET_SCHEMA.payslips = {
+  sheet: "Buste paga",
+  /* il cedolino NON finisce nel foglio: qui va solo il collegamento o il nome del
+     file, mentre l'allegato vero resta in un archivio dedicato (vedi cedoliniStore) */
+  headers: ["ID", "LavoroID", "Mese", "RALPeriodo", "Lordo", "Netto", "Bonus", "Straordinari", "Rimborsi", "Premio", "Tredicesima", "Quattordicesima", "AltreCompetenze", "Trattenute", "TFRMese", "Generata", "Cedolino", "CedolinoNome", "Note"],
+  pack: (st) => (st.payslips || []).map((p) => [p.id, s(p.jobId), p.mese, p.ral, p.lordo, p.netto, p.bonus, p.straordinari, p.rimborsi, p.premio, p.tredicesima, p.quattordicesima, p.altre, p.trattenute, p.tfr, p.auto ? "SI" : "NO", s(p.cedolino?.url), s(p.cedolino?.nome), s(p.note)]),
+  unpack: (rows) => rows.filter((r) => s(r[0])).map((r) => {
+    const url = s(r[16]), nome = s(r[17]);
+    return {
+      id: s(r[0]), jobId: s(r[1]), mese: s(r[2]).slice(0, 7), ral: n(r[3]), lordo: n(r[4]), netto: n(r[5]),
+      bonus: n(r[6]), straordinari: n(r[7]), rimborsi: n(r[8]), premio: n(r[9]),
+      tredicesima: n(r[10]), quattordicesima: n(r[11]), altre: n(r[12]), trattenute: n(r[13]),
+      tfr: n(r[14]), auto: s(r[15]).toUpperCase() === "SI",
+      cedolino: url || nome ? { tipo: url ? "link" : "file", url, nome: nome || "cedolino" } : null,
+      note: s(r[18]),
+    };
+  }),
+};
+/* --- TFR mese per mese: maturato, anticipi, liquidazioni --- */
+SHEET_SCHEMA.tfrEntries = {
+  sheet: "TFR",
+  headers: ["ID", "Mese", "Maturato", "Rivalutazione", "Anticipo", "Liquidazione", "Manuale", "Note"],
+  pack: (st) => (st.tfrEntries || []).map((t) => [t.id, t.mese, t.maturato, t.rivalutazione, t.anticipo, t.liquidazione, t.manuale ? "SI" : "NO", s(t.note)]),
+  unpack: (rows) => rows.filter((r) => s(r[0])).map((r) => ({ id: s(r[0]), mese: s(r[1]).slice(0, 7), maturato: n(r[2]), rivalutazione: n(r[3]), anticipo: n(r[4]), liquidazione: n(r[5]), manuale: s(r[6]).toUpperCase() === "SI", note: s(r[7]) })),
+};
+
 const SCHEMA_KEYS = Object.keys(SHEET_SCHEMA);
 
 /* ---------------- services/googleSheetsService ---------------- */
@@ -419,7 +491,7 @@ class FinanceRepository {
 const repository = new FinanceRepository();
 
 /** Estrae dallo stato completo solo le collezioni sincronizzabili. */
-const syncableState = (d) => ({ transactions: d.transactions, accounts: d.accounts, categories: d.categories, budgets: d.budgets, goals: d.goals, groups: d.groups, trips: d.trips || [], tripExpenses: d.tripExpenses || [], wishlist: d.wishlist || [] });
+const syncableState = (d) => ({ transactions: d.transactions, accounts: d.accounts, categories: d.categories, budgets: d.budgets, goals: d.goals, groups: d.groups, trips: d.trips || [], tripExpenses: d.tripExpenses || [], wishlist: d.wishlist || [], jobs: d.jobs || [], salaryEvents: d.salaryEvents || [], assets: d.assets || [], trades: d.trades || [], payslips: d.payslips || [], tfrEntries: d.tfrEntries || [], quotes: d.quotes || {} });
 
 const SYNC_CFG_KEY = "aurora:sync";
 const DEFAULT_SYNC_CFG = { enabled: false, url: "", token: "", autoPush: true, lastSync: null };
@@ -537,14 +609,35 @@ function Modal({ open, onClose, title, children, wide }) {
     return () => { window.removeEventListener("resize", misura); window.visualViewport?.removeEventListener("resize", misura); };
   }, [open]);
 
-  /* blocca lo scroll di fondo mentre il popup è aperto (soprattutto su iOS) */
+  /* blocca lo scroll di fondo, porta il focus dentro il dialogo e lo trattiene */
+  const panelRef = useRef(null);
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
+    const attivoPrima = document.activeElement;
     document.body.style.overflow = "hidden";
-    const onKey = (e) => { if (e.key === "Escape") onClose?.(); };
+    const focusabili = () => [...(panelRef.current?.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])') || [])].filter((el) => el.offsetParent !== null || el.getClientRects().length);
+    const t = setTimeout(() => {
+      const el = focusabili();
+      /* primo campo di testo se c'è, altrimenti il pannello: niente focus su "Elimina" */
+      (el.find((x) => /^(INPUT|TEXTAREA)$/.test(x.tagName)) || panelRef.current)?.focus?.();
+    }, 60);
+    const onKey = (e) => {
+      if (e.key === "Escape") { onClose?.(); return; }
+      if (e.key !== "Tab") return;
+      const el = focusabili();
+      if (!el.length) return;
+      const primo = el[0], ultimo = el[el.length - 1];
+      if (e.shiftKey && document.activeElement === primo) { e.preventDefault(); ultimo.focus(); }
+      else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primo.focus(); }
+    };
     document.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = prev; document.removeEventListener("keydown", onKey); };
+    return () => {
+      clearTimeout(t);
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
+      attivoPrima?.focus?.();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -554,17 +647,17 @@ function Modal({ open, onClose, title, children, wide }) {
   return createPortal(
     <>
       {/* velo sempre a tutto schermo, indipendente dallo scroll del contenuto */}
-      <div className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm" style={{ animation: "fadeIn .2s both" }} onClick={onClose} />
+      <div className="fixed inset-0 z-[100] bg-black/65 backdrop-blur-sm" style={{ animation: "fadeIn .2s both" }} onClick={onClose} />
       {/* wrapper scrollabile: se anche il contenuto fosse più alto, si scorre invece di tagliarsi.
           La chiusura scatta solo se si preme davvero sull'area vuota attorno al popup: usare
           onClick generico chiuderebbe il popup anche cliccando elementi interni che spariscono
           subito dopo (per esempio un suggerimento in un elenco a discesa). */}
-      <div className="fixed inset-0 z-[71] overflow-y-auto overscroll-contain"
+      <div className="fixed inset-0 z-[101] overflow-y-auto overscroll-contain"
         onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}>
         <div className="min-h-full flex items-end sm:items-center justify-center p-0 sm:p-3"
           onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}>
-          <div
-            className={`modal-sheet relative glass-strong w-full ${wide ? "sm:max-w-2xl" : "sm:max-w-md"} rounded-t-3xl sm:rounded-2xl flex flex-col`}
+          <div ref={panelRef} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}
+            className={`modal-sheet relative glass-strong w-full ${wide ? "sm:max-w-2xl" : "sm:max-w-md"} rounded-t-3xl sm:rounded-2xl flex flex-col outline-none`}
             style={{ animation: "sheetIn .32s cubic-bezier(.22,1,.36,1) both", maxHeight: maxH ? `${maxH}px` : "88vh" }}>
             <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0"><span className="w-10 h-1 rounded-full bg-white/20" /></div>
             <div className="flex items-center justify-between gap-3 px-5 sm:px-6 pt-3 sm:pt-5 pb-3 shrink-0 border-b border-white/[0.06]">
@@ -685,6 +778,14 @@ function App() {
     if (!d.trips) d.trips = [];
     if (!d.tripExpenses) d.tripExpenses = [];
     if (!d.wishlist) d.wishlist = [];
+
+    if (!d.jobs) d.jobs = [];
+    if (!d.payslips) d.payslips = [];
+    if (!d.tfrEntries) d.tfrEntries = [];
+    if (!d.salaryEvents) d.salaryEvents = [];
+    if (!d.assets) d.assets = [];
+    if (!d.trades) d.trades = [];
+    if (!d.quotes) d.quotes = {};
     return d;
   }, []);
 
@@ -1046,6 +1147,8 @@ function App() {
     { id: "categorie", label: "Categorie", icon: "❖" },
     { id: "conti", label: "Conti", icon: "▣" },
     { id: "viaggi", label: "Viaggi", icon: "✦" },
+    { id: "investimenti", label: "Investimenti", icon: "▲" },
+    { id: "carriera", label: "Stipendio", icon: "◱" },
     { id: "report", label: "Report", icon: "∿" },
     { id: "obiettivi", label: "Obiettivi", icon: "◎" },
     { id: "impostazioni", label: "Impostazioni", icon: "⚙" },
@@ -1131,6 +1234,8 @@ function App() {
           {page === "categorie" && <CategoriePage {...{ data, update, notify, setConfirmDlg, txs, setCatEditor }} />}
           {page === "conti" && <Conti {...{ data, balances, update, notify, setConfirmDlg }} txsAll={txs} onTransfer={() => setTxModal({ tipo: "trasferimento" })} />}
           {page === "viaggi" && <ViaggiPage {...{ data, update, notify, setConfirmDlg, catById }} />}
+          {page === "investimenti" && <InvestimentiPage {...{ data, update, notify, setConfirmDlg }} />}
+          {page === "carriera" && <CarrieraPage {...{ data, update, notify, setConfirmDlg }} />}
           {page === "report" && <Report {...{ txs, catById, monthStats, patrimonio, data, update }} />}
           {page === "obiettivi" && <Obiettivi {...{ data, update, notify, setConfirmDlg }} />}
           {page === "impostazioni" && <Impostazioni {...{ data, update, backups, manualBackup, restoreBackup, exportJSON, exportCSV, exportXLSX, importJSON, restoreTx, hardDelete, catById, notify, setConfirmDlg, setData, syncCfg, saveSyncCfg, syncState, pushNow, pullNow, pendingPush }} />}
@@ -1202,7 +1307,7 @@ function App() {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[60] glass-strong rounded-xl px-4 py-2.5 text-sm text-white flex items-center gap-2 shadow-xl" style={{ animation: "slideDown .35s cubic-bezier(.22,1,.36,1) both" }}>
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[120] glass-strong rounded-xl px-4 py-2.5 text-sm text-white flex items-center gap-2 shadow-xl" style={{ animation: "slideDown .35s cubic-bezier(.22,1,.36,1) both" }}>
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />{toast}
         </div>
       )}
@@ -1214,7 +1319,7 @@ function App() {
         <p className="text-sm text-slate-300 mb-5">{confirmDlg?.msg}</p>
         <div className="modal-actions flex gap-3 justify-end">
           <BtnGhost onClick={() => setConfirmDlg(null)}>Annulla</BtnGhost>
-          <BtnPrimary onClick={() => { confirmDlg.onOk(); setConfirmDlg(null); }}>Conferma</BtnPrimary>
+          <BtnPrimary autoFocus onClick={() => { confirmDlg.onOk(); setConfirmDlg(null); }}>Conferma</BtnPrimary>
         </div>
       </Modal>
       <CommandPalette open={palette} onClose={() => setPalette(false)} nav={NAV} setPage={setPage} txs={txs} catById={catById} onNew={() => setTxModal({})} />
@@ -1675,6 +1780,66 @@ function Movimenti({ txs, catById, accById, data, setTxModal, softDelete }) {
    Mappa SVG vettoriale: pan, zoom, paesi cliccabili, pin animati,
    clustering automatico per prossimità. Zero dipendenze esterne.
    ============================================================ */
+/* ---------------- services/cedoliniStore ----------------
+   I cedolini caricati come file restano in chiavi separate dell'archivio
+   locale: non entrano nel blob principale e quindi non finiscono mai su
+   Google Sheets, dove una cella regge al massimo 50.000 caratteri.
+   Sul foglio viaggia solo il riferimento (link o nome del file).
+   -------------------------------------------------------- */
+const CEDOLINO_PREFIX = "aurora:cedolino:";
+const cedoliniStore = {
+  async leggi(payslipId) {
+    try { const r = await window.storage.get(CEDOLINO_PREFIX + payslipId); return r?.value ? JSON.parse(r.value) : null; } catch { return null; }
+  },
+  async salva(payslipId, file) {
+    const dati = await this._prepara(file);
+    await window.storage.set(CEDOLINO_PREFIX + payslipId, JSON.stringify(dati));
+    return { tipo: "file", nome: file.name, mime: dati.mime, dimensione: dati.dimensione };
+  },
+  async elimina(payslipId) { try { await window.storage.delete(CEDOLINO_PREFIX + payslipId); } catch {} },
+
+  /** le immagini vengono ridotte per non saturare lo spazio; i PDF restano intatti */
+  async _prepara(file) {
+    const troppoGrande = file.size > 4 * 1024 * 1024;
+    if (troppoGrande) throw new Error("Il file supera i 4 MB: caricalo su Drive e incolla il link.");
+    if (!file.type.startsWith("image/")) {
+      const b64 = await this._base64(file);
+      return { mime: file.type || "application/pdf", nome: file.name, dimensione: file.size, dati: b64 };
+    }
+    const b64 = await this._comprimiImmagine(file);
+    return { mime: "image/jpeg", nome: file.name, dimensione: Math.round((b64.length * 3) / 4), dati: b64 };
+  },
+  _base64(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result).split(",")[1] || "");
+      r.onerror = () => rej(new Error("Impossibile leggere il file."));
+      r.readAsDataURL(file);
+    });
+  },
+  _comprimiImmagine(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 1800;
+          const scala = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scala); c.height = Math.round(img.height * scala);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          res(c.toDataURL("image/jpeg", 0.78).split(",")[1]);
+        };
+        img.onerror = () => rej(new Error("Immagine non leggibile."));
+        img.src = String(r.result);
+      };
+      r.onerror = () => rej(new Error("Impossibile leggere il file."));
+      r.readAsDataURL(file);
+    });
+  },
+  dataUrl(d) { return `data:${d.mime};base64,${d.dati}`; },
+};
+
 /* ---------------- services/photoService ----------------
    Copertina automatica: cerca il MONUMENTO PIÙ ICONICO della destinazione.
    Il criterio di fama sono le visualizzazioni della pagina Wikipedia negli
@@ -1962,14 +2127,31 @@ function Globe3D({ trips, wishlist = [], onSelectTrip, selectedTripId, height = 
       globe.controls().maxDistance = 560;
       globe.controls().addEventListener("start", () => { globe.controls().autoRotate = false; setAutoRot(false); });
       globeRef.current = globe;
+      /* misura subito e poi di nuovo al frame successivo, quando il layout è assestato */
+      const el0 = holder.current;
+      if (el0?.clientWidth) { globe.width(el0.clientWidth); globe.height(el0.clientHeight); }
+      requestAnimationFrame(() => {
+        const el1 = holder.current;
+        if (globeRef.current && el1?.clientWidth) { globeRef.current.width(el1.clientWidth); globeRef.current.height(el1.clientHeight); }
+      });
       setStatus("ready");
     }).catch(() => { if (alive) { setStatus("error"); onFallback?.(); } });
 
-    const onResize = () => { const g = globeRef.current, el = holder.current; if (g && el) { g.width(el.clientWidth); g.height(el.clientHeight); } };
-    window.addEventListener("resize", onResize);
+    /* il globo deve seguire esattamente il riquadro che lo contiene, altrimenti
+       la tela resta della dimensione iniziale e la Terra appare fuori centro */
+    const adatta = () => {
+      const g = globeRef.current, el = holder.current;
+      if (!g || !el || !el.clientWidth) return;
+      g.width(el.clientWidth);
+      g.height(el.clientHeight);
+    };
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(adatta) : null;
+    if (holder.current && ro) ro.observe(holder.current);
+    window.addEventListener("resize", adatta);
     return () => {
       alive = false;
-      window.removeEventListener("resize", onResize);
+      ro?.disconnect();
+      window.removeEventListener("resize", adatta);
       clearInterval(planeTimer);
       try { globeRef.current?._destructor?.(); } catch {}
       if (holder.current) holder.current.innerHTML = "";
@@ -1977,10 +2159,10 @@ function Globe3D({ trips, wishlist = [], onSelectTrip, selectedTripId, height = 
     };
   }, []); // eslint-disable-line
 
-  /* adatta le dimensioni al contenitore */
+  /* riallinea le dimensioni a ogni cambio di stato o altezza */
   useEffect(() => {
     const g = globeRef.current, el = holder.current;
-    if (status === "ready" && g && el) { g.width(el.clientWidth); g.height(el.clientHeight); }
+    if (status === "ready" && g && el?.clientWidth) { g.width(el.clientWidth); g.height(el.clientHeight); }
   }, [status, height]);
 
   /* ---- marker HTML: glow, hover, click ---- */
@@ -2025,18 +2207,23 @@ function Globe3D({ trips, wishlist = [], onSelectTrip, selectedTripId, height = 
     const g = globeRef.current;
     if (status !== "ready" || !g) return;
     g.arcsData(archi);
-    let raf, t0 = performance.now();
     const last = archi[archi.length - 1];
-    if (!last) { g.customLayerData?.([]); return; }
+    if (!last) { g.htmlElementsData(allMarkers); return; }
+    /* il ciclo dell'aereo riscrive i marker: senza una guardia, il ciclo della
+       versione precedente continuerebbe a reinserire i dati vecchi e i viaggi
+       eliminati ricomparirebbero sul globo */
+    let vivo = true, raf = null, timer = null;
+    const t0 = performance.now();
     const step = () => {
+      if (!vivo || globeRef.current !== g) return;
       const p = ((performance.now() - t0) / 5200) % 1;
       const pos = slerpLatLng(last.from, last.to, p);
       planeRef.current = { ...pos, p };
       g.htmlElementsData([...allMarkers, { id: "plane", tipo: "plane", lat: pos.lat, lng: pos.lng, col: "#E2E8F0", rot: 0 }]);
-      raf = requestAnimationFrame(() => setTimeout(step, 90)); // ~11fps: sufficiente e leggero
+      timer = setTimeout(() => { if (vivo) raf = requestAnimationFrame(step); }, 90); // ~11fps: fluido e leggero
     };
     step();
-    return () => cancelAnimationFrame(raf);
+    return () => { vivo = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); };
   }, [archi, status, allMarkers]);
 
   /* ---- vola verso il viaggio selezionato ---- */
@@ -2771,7 +2958,7 @@ function TripDetail({ trip, data, update, notify, setConfirmDlg, onClose, onEdit
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] overflow-y-auto" style={{ animation: "fadeIn .2s both" }}>
+    <div className="fixed inset-0 z-[75] overflow-y-auto" style={{ animation: "fadeIn .2s both" }}>
       <div className="fixed inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <div className="relative max-w-3xl mx-auto sm:my-8 rounded-none sm:rounded-3xl overflow-hidden border-0 sm:border border-white/10 min-h-full sm:min-h-0" style={{ background: "rgba(12,15,23,.98)", animation: "popIn .32s cubic-bezier(.22,1,.36,1) both", paddingBottom: "env(safe-area-inset-bottom)" }}>
         {/* hero */}
@@ -2934,7 +3121,7 @@ function TripDetail({ trip, data, update, notify, setConfirmDlg, onClose, onEdit
 
       <TripExpenseModal open={!!expModal} exp={expModal} trip={trip} accounts={data.accounts} onClose={() => setExpModal(null)} onSave={saveExp} />
       {lightbox != null && (
-        <div className="fixed inset-0 z-[90] bg-black/95 flex items-center justify-center" style={{ animation: "fadeIn .2s both" }} onClick={() => setLightbox(null)}>
+        <div className="fixed inset-0 z-[115] bg-black/95 flex items-center justify-center" style={{ animation: "fadeIn .2s both" }} onClick={() => setLightbox(null)}>
           <img src={trip.foto[lightbox]} alt="" className="max-w-[92vw] max-h-[86vh] object-contain rounded-xl" style={{ animation: "popIn .3s cubic-bezier(.22,1,.36,1) both" }} />
           <button onClick={(e) => { e.stopPropagation(); setLightbox((l) => (l - 1 + trip.foto.length) % trip.foto.length); }} className="absolute left-4 w-11 h-11 rounded-full bg-white/10 text-white text-xl hover:bg-white/20 transition-all">‹</button>
           <button onClick={(e) => { e.stopPropagation(); setLightbox((l) => (l + 1) % trip.foto.length); }} className="absolute right-4 w-11 h-11 rounded-full bg-white/10 text-white text-xl hover:bg-white/20 transition-all">›</button>
@@ -2954,7 +3141,7 @@ function TripExpenseModal({ open, exp, trip, accounts, onClose, onSave }) {
   return (
     <Modal open={open} onClose={onClose} title={exp?.id ? "Modifica spesa" : "Nuova spesa di viaggio"}>
       <div className="space-y-3">
-        <div><Label>Importo</Label><Input type="number" step="0.01" placeholder="0,00" value={f.importo} onChange={(e) => set("importo", e.target.value)} autoFocus /></div>
+        <div><Label>Importo</Label><Input type="number" inputMode="decimal" step="0.01" placeholder="0,00" value={f.importo} onChange={(e) => set("importo", e.target.value)} autoFocus /></div>
         <div><Label>Categoria</Label>
           <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-0.5">
             {TRIP_CATS.map((c) => (
@@ -3022,7 +3209,9 @@ function TripModal({ open, trip, onClose, onSave }) {
         <div ref={boxRef} className="relative">
           <Label>Destinazione (le coordinate sono automatiche)</Label>
           <div className="relative">
-            <Input value={cityQ} onChange={(e) => { setCityQ(e.target.value); setCityOpen(true); }} onFocus={() => setCityOpen(true)} placeholder="Cerca un luogo… es. Positano, Lago di Braies, Monte Bianco" />
+            <Input value={cityQ} onChange={(e) => { setCityQ(e.target.value); setCityOpen(true); }}
+              onFocus={(e) => { setCityOpen(true); setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 320); }}
+              placeholder="Cerca un luogo… es. Positano, Monte Bianco" />
             {searching && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><Spinner /></span>}
           </div>
           {cityOpen && matches.length > 0 && (
@@ -3044,14 +3233,14 @@ function TripModal({ open, trip, onClose, onSave }) {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div><Label>Partenza</Label><Input type="date" value={f.partenza} onChange={(e) => { set("partenza", e.target.value); if (e.target.value > f.ritorno) set("ritorno", e.target.value); }} /></div>
-          <div><Label>Ritorno</Label><Input type="date" value={f.ritorno} min={f.partenza} onChange={(e) => set("ritorno", e.target.value)} /></div>
-          <div><Label>Persone</Label><Input type="number" min="1" value={f.persone} onChange={(e) => set("persone", Number(e.target.value) || 1)} /></div>
+          <div className="col-span-2 sm:col-span-1"><Label>Partenza</Label><Input type="date" value={f.partenza} onChange={(e) => { set("partenza", e.target.value); if (e.target.value > f.ritorno) set("ritorno", e.target.value); }} /></div>
+          <div className="col-span-2 sm:col-span-1"><Label>Ritorno</Label><Input type="date" value={f.ritorno} min={f.partenza} onChange={(e) => set("ritorno", e.target.value)} /></div>
+          <div className="col-span-2 sm:col-span-1"><Label>Persone</Label><Input type="number" inputMode="numeric" min="1" value={f.persone} onChange={(e) => set("persone", Number(e.target.value) || 1)} /></div>
         </div>
         {gg > 0 && <p className="text-[11px] text-slate-500 -mt-1">{gg} {gg === 1 ? "giorno" : "giorni"} di viaggio</p>}
 
         <div className="grid grid-cols-2 gap-3">
-          <div><Label>Budget previsto</Label><Input type="number" placeholder="es. 1200" value={f.budget} onChange={(e) => set("budget", e.target.value)} /></div>
+          <div><Label>Budget previsto</Label><Input type="number" inputMode="decimal" placeholder="es. 1200" value={f.budget} onChange={(e) => set("budget", e.target.value)} /></div>
           <div><Label>Valuta</Label><Select value={f.valuta} onChange={(e) => set("valuta", e.target.value)}>{["EUR", "USD", "GBP", "CHF", "JPY", "THB", "Altro"].map((v) => <option key={v}>{v}</option>)}</Select></div>
         </div>
 
@@ -3307,6 +3496,1941 @@ function Wishlist({ data, update, notify, setConfirmDlg, wishEdit, setWishEdit, 
         </div>
       </Modal>
     </div>
+  );
+}
+
+/* ============================================================
+   CARRIERA — Stipendio & TFR
+   Sezione puramente informativa: non tocca conti, patrimonio né budget.
+   Il TFR segue le regole italiane: quota annua = RAL / 13,5, meno lo 0,50%
+   di contributo al Fondo di garanzia; il montante si rivaluta ogni anno
+   dell'1,5% fisso più il 75% dell'inflazione.
+   ============================================================ */
+const EVENT_TYPES = [
+  { id: "aumento", l: "Aumento RAL", icona: "📈", colore: "#5EEAD4" },
+  { id: "bonus", l: "Bonus", icona: "🎁", colore: "#FBBF24" },
+  { id: "premio", l: "Premio di risultato", icona: "🏆", colore: "#A78BFA" },
+  { id: "tredicesima", l: "Tredicesima", icona: "🎄", colore: "#86EFAC" },
+  { id: "quattordicesima", l: "Quattordicesima", icona: "☀️", colore: "#FDBA74" },
+  { id: "unatantum", l: "Una tantum", icona: "✨", colore: "#93C5FD" },
+];
+const evType = (id) => EVENT_TYPES.find((e) => e.id === id) || EVENT_TYPES[1];
+const INFLAZIONE_DEFAULT = 2.0;
+
+/** quota TFR annua netta dal contributo dello 0,50% */
+const quotaTfrAnnua = (ral) => (ral / 13.5) - ral * 0.005;
+
+/** simula il montante TFR anno per anno, con rivalutazione di legge */
+function simulaTfr(jobs, inflazione = INFLAZIONE_DEFAULT, finoAnno = new Date().getFullYear()) {
+  const attivi = (jobs || []).filter((j) => j.assunzione && j.tfrInAzienda !== false);
+  if (!attivi.length) return [];
+  const primoAnno = attivi.length ? Math.min(...attivi.map((j) => +String(j.assunzione || annoCorr).slice(0, 4))) : annoCorr;
+  const righe = [];
+  let montante = 0;
+  for (let y = primoAnno; y <= finoAnno; y++) {
+    /* rivalutazione sul montante di fine anno precedente */
+    const tassoRival = 1.5 + 0.75 * inflazione;
+    const rivalutazione = montante * (tassoRival / 100);
+    let quota = 0;
+    attivi.forEach((j) => {
+      const inizio = new Date(j.assunzione + "T12:00");
+      const fine = j.fine ? new Date(j.fine + "T12:00") : null;
+      const gen = new Date(y, 0, 1), dic = new Date(y, 11, 31);
+      const da = inizio > gen ? inizio : gen;
+      const a = fine && fine < dic ? fine : dic;
+      if (a < da) return;
+      const mesi = Math.max(0, Math.round((a - da) / 86400000) / 30.44);
+      quota += quotaTfrAnnua(j.ral) * Math.min(12, mesi) / 12;
+    });
+    montante += quota + rivalutazione;
+    righe.push({ anno: String(y), Quota: Math.round(quota), Rivalutazione: Math.round(rivalutazione), Montante: Math.round(montante) });
+  }
+  return righe;
+}
+
+/** tutte le statistiche della carriera derivate dai dati */
+function useCareerStats(jobs, events, inflazione) {
+  return useMemo(() => {
+    const ordinati = [...(jobs || [])].sort((a, b) => (a.assunzione || "").localeCompare(b.assunzione || ""));
+    const attuale = ordinati.filter((j) => !j.fine).pop() || ordinati[ordinati.length - 1] || null;
+    const annoCorr = new Date().getFullYear();
+
+    /* RAL per anno: parte dai contratti e applica gli aumenti registrati */
+    const perAnno = {};
+    ordinati.forEach((j) => {
+      const y0 = +(j.assunzione || `${annoCorr}`).slice(0, 4);
+      const y1 = j.fine ? +String(j.fine).slice(0, 4) : annoCorr;
+      for (let y = y0; y <= y1; y++) perAnno[y] = { anno: String(y), RAL: j.ral, azienda: j.azienda, Netto: j.netto * (j.mensilita || 13), Bonus: 0 };
+    });
+    (events || []).forEach((e) => {
+      const y = +String(e.data || "").slice(0, 4);
+      if (!y) return;
+      if (!perAnno[y]) return;
+      if (e.tipo === "aumento" && e.ralDopo) {
+        for (let k = y; k <= annoCorr; k++) if (perAnno[k]) perAnno[k].RAL = e.ralDopo;
+      } else perAnno[y].Bonus += e.importo;
+    });
+    const serie = Object.values(perAnno).sort((a, b) => a.anno.localeCompare(b.anno))
+      .map((r) => ({ ...r, RAL: Math.round(r.RAL), Netto: Math.round(r.Netto), Bonus: Math.round(r.Bonus), Totale: Math.round(r.RAL + r.Bonus) }));
+
+    const primo = serie[0], ultimo = serie[serie.length - 1];
+    const crescitaTot = primo && ultimo && primo.RAL ? ((ultimo.RAL - primo.RAL) / primo.RAL) * 100 : 0;
+    const anni = serie.length > 1 ? serie.length - 1 : 0;
+    const cagr = primo?.RAL && ultimo?.RAL && anni ? (Math.pow(ultimo.RAL / primo.RAL, 1 / anni) - 1) * 100 : 0;
+    const precedente = serie[serie.length - 2];
+    const varAnno = precedente?.RAL ? ((ultimo.RAL - precedente.RAL) / precedente.RAL) * 100 : 0;
+    const bonusAnno = ultimo?.Bonus || 0;
+    const aumenti = (events || []).filter((e) => e.tipo === "aumento").sort((a, b) => b.data.localeCompare(a.data));
+    /* la RAL da usare è quella aggiornata dagli aumenti, non quella del contratto originale */
+    const ralCorrente = ultimo?.RAL || attuale?.ral || 0;
+    const jobsAggiornati = (jobs || []).map((j) => (attuale && j.id === attuale.id ? { ...j, ral: ralCorrente } : j));
+    const tfr = simulaTfr(jobsAggiornati, inflazione);
+    const tfrOggi = tfr.length ? tfr[tfr.length - 1].Montante : 0;
+    /* proiezione a 5 anni con la RAL attuale */
+    const proiezione = [...tfr];
+    if (attuale) {
+      let m = tfrOggi;
+      for (let i = 1; i <= 5; i++) {
+        const q = quotaTfrAnnua(ralCorrente);
+        m = m * (1 + (1.5 + 0.75 * inflazione) / 100) + q;
+        proiezione.push({ anno: String(annoCorr + i), Quota: Math.round(q), Montante: Math.round(m), stima: true });
+      }
+    }
+    const mesiTotali = ordinati.reduce((s, j) => {
+      const a = new Date(j.assunzione + "T12:00"), b = j.fine ? new Date(j.fine + "T12:00") : new Date();
+      return s + Math.max(0, (b - a) / 86400000 / 30.44);
+    }, 0);
+    return { ordinati, attuale, ralCorrente, serie, crescitaTot, cagr, varAnno, bonusAnno, aumenti, tfr, tfrOggi, proiezione, anniCarriera: mesiTotali / 12 };
+  }, [jobs, events, inflazione]);
+}
+
+/* ============================================================
+   CARRIERA — stipendio mese per mese e TFR
+   I dati di questa sezione non entrano mai nel patrimonio:
+   servono solo ad analizzare l'andamento della retribuzione.
+   ============================================================ */
+const VOCI_BUSTA = [
+  { k: "lordo", l: "Lordo", tone: "#93C5FD" },
+  { k: "netto", l: "Netto", tone: "#5EEAD4" },
+  { k: "bonus", l: "Bonus", tone: "#FBBF24" },
+  { k: "straordinari", l: "Straordinari", tone: "#A78BFA" },
+  { k: "rimborsi", l: "Rimborsi spese", tone: "#38BDF8" },
+  { k: "premio", l: "Premio", tone: "#F472B6" },
+  { k: "tredicesima", l: "Tredicesima", tone: "#86EFAC" },
+  { k: "quattordicesima", l: "Quattordicesima", tone: "#FDBA74" },
+  { k: "altre", l: "Altre competenze", tone: "#C4B5FD" },
+  { k: "trattenute", l: "Trattenute", tone: "#FB7185" },
+];
+/* quanto entra davvero in tasca in quel mese */
+const nettoTotale = (p) => (p.netto || 0) + (p.bonus || 0) + (p.straordinari || 0) + (p.rimborsi || 0) + (p.premio || 0) + (p.tredicesima || 0) + (p.quattordicesima || 0) + (p.altre || 0) - (p.trattenute || 0);
+const TFR_DIVISORE = 13.5;      // quota annua di TFR = retribuzione / 13,5
+const TFR_CONTRIBUTO = 0.005;   // 0,5% trattenuto per il fondo di garanzia INPS
+const TFR_RIVAL_BASE = 0.015;   // rivalutazione annua: 1,5% fisso + 75% dell'inflazione
+
+/** quota di TFR maturata in un mese su una certa retribuzione lorda */
+const tfrMensile = (lordoAnnuo) => (lordoAnnuo / TFR_DIVISORE - lordoAnnuo * TFR_CONTRIBUTO) / 12;
+
+function useCarrieraStats(data, anno) {
+  return useMemo(() => {
+    const jobs = data.jobs || [];
+    const payslips = [...(data.payslips || [])].sort((a, b) => a.mese.localeCompare(b.mese));
+    const tfrManuali = data.tfrEntries || [];
+    const jobById = Object.fromEntries(jobs.map((j) => [j.id, j]));
+    const annoStr = String(anno);
+
+    /* --- serie mensile dell'anno scelto --- */
+    const mesiAnno = MESI.map((label, m) => {
+      const mk = mkOf(anno, m);
+      const p = payslips.find((x) => x.mese === mk);
+      return {
+        mk, mese: label,
+        Lordo: p ? Math.round(p.lordo || 0) : 0,
+        Netto: p ? Math.round(nettoTotale(p)) : 0,
+        Base: p ? Math.round(p.netto || 0) : 0,
+        Extra: p ? Math.round(nettoTotale(p) - (p.netto || 0)) : 0,
+        busta: p || null,
+        futuro: anno === new Date().getFullYear() && m > new Date().getMonth(),
+      };
+    });
+    const conDati = mesiAnno.filter((x) => x.busta);
+    const totLordo = conDati.reduce((s, x) => s + x.Lordo, 0);
+    const totNetto = conDati.reduce((s, x) => s + x.Netto, 0);
+    const mediaNetto = conDati.length ? totNetto / conDati.length : 0;
+    const mediaLordo = conDati.length ? totLordo / conDati.length : 0;
+    /* extra e prelievo fiscale stimato (lordo meno netto base) */
+    const bustePeriodo = conDati.map((x) => x.busta);
+    const totBonus = bustePeriodo.reduce((s, b) => s + (b.bonus || 0) + (b.premio || 0), 0);
+    const mesiConBonus = bustePeriodo.filter((b) => (b.bonus || 0) + (b.premio || 0) > 0).length;
+    const mediaBonus = mesiConBonus ? totBonus / mesiConBonus : 0;
+    const totStraordinari = bustePeriodo.reduce((s, b) => s + (b.straordinari || 0), 0);
+    const totRimborsi = bustePeriodo.reduce((s, b) => s + (b.rimborsi || 0), 0);
+    const totTrattenute = bustePeriodo.reduce((s, b) => s + (b.trattenute || 0), 0);
+    const nettoBase = bustePeriodo.reduce((s, b) => s + (b.netto || 0), 0);
+    const tasseStimate = Math.max(0, totLordo - nettoBase);
+    const aliquota = totLordo > 0 ? (tasseStimate / totLordo) * 100 : 0;
+
+    /* --- confronto anno per anno --- */
+    const perAnno = {};
+    payslips.forEach((p) => {
+      const y = p.mese.slice(0, 4);
+      const a = (perAnno[y] = perAnno[y] || { anno: y, Lordo: 0, Netto: 0, mesi: 0 });
+      a.Lordo += p.lordo || 0; a.Netto += nettoTotale(p); a.mesi++;
+    });
+    const anni = Object.values(perAnno).map((a) => ({ ...a, Lordo: Math.round(a.Lordo), Netto: Math.round(a.Netto), mediaNetto: a.Netto / a.mesi })).sort((a, b) => a.anno.localeCompare(b.anno));
+    const idx = anni.findIndex((a) => a.anno === annoStr);
+    const prec = idx > 0 ? anni[idx - 1] : null;
+    const cur = anni[idx] || null;
+    const crescita = cur && prec && prec.Netto ? ((cur.Netto - prec.Netto) / prec.Netto) * 100 : null;
+
+    /* --- TFR: calcolato dalle buste paga, con override manuali --- */
+    const tuttiMesi = [...new Set([...payslips.map((p) => p.mese), ...tfrManuali.map((t) => t.mese)])].sort();
+    const tfrSerie = [];
+    let cumulato = 0;
+    tuttiMesi.forEach((mk) => {
+      const manuale = tfrManuali.find((t) => t.mese === mk);
+      const p = payslips.find((x) => x.mese === mk);
+      const job = p ? jobById[p.jobId] : jobs[0];
+      const baseAnnua = p?.ral > 0 ? p.ral : p ? (p.lordo || 0) * 12 : job?.ral || 0;
+      const maturato = manuale?.manuale ? manuale.maturato
+        : p?.tfr > 0 ? p.tfr                                   // valore scritto nella busta paga
+        : Math.round(tfrMensile(baseAnnua) * 100) / 100;
+      const riv = manuale?.rivalutazione ?? Math.round((cumulato * (TFR_RIVAL_BASE / 12)) * 100) / 100;
+      const anticipo = manuale?.anticipo || 0;
+      const liquidazione = manuale?.liquidazione || 0;
+      cumulato = cumulato + maturato + riv - anticipo - liquidazione;
+      tfrSerie.push({ mk, mese: labelMkShort(mk), maturato, rivalutazione: riv, anticipo, liquidazione, totale: Math.round(cumulato * 100) / 100, manuale: !!manuale?.manuale });
+    });
+    const tfrTotale = cumulato;
+    const tfrAnno = tfrSerie.filter((t) => t.mk.startsWith(annoStr));
+    const tfrMaturatoAnno = tfrAnno.reduce((s, t) => s + t.maturato, 0);
+    const tfrAnticipi = tfrSerie.reduce((s, t) => s + t.anticipo + t.liquidazione, 0);
+
+    /* stima a fine anno in corso, sulla base della media mensile */
+    const mediaTfrMese = tfrSerie.length ? tfrSerie.slice(-12).reduce((s, t) => s + t.maturato, 0) / Math.min(12, tfrSerie.length) : 0;
+    const proiezione = Array.from({ length: 5 }, (_, i) => {
+      const y = new Date().getFullYear() + i;
+      return { anno: String(y), Stimato: Math.round(tfrTotale + mediaTfrMese * 12 * i * (1 + TFR_RIVAL_BASE) ) };
+    });
+
+    const anniDisponibili = [...new Set([...payslips.map((p) => +p.mese.slice(0, 4)), new Date().getFullYear()])].sort((a, b) => b - a);
+    return { jobs, jobById, payslips, mesiAnno, conDati, totLordo, totNetto, mediaNetto, mediaLordo, totBonus, mediaBonus, totStraordinari, totRimborsi, totTrattenute, tasseStimate, aliquota, anni, cur, prec, crescita, tfrSerie, tfrTotale, tfrMaturatoAnno, tfrAnticipi, mediaTfrMese, proiezione, anniDisponibili, tfrAnno };
+  }, [data, anno]);
+}
+
+function CarrieraPage({ data, update, notify, setConfirmDlg }) {
+  const [tab, setTab] = useState("stipendio");
+  const [anno, setAnno] = useState(new Date().getFullYear());
+  const [bustaEdit, setBustaEdit] = useState(null);
+  const [jobEdit, setJobEdit] = useState(null);
+  const [tfrEdit, setTfrEdit] = useState(null);
+  const [genOpen, setGenOpen] = useState(false);
+  const st = useCarrieraStats(data, anno);
+  const jobAttivo = st.jobs.find((j) => !j.fine) || st.jobs[0];
+
+  const salvaBusta = (b) => {
+    update((d) => {
+      if (!d.payslips) d.payslips = [];
+      const i = d.payslips.findIndex((x) => x.id === b.id);
+      if (i >= 0) d.payslips[i] = b; else d.payslips.push({ ...b, id: b.id || uid() });
+      d.payslips.sort((a, x) => a.mese.localeCompare(x.mese));
+      return d;
+    });
+    setBustaEdit(null);
+    notify(`Busta paga di ${labelMk(b.mese).toLowerCase()} salvata`);
+  };
+  const eliminaBusta = (b) => setConfirmDlg({
+    msg: `Eliminare la busta paga di ${labelMk(b.mese).toLowerCase()}?`,
+    onOk: () => { cedoliniStore.elimina(b.id); update((d) => { d.payslips = d.payslips.filter((x) => x.id !== b.id); return d; }); notify("Busta paga eliminata"); },
+  });
+
+  /* generazione automatica: crea i mesi mancanti dell'anno partendo da RAL e netto medio */
+  const generaAnno = ({ jobId, ral, mensilita, netto, sovrascrivi }) => {
+    update((d) => {
+      if (!d.payslips) d.payslips = [];
+      const lordoMese = ral / mensilita;
+      const oggi = new Date();
+      for (let m = 0; m < 12; m++) {
+        const mk = mkOf(anno, m);
+        if (anno === oggi.getFullYear() && m > oggi.getMonth()) continue;   // niente mesi futuri
+        const esistente = d.payslips.find((p) => p.mese === mk);
+        if (esistente && !sovrascrivi) continue;
+        if (esistente && !esistente.auto && !sovrascrivi) continue;          // mai sovrascrivere il lavoro manuale
+        const rec = {
+          id: esistente?.id || uid(), jobId, mese: mk, auto: true,
+          ral, lordo: Math.round(lordoMese * 100) / 100, netto: Math.round(netto * 100) / 100, tfr: 0,
+          cedolino: esistente?.cedolino || null,
+          bonus: 0, straordinari: 0, rimborsi: 0, premio: 0,
+          tredicesima: mensilita >= 13 && m === 11 ? Math.round(netto * 100) / 100 : 0,
+          quattordicesima: mensilita >= 14 && m === 5 ? Math.round(netto * 100) / 100 : 0,
+          altre: 0, trattenute: 0, note: "Generata automaticamente",
+        };
+        if (esistente) Object.assign(esistente, rec); else d.payslips.push(rec);
+      }
+      d.payslips.sort((a, x) => a.mese.localeCompare(x.mese));
+      return d;
+    });
+    setGenOpen(false);
+    notify(`Mesi del ${anno} generati · puoi modificarli uno per uno`);
+  };
+
+  const salvaTfr = (t) => {
+    update((d) => {
+      if (!d.tfrEntries) d.tfrEntries = [];
+      const i = d.tfrEntries.findIndex((x) => x.mese === t.mese);
+      const rec = { ...t, id: t.id || uid(), manuale: true };
+      if (i >= 0) d.tfrEntries[i] = rec; else d.tfrEntries.push(rec);
+      d.tfrEntries.sort((a, x) => a.mese.localeCompare(x.mese));
+      return d;
+    });
+    setTfrEdit(null);
+    notify("Dato TFR aggiornato");
+  };
+  const salvaJob = (j) => {
+    update((d) => {
+      if (!d.jobs) d.jobs = [];
+      const i = d.jobs.findIndex((x) => x.id === j.id);
+      if (i >= 0) d.jobs[i] = j; else d.jobs.push({ ...j, id: j.id || uid() });
+      return d;
+    });
+    setJobEdit(null);
+    notify("Contratto salvato");
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto">
+      <header className="mb-5 flex items-end justify-between gap-3 flex-wrap" style={{ animation: "fadeUp .5s both" }}>
+        <div>
+          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Carriera</p>
+          <h1 className="font-display text-xl sm:text-2xl text-white mt-1">Stipendio e TFR</h1>
+          <p className="text-xs text-slate-500 mt-1">Sezione informativa: non modifica in alcun modo conti e patrimonio.</p>
+        </div>
+        <div className="flex gap-2 items-center flex-wrap">
+          <div className="flex gap-1 bg-white/5 rounded-xl p-1">
+            {[{ v: "stipendio", l: "Stipendio" }, { v: "tfr", l: "TFR" }, { v: "contratti", l: "Contratti" }].map((t) => (
+              <button key={t.v} onClick={() => setTab(t.v)} className={`px-3 py-1.5 rounded-lg text-xs transition-all ${tab === t.v ? "bg-white/15 text-white" : "text-slate-400 hover:text-white"}`}>{t.l}</button>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      {/* selettore anno comune a tutti i grafici */}
+      <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-xl p-1 mb-4 w-fit flex-wrap" style={{ animation: "fadeUp .5s both", animationDelay: "40ms" }}>
+        <button onClick={() => setAnno((y) => y - 1)} className="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-all">◀</button>
+        {st.anniDisponibili.slice(0, 5).sort((a, b) => a - b).map((y) => (
+          <button key={y} onClick={() => setAnno(y)} className={`px-2.5 py-1.5 rounded-lg text-xs transition-all ${anno === y ? "bg-white/15 text-white" : "text-slate-500 hover:text-white"}`}>{y}</button>
+        ))}
+        <button onClick={() => setAnno((y) => y + 1)} className="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-all">▶</button>
+      </div>
+
+      {tab === "stipendio" && <SezioneStipendio {...{ st, anno, setBustaEdit, eliminaBusta, setGenOpen, jobAttivo }} />}
+      {tab === "tfr" && <SezioneTfr {...{ st, anno, setTfrEdit }} />}
+      {tab === "contratti" && <SezioneContratti {...{ st, setJobEdit, setConfirmDlg, update, notify }} />}
+
+      <BustaModal open={!!bustaEdit} busta={bustaEdit} jobs={st.jobs} anno={anno} onClose={() => setBustaEdit(null)} onSave={salvaBusta} notify={notify} />
+      <GeneraAnnoModal open={genOpen} anno={anno} jobs={st.jobs} jobAttivo={jobAttivo} onClose={() => setGenOpen(false)} onGenera={generaAnno} />
+      <TfrModal open={!!tfrEdit} voce={tfrEdit} onClose={() => setTfrEdit(null)} onSave={salvaTfr} />
+      <JobModal open={!!jobEdit} job={jobEdit} onClose={() => setJobEdit(null)} onSave={salvaJob} />
+    </div>
+  );
+}
+
+function SezioneStipendio({ st, anno, setBustaEdit, eliminaBusta, setGenOpen, jobAttivo }) {
+  const [vista, setVista] = useState("mensile");   // mensile | anni
+  return (
+    <div style={{ animation: "fadeUp .4s both" }}>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+        {[
+          { l: `Totale percepito ${anno}`, v: eur0(st.totNetto), sub: `${st.conDati.length} mesi registrati`, tone: "text-teal-300" },
+          { l: `Lordo ${anno}`, v: eur0(st.totLordo), sub: st.cur ? `media ${eur0(st.mediaLordo)}/mese` : "—", tone: "text-sky-300" },
+          { l: "Netto medio", v: eur0(st.mediaNetto), sub: "per mese registrato", tone: "text-white" },
+          { l: "Rispetto all'anno prima", v: st.crescita != null ? `${st.crescita >= 0 ? "+" : ""}${st.crescita.toFixed(1)}%` : "—", sub: st.prec ? `${anno - 1}: ${eur0(st.prec.Netto)}` : "nessun confronto", tone: st.crescita >= 0 ? "text-emerald-300" : "text-rose-300" },
+          { l: "Bonus e premi", v: eur0(st.totBonus), sub: st.mediaBonus > 0 ? `media ${eur0(st.mediaBonus)} quando c'è` : "nessuno quest'anno", tone: "text-amber-300" },
+          { l: "Straordinari", v: eur0(st.totStraordinari), sub: st.totRimborsi > 0 ? `+ ${eur0(st.totRimborsi)} di rimborsi` : "nessun rimborso", tone: "text-violet-300" },
+          { l: "Tasse e contributi stimati", v: eur0(st.tasseStimate), sub: `circa il ${st.aliquota.toFixed(0)}% del lordo`, tone: "text-rose-300" },
+          { l: "TFR maturato nell'anno", v: eur0(st.tfrMaturatoAnno), sub: `totale ${eur0(st.tfrTotale)}`, tone: "text-emerald-300" },
+        ].map((s, i) => (
+          <Card key={s.l} className="p-4" delay={i * 45}>
+            <p className="text-xs text-slate-400">{s.l}</p>
+            <p className={`font-display text-lg sm:text-xl mt-1 tabular-nums ${s.tone}`}>{s.v}</p>
+            <p className="text-[11px] text-slate-500 mt-0.5 truncate">{s.sub}</p>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="p-4 sm:p-5 mb-4" hover={false} delay={120}>
+        <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+          <h2 className="font-display text-white">{vista === "mensile" ? `Andamento ${anno}` : "Confronto tra anni"}</h2>
+          <div className="flex gap-1 bg-white/5 rounded-xl p-1">
+            {[{ v: "mensile", l: "Mese per mese" }, { v: "anni", l: "Per anno" }].map((t) => (
+              <button key={t.v} onClick={() => setVista(t.v)} className={`px-2.5 py-1 rounded-lg text-[11px] transition-all ${vista === t.v ? "bg-white/15 text-white" : "text-slate-400"}`}>{t.l}</button>
+            ))}
+          </div>
+        </div>
+        <div className="h-56 sm:h-64">
+          <ResponsiveContainer width="100%" height="100%">
+            {vista === "mensile" ? (
+              <ComposedChart data={st.mesiAnno}>
+                <defs>
+                  <linearGradient id="gLordo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#93C5FD" stopOpacity={0.35} /><stop offset="100%" stopColor="#93C5FD" stopOpacity={0} /></linearGradient>
+                </defs>
+                <CartesianGrid vertical={false} stroke="rgba(255,255,255,.05)" />
+                <XAxis dataKey="mese" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} width={44} />
+                <Tooltip content={<ChartTip />} cursor={{ fill: "rgba(255,255,255,.04)" }} />
+                <Area type="monotone" dataKey="Lordo" stroke="#93C5FD" strokeWidth={2} fill="url(#gLordo)" animationDuration={900} />
+                <Bar dataKey="Base" name="Netto base" stackId="n" fill="#5EEAD4" fillOpacity={0.9} maxBarSize={34} radius={[0, 0, 0, 0]} animationDuration={800} />
+                <Bar dataKey="Extra" name="Extra (bonus, 13ª…)" stackId="n" fill="#FBBF24" fillOpacity={0.9} maxBarSize={34} radius={[5, 5, 0, 0]} animationDuration={800} />
+              </ComposedChart>
+            ) : (
+              <ComposedChart data={st.anni}>
+                <CartesianGrid vertical={false} stroke="rgba(255,255,255,.05)" />
+                <XAxis dataKey="anno" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
+                <Tooltip content={<ChartTip />} cursor={{ fill: "rgba(255,255,255,.04)" }} />
+                <Bar dataKey="Lordo" fill="#93C5FD" fillOpacity={0.85} maxBarSize={46} radius={[6, 6, 0, 0]} animationDuration={900} />
+                <Bar dataKey="Netto" fill="#5EEAD4" fillOpacity={0.9} maxBarSize={46} radius={[6, 6, 0, 0]} animationDuration={900} />
+              </ComposedChart>
+            )}
+          </ResponsiveContainer>
+        </div>
+      </Card>
+
+      <Card className="p-4 sm:p-5 mb-4" hover={false} delay={150}>
+        <h2 className="font-display text-white mb-3">Da cosa è composto il {anno}</h2>
+        <div className="space-y-2">
+          {[
+            { l: "Stipendio netto base", v: st.totNetto - st.totBonus - st.totStraordinari - st.totRimborsi, c: "#5EEAD4" },
+            { l: "Bonus e premi", v: st.totBonus, c: "#FBBF24" },
+            { l: "Straordinari", v: st.totStraordinari, c: "#A78BFA" },
+            { l: "Rimborsi spese", v: st.totRimborsi, c: "#38BDF8" },
+            { l: "Tasse e contributi", v: st.tasseStimate, c: "#FB7185" },
+          ].filter((x) => x.v > 0).map((x) => {
+            const max = Math.max(1, st.totLordo);
+            return (
+              <div key={x.l} className="flex items-center gap-2.5">
+                <span className="text-xs text-slate-300 w-32 sm:w-40 truncate shrink-0">{x.l}</span>
+                <div className="flex-1 h-2 rounded-full bg-white/5 overflow-hidden">
+                  <div className="h-full rounded-full transition-all duration-700" style={{ width: `${(x.v / max) * 100}%`, background: x.c }} />
+                </div>
+                <span className="text-xs text-slate-400 tabular-nums w-20 text-right shrink-0">{eur0(x.v)}</span>
+              </div>
+            );
+          })}
+          {st.totLordo === 0 && <EmptyState text="Nessuna busta paga registrata per quest'anno." />}
+        </div>
+      </Card>
+
+      <Card className="p-4 sm:p-5" hover={false} delay={180}>
+        <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+          <h2 className="font-display text-white">Buste paga {anno}</h2>
+          <div className="flex gap-2">
+            <BtnGhost onClick={() => setGenOpen(true)} className="!py-1.5 !text-xs">⚡ Genera anno</BtnGhost>
+            <BtnPrimary onClick={() => setBustaEdit({ mese: mkOf(anno, new Date().getMonth()), jobId: jobAttivo?.id || "" })} className="!py-1.5 !text-xs">+ Mese</BtnPrimary>
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          {st.mesiAnno.map((m, i) => {
+            const b = m.busta;
+            return (
+              <div key={m.mk} className={`group flex items-center gap-3 p-2.5 rounded-xl border transition-all ${b ? "bg-white/[0.04] border-white/[0.07] hover:bg-white/[0.07] cursor-pointer" : m.futuro ? "border-transparent opacity-40" : "border-dashed border-white/10 hover:border-indigo-400/40 cursor-pointer"}`}
+                onClick={() => !m.futuro && setBustaEdit(b || { mese: m.mk, jobId: st.jobs[0]?.id || "" })}
+                style={{ animation: "fadeUp .35s both", animationDelay: `${Math.min(i, 12) * 25}ms` }}>
+                <span className="w-10 text-xs text-slate-400 shrink-0">{m.mese}</span>
+                {b ? (
+                  <>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-white tabular-nums">{eur(nettoTotale(b))} <span className="text-[11px] text-slate-500 font-normal">netto</span></p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        lordo {eur0(b.lordo)}
+                        {b.tredicesima > 0 ? " · 13ª" : ""}{b.quattordicesima > 0 ? " · 14ª" : ""}
+                        {b.bonus > 0 ? ` · bonus ${eur0(b.bonus)}` : ""}{b.straordinari > 0 ? ` · straord. ${eur0(b.straordinari)}` : ""}
+                        {b.auto ? " · generata" : ""}
+                      </p>
+                    </div>
+                    {b.cedolino && <span className="text-slate-400 text-sm shrink-0" title="Cedolino allegato">📎</span>}
+                    <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                      <button onClick={(e) => { e.stopPropagation(); setBustaEdit(b); }} className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 text-xs transition-all">✎</button>
+                      <button onClick={(e) => { e.stopPropagation(); eliminaBusta(b); }} className="w-7 h-7 rounded-lg bg-white/5 hover:bg-rose-500/20 text-xs hover:text-rose-300 transition-all">🗑</button>
+                    </div>
+                  </>
+                ) : (
+                  <span className="text-xs text-slate-600">{m.futuro ? "—" : "tocca per inserire"}</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function SezioneTfr({ st, anno, setTfrEdit }) {
+  const serieAnno = st.tfrSerie.filter((t) => t.mk.startsWith(String(anno)));
+  return (
+    <div style={{ animation: "fadeUp .4s both" }}>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+        {[
+          { l: "TFR accantonato", v: eur(st.tfrTotale), sub: "al netto di anticipi", tone: "text-teal-300" },
+          { l: `Maturato nel ${anno}`, v: eur0(st.tfrMaturatoAnno), sub: `${serieAnno.length} mesi`, tone: "text-sky-300" },
+          { l: "Media mensile", v: eur(st.mediaTfrMese), sub: "ultimi 12 mesi", tone: "text-white" },
+          { l: "Anticipi e liquidazioni", v: eur0(st.tfrAnticipi), sub: st.tfrAnticipi > 0 ? "già percepiti" : "nessuno", tone: "text-amber-300" },
+        ].map((s, i) => (
+          <Card key={s.l} className="p-4" delay={i * 45}>
+            <p className="text-xs text-slate-400">{s.l}</p>
+            <p className={`font-display text-lg sm:text-xl mt-1 tabular-nums ${s.tone}`}>{s.v}</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">{s.sub}</p>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="p-4 sm:p-5 mb-4" hover={false} delay={120}>
+        <h2 className="font-display text-white mb-1">Crescita del TFR</h2>
+        <p className="text-[11px] text-slate-500 mb-3">Quota annua = retribuzione ÷ 13,5, meno lo 0,5% per l'INPS, con rivalutazione dell'1,5%. Ogni mese resta modificabile a mano.</p>
+        <div className="h-52 sm:h-60">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={st.tfrSerie.slice(-36)}>
+              <defs><linearGradient id="gTfr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#5EEAD4" stopOpacity={0.4} /><stop offset="100%" stopColor="#5EEAD4" stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid vertical={false} stroke="rgba(255,255,255,.05)" />
+              <XAxis dataKey="mese" tick={{ fill: "#64748B", fontSize: 10 }} axisLine={false} tickLine={false} minTickGap={20} />
+              <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
+              <Tooltip content={<ChartTip />} />
+              <Area type="monotone" dataKey="totale" name="TFR accumulato" stroke="#5EEAD4" strokeWidth={2.5} fill="url(#gTfr)" animationDuration={1000} />
+              <Bar dataKey="maturato" name="Maturato nel mese" fill="#A78BFA" fillOpacity={0.75} maxBarSize={16} radius={[4, 4, 0, 0]} animationDuration={800} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+      </Card>
+
+      <div className="grid lg:grid-cols-2 gap-4">
+        <Card className="p-4 sm:p-5" hover={false} delay={160}>
+          <h2 className="font-display text-white mb-3">Proiezione</h2>
+          <div className="h-44">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={st.proiezione}>
+                <CartesianGrid vertical={false} stroke="rgba(255,255,255,.05)" />
+                <XAxis dataKey="anno" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
+                <Tooltip content={<ChartTip />} cursor={{ fill: "rgba(255,255,255,.04)" }} />
+                <Bar dataKey="Stimato" fill="#8B9DF9" fillOpacity={0.85} maxBarSize={40} radius={[6, 6, 0, 0]} animationDuration={900} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-[11px] text-slate-500 mt-2">Stima basata sulla media degli ultimi 12 mesi: indicativa, non una previsione contrattuale.</p>
+        </Card>
+
+        <Card className="p-4 sm:p-5" hover={false} delay={200}>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-display text-white">Mese per mese · {anno}</h2>
+            <BtnGhost onClick={() => setTfrEdit({ mese: mkOf(anno, new Date().getMonth()) })} className="!py-1.5 !text-xs">+ Correggi mese</BtnGhost>
+          </div>
+          <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
+            {serieAnno.map((t) => (
+              <div key={t.mk} className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/[0.05] cursor-pointer transition-colors" onClick={() => setTfrEdit({ mese: t.mk, maturato: t.maturato, rivalutazione: t.rivalutazione, anticipo: t.anticipo, liquidazione: t.liquidazione })}>
+                <span className="w-16 text-xs text-slate-400 shrink-0">{t.mese}</span>
+                <span className="text-xs text-slate-300 tabular-nums flex-1">+{eur(t.maturato)}</span>
+                {t.anticipo > 0 && <Chip tone="down">−{eur0(t.anticipo)}</Chip>}
+                {t.manuale && <span className="text-[10px] text-indigo-300">manuale</span>}
+                <span className="text-xs text-white tabular-nums">{eur0(t.totale)}</span>
+              </div>
+            ))}
+            {!serieAnno.length && <EmptyState text="Nessun dato per quest'anno: inserisci le buste paga o correggi un mese." />}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function SezioneContratti({ st, setJobEdit, setConfirmDlg, update, notify }) {
+  return (
+    <div style={{ animation: "fadeUp .4s both" }}>
+      <div className="flex justify-between items-center mb-4">
+        <p className="text-sm text-slate-400">{st.jobs.length} contratti registrati</p>
+        <BtnPrimary onClick={() => setJobEdit({})}>+ Contratto</BtnPrimary>
+      </div>
+      <div className="grid sm:grid-cols-2 gap-4">
+        {st.jobs.map((j, i) => (
+          <Card key={j.id} className="p-4" delay={i * 50}>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-white truncate">{j.azienda}</p>
+                <p className="text-[11px] text-slate-500 truncate">{j.ruolo}{j.livello ? ` · ${j.livello}` : ""}{j.ccnl ? ` · ${j.ccnl}` : ""}</p>
+              </div>
+              {!j.fine && <Chip tone="up">in corso</Chip>}
+            </div>
+            <div className="grid grid-cols-3 gap-2 mt-3 text-xs">
+              <div><p className="text-slate-500">RAL</p><p className="text-white tabular-nums">{eur0(j.ral)}</p></div>
+              <div><p className="text-slate-500">Mensilità</p><p className="text-white">{j.mensilita}</p></div>
+              <div><p className="text-slate-500">Dal</p><p className="text-white">{j.assunzione ? fmtDate(j.assunzione) : "—"}</p></div>
+            </div>
+            <div className="flex gap-2 mt-3">
+              <button onClick={() => setJobEdit(j)} className="text-xs text-slate-400 hover:text-white transition-colors">Modifica</button>
+              <button onClick={() => setConfirmDlg({ msg: `Eliminare il contratto con ${j.azienda}? Le buste paga restano.`, onOk: () => { update((d) => { d.jobs = d.jobs.filter((x) => x.id !== j.id); return d; }); notify("Contratto eliminato"); } })} className="text-xs text-slate-600 hover:text-rose-300 transition-colors">Elimina</button>
+            </div>
+          </Card>
+        ))}
+        {!st.jobs.length && <Card className="p-6 sm:col-span-2" hover={false}><EmptyState text="Nessun contratto. Aggiungine uno per usare la generazione automatica dei mesi." /></Card>}
+      </div>
+    </div>
+  );
+}
+
+/* ---- Riquadro cedolino: carica, trascina, sostituisci, elimina ---- */
+function CedolinoBox({ payslipId, valore, onChange, notify }) {
+  const [drag, setDrag] = useState(false);
+  const [caricando, setCaricando] = useState(false);
+  const [errore, setErrore] = useState("");
+  const [anteprima, setAnteprima] = useState(null);
+  const [visore, setVisore] = useState(false);
+  const inputRef = useRef(null);
+  const [modoLink, setModoLink] = useState(valore?.tipo === "link");
+  const [link, setLink] = useState(valore?.url || "");
+
+  /* carica l'allegato salvato per mostrarne l'anteprima */
+  useEffect(() => {
+    let vivo = true;
+    if (valore?.tipo === "file" && payslipId) {
+      cedoliniStore.leggi(payslipId).then((d) => { if (vivo) setAnteprima(d); });
+    } else setAnteprima(null);
+    return () => { vivo = false; };
+  }, [valore, payslipId]);
+
+  const gestisciFile = async (file) => {
+    if (!file) return;
+    setErrore(""); setCaricando(true);
+    try {
+      const meta = await cedoliniStore.salva(payslipId, file);
+      onChange(meta);
+      notify?.("Cedolino allegato");
+    } catch (e) { setErrore(e.message); }
+    setCaricando(false);
+  };
+
+  const rimuovi = async () => { await cedoliniStore.elimina(payslipId); onChange(null); setAnteprima(null); setLink(""); };
+
+  const vuoto = !valore;
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <label className="text-xs uppercase tracking-wider text-slate-400">Cedolino</label>
+        <button type="button" onClick={() => setModoLink((v) => !v)} className="text-[11px] text-indigo-300 hover:text-indigo-200 transition-colors">
+          {modoLink ? "carica un file" : "usa un link (Drive, ecc.)"}
+        </button>
+      </div>
+
+      {modoLink ? (
+        <div className="flex gap-2">
+          <Input placeholder="https://drive.google.com/…" value={link} onChange={(e) => setLink(e.target.value)} />
+          <BtnGhost onClick={() => { const u = link.trim(); if (u) { onChange({ tipo: "link", url: u, nome: "Cedolino" }); notify?.("Collegamento salvato"); } }}>Salva</BtnGhost>
+        </div>
+      ) : vuoto ? (
+        <div
+          onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+          onDragLeave={() => setDrag(false)}
+          onDrop={(e) => { e.preventDefault(); setDrag(false); gestisciFile(e.dataTransfer.files?.[0]); }}
+          onClick={() => inputRef.current?.click()}
+          className={`rounded-xl border border-dashed p-4 text-center cursor-pointer transition-all ${drag ? "border-indigo-400/70 bg-indigo-400/10" : "border-white/15 hover:border-white/30 hover:bg-white/[0.03]"}`}
+        >
+          {caricando ? (
+            <span className="flex items-center justify-center gap-2 text-xs text-slate-400"><Spinner size={14} />Carico il file…</span>
+          ) : (
+            <>
+              <p className="text-sm text-slate-300">Trascina qui il cedolino</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">PDF o immagine · oppure tocca per sceglierlo</p>
+            </>
+          )}
+        </div>
+      ) : (
+        <div className="rounded-xl bg-white/[0.04] border border-white/[0.08] p-3 flex items-center gap-3">
+          <span className="w-11 h-11 rounded-lg grid place-items-center text-lg shrink-0 overflow-hidden bg-white/5 border border-white/10">
+            {anteprima?.mime?.startsWith("image/") ? <img src={cedoliniStore.dataUrl(anteprima)} alt="" className="w-full h-full object-cover" /> : valore.tipo === "link" ? "🔗" : "📄"}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-white truncate">{valore.nome || "Cedolino"}</p>
+            <p className="text-[11px] text-slate-500">
+              {valore.tipo === "link" ? "collegamento esterno" : anteprima ? `${(anteprima.dimensione / 1024).toFixed(0)} KB · salvato sul dispositivo` : "in caricamento…"}
+            </p>
+          </div>
+          <div className="flex gap-1.5 shrink-0">
+            <button type="button" onClick={() => setVisore(true)} className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-200 hover:bg-white/10 transition-all">Apri</button>
+            <button type="button" onClick={() => inputRef.current?.click()} className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300 hover:bg-white/10 transition-all">Sostituisci</button>
+            <button type="button" onClick={rimuovi} className="px-2 py-1.5 rounded-lg text-[11px] text-slate-500 hover:text-rose-300 transition-all">✕</button>
+          </div>
+        </div>
+      )}
+      <input ref={inputRef} type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => { gestisciFile(e.target.files?.[0]); e.target.value = ""; }} />
+      {errore && <p className="text-[11px] text-amber-300 mt-1.5">{errore}</p>}
+      {!modoLink && vuoto && <p className="text-[11px] text-slate-500 mt-1.5">I file restano su questo dispositivo e non vengono inviati al foglio Google: là viene scritto solo il riferimento.</p>}
+      {visore && <VisoreCedolino valore={valore} dati={anteprima} onClose={() => setVisore(false)} />}
+    </div>
+  );
+}
+
+/* ---- Visualizzatore a schermo intero con zoom e download ---- */
+function VisoreCedolino({ valore, dati, onClose }) {
+  const [zoom, setZoom] = useState(1);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const drag = useRef(null);
+  const isImg = dati?.mime?.startsWith("image/");
+  const src = valore?.tipo === "link" ? valore.url : dati ? cedoliniStore.dataUrl(dati) : null;
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+
+  const scarica = () => {
+    if (!src) return;
+    const a = document.createElement("a");
+    a.href = src; a.download = valore.nome || "cedolino";
+    a.target = valore.tipo === "link" ? "_blank" : "";
+    a.rel = "noreferrer"; a.click();
+  };
+
+  return createPortal(
+    <div className="fixed inset-0 z-[118] flex flex-col" style={{ background: "rgba(6,8,13,.97)", animation: "fadeIn .2s both" }}>
+      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 shrink-0">
+        <p className="text-sm text-white truncate">{valore?.nome || "Cedolino"}</p>
+        <div className="flex items-center gap-1.5">
+          {isImg && (
+            <>
+              <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 transition-all">−</button>
+              <span className="text-[11px] text-slate-400 w-12 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
+              <button onClick={() => setZoom((z) => Math.min(5, z + 0.25))} className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 transition-all">+</button>
+              <button onClick={() => { setZoom(1); setPos({ x: 0, y: 0 }); }} className="px-2.5 h-9 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300 hover:bg-white/10 transition-all">Adatta</button>
+            </>
+          )}
+          <button onClick={scarica} className="px-3 h-9 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-200 hover:bg-white/10 transition-all">Scarica</button>
+          <button onClick={onClose} aria-label="Chiudi" className="w-9 h-9 rounded-full bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 transition-all">✕</button>
+        </div>
+      </div>
+      <div className="flex-1 min-h-0 overflow-hidden grid place-items-center p-3"
+        onWheel={(e) => { if (isImg) { e.preventDefault(); setZoom((z) => Math.max(0.5, Math.min(5, z * (e.deltaY < 0 ? 1.12 : 1 / 1.12)))); } }}
+        onMouseDown={(e) => { if (isImg && zoom > 1) drag.current = { x: e.clientX - pos.x, y: e.clientY - pos.y }; }}
+        onMouseMove={(e) => { if (drag.current) setPos({ x: e.clientX - drag.current.x, y: e.clientY - drag.current.y }); }}
+        onMouseUp={() => (drag.current = null)} onMouseLeave={() => (drag.current = null)}>
+        {!src ? (
+          <p className="text-sm text-slate-500">Allegato non disponibile.</p>
+        ) : isImg ? (
+          <img src={src} alt="Cedolino" draggable={false}
+            style={{ transform: `translate(${pos.x}px, ${pos.y}px) scale(${zoom})`, cursor: zoom > 1 ? "grab" : "default", transition: drag.current ? "none" : "transform .18s ease" }}
+            className="max-w-full max-h-full object-contain select-none rounded-lg" />
+        ) : (
+          <iframe title="Cedolino" src={src} className="w-full h-full rounded-lg bg-white/5 border border-white/10" />
+        )}
+      </div>
+      <p className="text-[11px] text-slate-600 text-center py-2 shrink-0">{isImg ? "Rotella per zoomare, trascina per spostare" : "Se il PDF non compare, usa Scarica per aprirlo"}</p>
+    </div>,
+    document.body
+  );
+}
+
+/* ---- Busta paga: tutte le voci, ognuna modificabile ---- */
+function BustaModal({ open, busta, jobs, anno, onClose, onSave, notify }) {
+  const [f, setF] = useState(null);
+  useEffect(() => {
+    if (!open) return;
+    const b = busta || {};
+    setF({
+      id: b.id || uid(), jobId: b.jobId || jobs[0]?.id || "", mese: b.mese || mkOf(anno, new Date().getMonth()),
+      ral: b.ral ?? "", tfr: b.tfr ?? "", cedolino: b.cedolino || null,
+      lordo: b.lordo ?? "", netto: b.netto ?? "", bonus: b.bonus ?? "", straordinari: b.straordinari ?? "",
+      rimborsi: b.rimborsi ?? "", premio: b.premio ?? "", tredicesima: b.tredicesima ?? "",
+      quattordicesima: b.quattordicesima ?? "", altre: b.altre ?? "", trattenute: b.trattenute ?? "",
+      note: b.note || "", auto: false,
+    });
+  }, [open, busta, jobs, anno]);
+  if (!open || !f) return null;
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const num = (v) => Number(v) || 0;
+  const totale = num(f.netto) + num(f.bonus) + num(f.straordinari) + num(f.rimborsi) + num(f.premio) + num(f.tredicesima) + num(f.quattordicesima) + num(f.altre) - num(f.trattenute);
+  const { y, m } = parseMk(f.mese);
+
+  const campo = (k, label) => (
+    <div key={k}>
+      <Label>{label}</Label>
+      <Input type="number" inputMode="decimal" step="0.01" placeholder="0,00" value={f[k]} onChange={(e) => set(k, e.target.value)} />
+    </div>
+  );
+
+  return (
+    <Modal open={open} onClose={onClose} title={busta?.id ? `Busta paga · ${labelMk(f.mese)}` : "Nuova busta paga"} wide>
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>Mese</Label>
+            <Select value={m} onChange={(e) => set("mese", mkOf(y, Number(e.target.value)))}>{MESI.map((l, i) => <option key={i} value={i}>{l}</option>)}</Select>
+          </div>
+          <div><Label>Anno</Label>
+            <Select value={y} onChange={(e) => set("mese", mkOf(Number(e.target.value), m))}>{Array.from({ length: 12 }, (_, i) => new Date().getFullYear() - 8 + i).map((yy) => <option key={yy} value={yy}>{yy}</option>)}</Select>
+          </div>
+        </div>
+        {jobs.length > 1 && (
+          <div><Label>Contratto</Label><Select value={f.jobId} onChange={(e) => set("jobId", e.target.value)}>{jobs.map((j) => <option key={j.id} value={j.id}>{j.azienda} · {j.ruolo}</option>)}</Select></div>
+        )}
+        <div><Label>RAL del periodo</Label><Input type="number" inputMode="decimal" placeholder="es. 34000" value={f.ral} onChange={(e) => set("ral", e.target.value)} /></div>
+        <div className="grid grid-cols-2 gap-3">
+          {campo("lordo", "Stipendio lordo")}
+          {campo("netto", "Stipendio netto")}
+        </div>
+        <p className="text-[11px] uppercase tracking-wider text-slate-500 pt-1">Voci aggiuntive</p>
+        <div className="grid grid-cols-2 gap-3">
+          {campo("bonus", "Bonus")}
+          {campo("straordinari", "Straordinari")}
+          {campo("rimborsi", "Rimborso spese")}
+          {campo("premio", "Premio")}
+          {campo("tredicesima", "Tredicesima")}
+          {campo("quattordicesima", "Quattordicesima")}
+          {campo("altre", "Altre competenze")}
+          {campo("trattenute", "Trattenute")}
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {campo("tfr", "TFR maturato nel mese")}
+          <div className="flex items-end"><p className="text-[11px] text-slate-500 pb-2">Se lasci vuoto, l'app lo calcola dalla retribuzione.</p></div>
+        </div>
+        <div><Label>Note</Label><Input placeholder="es. mese con permessi non retribuiti" value={f.note} onChange={(e) => set("note", e.target.value)} /></div>
+        <CedolinoBox payslipId={f.id} valore={f.cedolino} onChange={(c) => set("cedolino", c)} notify={notify} />
+        <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3 flex items-center justify-between">
+          <span className="text-xs text-slate-400">Totale percepito nel mese</span>
+          <span className="font-display text-lg text-teal-300 tabular-nums">{eur(totale)}</span>
+        </div>
+      </div>
+      <div className="modal-actions flex justify-end gap-3 mt-5">
+        <BtnGhost onClick={onClose}>Annulla</BtnGhost>
+        <BtnPrimary onClick={() => onSave({
+          id: f.id, jobId: f.jobId, mese: f.mese, auto: false, note: f.note,
+          ral: num(f.ral), tfr: num(f.tfr), cedolino: f.cedolino,
+          lordo: num(f.lordo), netto: num(f.netto), bonus: num(f.bonus), straordinari: num(f.straordinari),
+          rimborsi: num(f.rimborsi), premio: num(f.premio), tredicesima: num(f.tredicesima),
+          quattordicesima: num(f.quattordicesima), altre: num(f.altre), trattenute: num(f.trattenute),
+        })}>{busta?.id ? "Salva modifiche" : "Aggiungi"}</BtnPrimary>
+      </div>
+    </Modal>
+  );
+}
+
+/* ---- Generazione automatica dell'anno ---- */
+function GeneraAnnoModal({ open, anno, jobs, jobAttivo, onClose, onGenera }) {
+  const [f, setF] = useState(null);
+  useEffect(() => {
+    if (!open) return;
+    const j = jobAttivo || jobs[0];
+    setF({ jobId: j?.id || "", ral: j?.ral || "", mensilita: j?.mensilita || 14, netto: j?.netto || "", sovrascrivi: false });
+  }, [open, jobAttivo, jobs]);
+  if (!open || !f) return null;
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const lordoMese = (Number(f.ral) || 0) / (Number(f.mensilita) || 1);
+  return (
+    <Modal open={open} onClose={onClose} title={`Genera i mesi del ${anno}`}>
+      <p className="text-xs text-slate-400 mb-4">Crea in un colpo solo le buste paga dell'anno. Restano tutte modificabili: quelle che hai già inserito a mano non vengono toccate.</p>
+      <div className="space-y-3">
+        {jobs.length > 1 && <div><Label>Contratto</Label><Select value={f.jobId} onChange={(e) => set("jobId", e.target.value)}>{jobs.map((j) => <option key={j.id} value={j.id}>{j.azienda}</option>)}</Select></div>}
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>RAL</Label><Input type="number" inputMode="decimal" placeholder="es. 34000" value={f.ral} onChange={(e) => set("ral", e.target.value)} /></div>
+          <div><Label>Mensilità</Label><Select value={f.mensilita} onChange={(e) => set("mensilita", Number(e.target.value))}>{[12, 13, 14, 15, 16].map((x) => <option key={x} value={x}>{x}</option>)}</Select></div>
+        </div>
+        <div><Label>Netto medio mensile</Label><Input type="number" inputMode="decimal" placeholder="es. 1850" value={f.netto} onChange={(e) => set("netto", e.target.value)} /></div>
+        <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3 text-xs text-slate-400 space-y-1">
+          <div className="flex justify-between"><span>Lordo per mensilità</span><b className="text-white tabular-nums">{eur(lordoMese)}</b></div>
+          {Number(f.mensilita) >= 13 && <div className="flex justify-between"><span>Tredicesima a dicembre</span><b className="text-white tabular-nums">{eur(Number(f.netto) || 0)}</b></div>}
+          {Number(f.mensilita) >= 14 && <div className="flex justify-between"><span>Quattordicesima a giugno</span><b className="text-white tabular-nums">{eur(Number(f.netto) || 0)}</b></div>}
+        </div>
+        <button onClick={() => set("sovrascrivi", !f.sovrascrivi)} className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all ${f.sovrascrivi ? "bg-rose-400/10 border-rose-400/40" : "bg-white/5 border-white/10"}`}>
+          <span className={`w-10 rounded-full transition-all relative shrink-0 ${f.sovrascrivi ? "bg-rose-400" : "bg-white/10"}`} style={{ height: 22 }}>
+            <span className={`absolute top-0.5 w-[18px] h-[18px] rounded-full bg-white transition-all ${f.sovrascrivi ? "left-[22px]" : "left-0.5"}`} />
+          </span>
+          <span className="text-xs text-slate-300 text-left">Sovrascrivi anche i mesi che ho modificato a mano</span>
+        </button>
+      </div>
+      <div className="modal-actions flex justify-end gap-3 mt-5">
+        <BtnGhost onClick={onClose}>Annulla</BtnGhost>
+        <BtnPrimary onClick={() => { if (Number(f.ral) > 0) onGenera({ ...f, ral: Number(f.ral), mensilita: Number(f.mensilita), netto: Number(f.netto) || 0 }); }}>Genera {anno}</BtnPrimary>
+      </div>
+    </Modal>
+  );
+}
+
+/* ---- Correzione manuale del TFR di un mese ---- */
+function TfrModal({ open, voce, onClose, onSave }) {
+  const [f, setF] = useState(null);
+  useEffect(() => {
+    if (!open) return;
+    const v = voce || {};
+    setF({ mese: v.mese || monthKey(new Date()), maturato: v.maturato ?? "", rivalutazione: v.rivalutazione ?? "", anticipo: v.anticipo ?? "", liquidazione: v.liquidazione ?? "", note: v.note || "" });
+  }, [open, voce]);
+  if (!open || !f) return null;
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const { y, m } = parseMk(f.mese);
+  return (
+    <Modal open={open} onClose={onClose} title="TFR del mese">
+      <p className="text-xs text-slate-400 mb-4">Quello che scrivi qui sostituisce il calcolo automatico per questo mese.</p>
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>Mese</Label><Select value={m} onChange={(e) => set("mese", mkOf(y, Number(e.target.value)))}>{MESI.map((l, i) => <option key={i} value={i}>{l}</option>)}</Select></div>
+          <div><Label>Anno</Label><Select value={y} onChange={(e) => set("mese", mkOf(Number(e.target.value), m))}>{Array.from({ length: 12 }, (_, i) => new Date().getFullYear() - 8 + i).map((yy) => <option key={yy} value={yy}>{yy}</option>)}</Select></div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>Maturato</Label><Input type="number" inputMode="decimal" step="0.01" value={f.maturato} onChange={(e) => set("maturato", e.target.value)} /></div>
+          <div><Label>Rivalutazione</Label><Input type="number" inputMode="decimal" step="0.01" value={f.rivalutazione} onChange={(e) => set("rivalutazione", e.target.value)} /></div>
+          <div><Label>Anticipo richiesto</Label><Input type="number" inputMode="decimal" step="0.01" value={f.anticipo} onChange={(e) => set("anticipo", e.target.value)} /></div>
+          <div><Label>Liquidazione</Label><Input type="number" inputMode="decimal" step="0.01" value={f.liquidazione} onChange={(e) => set("liquidazione", e.target.value)} /></div>
+        </div>
+        <div><Label>Note</Label><Input value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="es. anticipo per acquisto casa" /></div>
+      </div>
+      <div className="modal-actions flex justify-end gap-3 mt-5">
+        <BtnGhost onClick={onClose}>Annulla</BtnGhost>
+        <BtnPrimary onClick={() => onSave({ mese: f.mese, maturato: Number(f.maturato) || 0, rivalutazione: Number(f.rivalutazione) || 0, anticipo: Number(f.anticipo) || 0, liquidazione: Number(f.liquidazione) || 0, note: f.note })}>Salva</BtnPrimary>
+      </div>
+    </Modal>
+  );
+}
+
+function JobModal({ open, job, onClose, onSave }) {
+  const [f, setF] = useState(null);
+  useEffect(() => {
+    if (open) { const j = job || {}; setF({ id: j.id, azienda: j.azienda || "", ruolo: j.ruolo || "", ccnl: j.ccnl || "", livello: j.livello || "", assunzione: j.assunzione || todayISO(), fine: j.fine || "", ral: j.ral ?? "", mensilita: j.mensilita ?? 13, netto: j.netto ?? "", lordo: j.lordo ?? "", tfrInAzienda: j.tfrInAzienda !== false, note: j.note || "" }); }
+  }, [open, job]);
+  if (!open || !f) return null;
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const ralNum = Number(f.ral) || 0;
+  return (
+    <Modal open={open} onClose={onClose} title={f.id ? "Modifica contratto" : "Nuovo contratto"} wide>
+      <div className="space-y-3">
+        <div className="grid sm:grid-cols-2 gap-3">
+          <div><Label>Azienda</Label><Input value={f.azienda} onChange={(e) => set("azienda", e.target.value)} placeholder="es. Reply" autoFocus /></div>
+          <div><Label>Ruolo</Label><Input value={f.ruolo} onChange={(e) => set("ruolo", e.target.value)} placeholder="es. Full Stack Developer" /></div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>CCNL</Label><Input value={f.ccnl} onChange={(e) => set("ccnl", e.target.value)} placeholder="es. Metalmeccanico" /></div>
+          <div><Label>Livello</Label><Input value={f.livello} onChange={(e) => set("livello", e.target.value)} placeholder="es. D2" /></div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>Assunzione</Label><Input type="date" value={f.assunzione} onChange={(e) => set("assunzione", e.target.value)} /></div>
+          <div><Label>Fine (se conclusa)</Label><Input type="date" value={f.fine} onChange={(e) => set("fine", e.target.value)} /></div>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div><Label>RAL</Label><Input type="number" value={f.ral} onChange={(e) => set("ral", e.target.value)} placeholder="30000" /></div>
+          <div><Label>Mensilità</Label><Select value={f.mensilita} onChange={(e) => set("mensilita", Number(e.target.value))}>{[12, 13, 14, 15, 16].map((m) => <option key={m} value={m}>{m}</option>)}</Select></div>
+          <div><Label>Netto mensile</Label><Input type="number" value={f.netto} onChange={(e) => set("netto", e.target.value)} placeholder="1650" /></div>
+          <div><Label>Lordo mensile</Label><Input type="number" value={f.lordo} onChange={(e) => set("lordo", e.target.value)} placeholder="2300" /></div>
+        </div>
+        {ralNum > 0 && (
+          <p className="text-[11px] text-slate-500">Accantonamento TFR stimato: <b className="text-teal-300">{eur0(quotaTfrAnnua(ralNum))}</b> l'anno, circa {eur(quotaTfrAnnua(ralNum) / 12)} al mese.</p>
+        )}
+        <button onClick={() => set("tfrInAzienda", !f.tfrInAzienda)} className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all ${f.tfrInAzienda ? "bg-indigo-400/10 border-indigo-400/40" : "bg-white/5 border-white/10"}`}>
+          <span className={`w-10 rounded-full transition-all relative shrink-0 ${f.tfrInAzienda ? "bg-gradient-to-r from-indigo-400 to-violet-400" : "bg-white/10"}`} style={{ height: 22 }}>
+            <span className={`absolute top-0.5 w-[18px] h-[18px] rounded-full bg-white transition-all ${f.tfrInAzienda ? "left-[22px]" : "left-0.5"}`} />
+          </span>
+          <span className="text-sm text-slate-300 text-left">TFR lasciato in azienda (se destinato a un fondo pensione, disattiva)</span>
+        </button>
+        <div><Label>Note</Label><Input value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="benefit, welfare, smart working…" /></div>
+      </div>
+      <div className="modal-actions flex justify-end gap-3 mt-5">
+        <BtnGhost onClick={onClose}>Annulla</BtnGhost>
+        <BtnPrimary onClick={() => { if (!f.azienda.trim() || !f.ruolo.trim()) return; onSave({ ...f, id: f.id || uid(), azienda: f.azienda.trim(), ruolo: f.ruolo.trim(), ral: Number(f.ral) || 0, netto: Number(f.netto) || 0, lordo: Number(f.lordo) || 0 }); }}>{f.id ? "Salva" : "Aggiungi"}</BtnPrimary>
+      </div>
+    </Modal>
+  );
+}
+
+function SalaryEventModal({ open, ev, jobs, onClose, onSave }) {
+  const [f, setF] = useState(null);
+  useEffect(() => { if (open) { const e = ev || {}; setF({ id: e.id, jobId: e.jobId || jobs[jobs.length - 1]?.id || "", data: e.data || todayISO(), tipo: e.tipo || "bonus", importo: e.importo ?? "", ralDopo: e.ralDopo ?? "", note: e.note || "" }); } }, [open, ev, jobs]);
+  if (!open || !f) return null;
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  return (
+    <Modal open={open} onClose={onClose} title={f.id ? "Modifica voce" : "Aumento, bonus o premio"}>
+      <div className="space-y-3">
+        <div><Label>Tipo</Label>
+          <div className="grid grid-cols-3 gap-1.5">
+            {EVENT_TYPES.map((t) => (
+              <button key={t.id} onClick={() => set("tipo", t.id)} className={`px-2 py-2 rounded-xl text-[11px] border transition-all ${f.tipo === t.id ? "text-white bg-indigo-400/15 border-indigo-400/60" : "text-slate-400 bg-white/5 border-white/10"}`}>{t.icona} {t.l}</button>
+            ))}
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>Data</Label><Input type="date" value={f.data} onChange={(e) => set("data", e.target.value)} /></div>
+          <div><Label>Importo lordo</Label><Input type="number" value={f.importo} onChange={(e) => set("importo", e.target.value)} placeholder="1500" /></div>
+        </div>
+        {f.tipo === "aumento" && (
+          <div style={{ animation: "fadeUp .25s both" }}><Label>Nuova RAL dopo l'aumento</Label><Input type="number" value={f.ralDopo} onChange={(e) => set("ralDopo", e.target.value)} placeholder="34000" /></div>
+        )}
+        {jobs.length > 1 && (
+          <div><Label>Contratto</Label><Select value={f.jobId} onChange={(e) => set("jobId", e.target.value)}>{jobs.map((j) => <option key={j.id} value={j.id}>{j.azienda} · {j.ruolo}</option>)}</Select></div>
+        )}
+        <div><Label>Descrizione</Label><Input value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="es. premio di risultato 2026" /></div>
+      </div>
+      <div className="modal-actions flex justify-end gap-3 mt-5">
+        <BtnGhost onClick={onClose}>Annulla</BtnGhost>
+        <BtnPrimary onClick={() => onSave({ ...f, id: f.id || uid(), importo: Number(f.importo) || 0, ralDopo: Number(f.ralDopo) || 0 })}>{f.id ? "Salva" : "Aggiungi"}</BtnPrimary>
+      </div>
+    </Modal>
+  );
+}
+
+/* ============================================================
+   INVESTIMENTI — portafoglio, ETF, quotazioni
+   ============================================================ */
+/* ============================================================
+   MARKET DATA — architettura a provider con fallback
+   Un limite dei browser: quasi tutte le API finanziarie non inviano
+   gli header CORS, quindi la chiamata viene bloccata prima ancora di
+   partire. Per questo l'app prova più fonti in cascata e, se nessuna
+   risponde, resta sempre possibile inserire il prezzo a mano.
+   Aggiungere un provider = una classe con gli stessi tre metodi.
+   ============================================================ */
+
+/** Catalogo locale: identifica lo strumento anche senza rete.
+    Ticker → nome, ISIN, borsa, valuta, emittente, categoria, simboli per i vari provider. */
+const ETF_CATALOG = [
+  { t: "VWCE", isin: "IE00BK5BQT80", nome: "Vanguard FTSE All-World UCITS ETF Acc", borsa: "Xetra", val: "EUR", em: "Vanguard", cat: "Azionario globale", area: "Globale", settore: "Diversificato", y: "VWCE.DE", s: "vwce.de" },
+  { t: "VWRL", isin: "IE00B3RBWM25", nome: "Vanguard FTSE All-World UCITS ETF Dist", borsa: "Borsa Italiana", val: "EUR", em: "Vanguard", cat: "Azionario globale", area: "Globale", settore: "Diversificato", y: "VWRL.MI", s: "vwrl.uk" },
+  { t: "SWDA", isin: "IE00B4L5Y983", nome: "iShares Core MSCI World UCITS ETF Acc", borsa: "Borsa Italiana", val: "EUR", em: "iShares", cat: "Azionario paesi sviluppati", area: "Globale", settore: "Diversificato", y: "SWDA.MI", s: "swda.uk" },
+  { t: "EUNL", isin: "IE00B4L5Y983", nome: "iShares Core MSCI World UCITS ETF Acc", borsa: "Xetra", val: "EUR", em: "iShares", cat: "Azionario paesi sviluppati", area: "Globale", settore: "Diversificato", y: "EUNL.DE", s: "eunl.de" },
+  { t: "IWDA", isin: "IE00B4L5Y983", nome: "iShares Core MSCI World UCITS ETF Acc", borsa: "Euronext Amsterdam", val: "EUR", em: "iShares", cat: "Azionario paesi sviluppati", area: "Globale", settore: "Diversificato", y: "IWDA.AS", s: "iwda.uk" },
+  { t: "CSSPX", isin: "IE00B5BMR087", nome: "iShares Core S&P 500 UCITS ETF Acc", borsa: "Borsa Italiana", val: "EUR", em: "iShares", cat: "Azionario USA", area: "USA", settore: "Diversificato", y: "CSSPX.MI", s: "csspx.uk" },
+  { t: "SXR8", isin: "IE00B5BMR087", nome: "iShares Core S&P 500 UCITS ETF Acc", borsa: "Xetra", val: "EUR", em: "iShares", cat: "Azionario USA", area: "USA", settore: "Diversificato", y: "SXR8.DE", s: "sxr8.de" },
+  { t: "VUAA", isin: "IE00BFMXXD54", nome: "Vanguard S&P 500 UCITS ETF Acc", borsa: "Xetra", val: "EUR", em: "Vanguard", cat: "Azionario USA", area: "USA", settore: "Diversificato", y: "VUAA.DE", s: "vuaa.de" },
+  { t: "VUSA", isin: "IE00B3XXRP09", nome: "Vanguard S&P 500 UCITS ETF Dist", borsa: "Borsa Italiana", val: "EUR", em: "Vanguard", cat: "Azionario USA", area: "USA", settore: "Diversificato", y: "VUSA.MI", s: "vusa.uk" },
+  { t: "EIMI", isin: "IE00BKM4GZ66", nome: "iShares Core MSCI EM IMI UCITS ETF Acc", borsa: "Borsa Italiana", val: "EUR", em: "iShares", cat: "Azionario emergenti", area: "Emergenti", settore: "Diversificato", y: "EIMI.MI", s: "eimi.uk" },
+  { t: "VFEM", isin: "IE00B3VVMM84", nome: "Vanguard FTSE Emerging Markets UCITS ETF", borsa: "Borsa Italiana", val: "EUR", em: "Vanguard", cat: "Azionario emergenti", area: "Emergenti", settore: "Diversificato", y: "VFEM.MI", s: "vfem.uk" },
+  { t: "IUSQ", isin: "IE00B6R52259", nome: "iShares MSCI ACWI UCITS ETF Acc", borsa: "Xetra", val: "EUR", em: "iShares", cat: "Azionario globale", area: "Globale", settore: "Diversificato", y: "IUSQ.DE", s: "iusq.de" },
+  { t: "AGGH", isin: "IE00BDBRDM35", nome: "iShares Core Global Aggregate Bond UCITS ETF EUR Hedged", borsa: "Borsa Italiana", val: "EUR", em: "iShares", cat: "Obbligazionario globale", area: "Globale", settore: "Obbligazionario", y: "AGGH.MI", s: "aggh.uk" },
+  { t: "XEON", isin: "LU0290358497", nome: "Xtrackers II EUR Overnight Rate Swap UCITS ETF", borsa: "Xetra", val: "EUR", em: "Xtrackers", cat: "Monetario euro", area: "Europa", settore: "Monetario", y: "XEON.DE", s: "xeon.de" },
+  { t: "VHYL", isin: "IE00B8GKDB10", nome: "Vanguard FTSE All-World High Dividend Yield UCITS ETF", borsa: "Borsa Italiana", val: "EUR", em: "Vanguard", cat: "Azionario dividendi", area: "Globale", settore: "Diversificato", y: "VHYL.MI", s: "vhyl.uk" },
+  { t: "QDVE", isin: "IE00B3WJKG14", nome: "iShares S&P 500 Information Technology Sector UCITS ETF", borsa: "Xetra", val: "EUR", em: "iShares", cat: "Azionario settoriale", area: "USA", settore: "Tecnologia", y: "QDVE.DE", s: "qdve.de" },
+  { t: "MEUD", isin: "LU0908500753", nome: "Amundi Stoxx Europe 600 UCITS ETF Acc", borsa: "Xetra", val: "EUR", em: "Amundi", cat: "Azionario Europa", area: "Europa", settore: "Diversificato", y: "MEUD.PA", s: "meud.de" },
+  { t: "SPPW", isin: "IE00BFY0GT14", nome: "SPDR MSCI World UCITS ETF", borsa: "Xetra", val: "EUR", em: "SPDR", cat: "Azionario paesi sviluppati", area: "Globale", settore: "Diversificato", y: "SPPW.DE", s: "sppw.de" },
+  { t: "LCUW", isin: "LU1781541179", nome: "Amundi MSCI World UCITS ETF Acc", borsa: "Borsa Italiana", val: "EUR", em: "Amundi", cat: "Azionario paesi sviluppati", area: "Globale", settore: "Diversificato", y: "LCUW.MI", s: "lcuw.uk" },
+  { t: "ITPS", isin: "IE00B1FZSC47", nome: "iShares $ TIPS UCITS ETF", borsa: "Borsa Italiana", val: "USD", em: "iShares", cat: "Obbligazionario inflazione", area: "USA", settore: "Obbligazionario", y: "ITPS.MI", s: "itps.uk" },
+  { t: "BTC", isin: "", nome: "Bitcoin", borsa: "Crypto", val: "EUR", em: "—", cat: "Criptovaluta", area: "Globale", settore: "Crypto", cg: "bitcoin", tipo: "Crypto" },
+  { t: "ETH", isin: "", nome: "Ethereum", borsa: "Crypto", val: "EUR", em: "—", cat: "Criptovaluta", area: "Globale", settore: "Crypto", cg: "ethereum", tipo: "Crypto" },
+];
+
+class MarketError extends Error {
+  constructor(tipo, messaggio, { suggerimento = "" } = {}) { super(messaggio); this.tipo = tipo; this.suggerimento = suggerimento; }
+}
+
+const fetchConTimeout = async (url, ms = 9000, opts = {}) => {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { ...opts, signal: ctrl.signal });
+    if (r.status === 429) throw new MarketError("limite", "Troppe richieste al provider.", { suggerimento: "Attendi qualche minuto o inserisci una chiave personale." });
+    if (r.status === 401 || r.status === 403) throw new MarketError("chiave", "Chiave non valida o accesso negato.", { suggerimento: "Controlla la chiave nelle impostazioni." });
+    if (r.status === 404) throw new MarketError("nonTrovato", "Simbolo non trovato su questo provider.");
+    if (!r.ok) throw new MarketError("rete", `Risposta del server: ${r.status}.`);
+    return r;
+  } catch (e) {
+    if (e instanceof MarketError) throw e;
+    if (e.name === "AbortError") throw new MarketError("timeout", "Il provider non ha risposto in tempo.");
+    throw new MarketError("rete", "Provider non raggiungibile dal browser.", { suggerimento: "Molte API finanziarie bloccano le chiamate dirette dal browser (CORS)." });
+  } finally { clearTimeout(t); }
+};
+
+/** Interfaccia comune a tutti i provider. */
+class MarketDataProvider {
+  get id() { return "abstract"; } get nome() { return "—"; } get richiedeChiave() { return false; }
+  supporta() { return false; }
+  async quote() { throw new MarketError("rete", "non implementato"); }
+  async history() { return null; }
+}
+
+/** Crypto: nessuna chiave, CORS aperto — funziona sempre. */
+class CoinGeckoProvider extends MarketDataProvider {
+  get id() { return "coingecko"; } get nome() { return "CoinGecko"; }
+  supporta(a) { return a.tipo === "Crypto" || !!catalogoDi(a)?.cg; }
+  async quote(a) {
+    const id = catalogoDi(a)?.cg || a.ticker.toLowerCase();
+    const val = (a.valuta || "EUR").toLowerCase();
+    const r = await fetchConTimeout(`https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=${val}&include_24hr_change=true`);
+    const j = await r.json();
+    const d = j[id];
+    if (!d) throw new MarketError("nonTrovato", "Criptovaluta non trovata.");
+    return { prezzo: d[val], variazione: d[`${val}_24h_change`] ?? null, valuta: (a.valuta || "EUR"), fonte: this.nome };
+  }
+  async history(a, giorni = 180) {
+    const id = catalogoDi(a)?.cg || a.ticker.toLowerCase();
+    const r = await fetchConTimeout(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=${(a.valuta || "eur").toLowerCase()}&days=${giorni}`);
+    const j = await r.json();
+    return (j.prices || []).map(([ts, p]) => ({ data: new Date(ts).toISOString().slice(0, 10), prezzo: p }));
+  }
+}
+
+/** Twelve Data: chiave gratuita, CORS aperto. Il piano free copre soprattutto i mercati USA. */
+class TwelveDataProvider extends MarketDataProvider {
+  constructor(key) { super(); this.key = key; }
+  get id() { return "twelvedata"; } get nome() { return "Twelve Data"; } get richiedeChiave() { return true; }
+  supporta(a) { return !!this.key && a.tipo !== "Crypto"; }
+  async quote(a) {
+    const sym = simboloPer(a, "y") || a.ticker;
+    const r = await fetchConTimeout(`https://api.twelvedata.com/quote?symbol=${encodeURIComponent(sym)}&apikey=${this.key}`);
+    const j = await r.json();
+    if (j.status === "error" || j.code) {
+      if (/limit/i.test(j.message || "")) throw new MarketError("limite", "Limite giornaliero del provider raggiunto.");
+      throw new MarketError("nonTrovato", j.message || "Simbolo non disponibile nel piano in uso.", { suggerimento: "Il piano gratuito copre soprattutto i mercati USA." });
+    }
+    const p = Number(j.close ?? j.price);
+    if (!p) throw new MarketError("vuoto", "Risposta senza prezzo.");
+    return { prezzo: p, variazione: Number(j.percent_change) || null, valuta: j.currency || a.valuta, fonte: this.nome };
+  }
+  async history(a, giorni = 180) {
+    const sym = simboloPer(a, "y") || a.ticker;
+    const r = await fetchConTimeout(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=1day&outputsize=${Math.min(giorni, 500)}&apikey=${this.key}`);
+    const j = await r.json();
+    if (!j.values) return null;
+    return j.values.map((v) => ({ data: v.datetime, prezzo: Number(v.close) })).reverse();
+  }
+}
+
+/** Finnhub: chiave gratuita, CORS aperto. */
+class FinnhubProvider extends MarketDataProvider {
+  constructor(key) { super(); this.key = key; }
+  get id() { return "finnhub"; } get nome() { return "Finnhub"; } get richiedeChiave() { return true; }
+  supporta(a) { return !!this.key && a.tipo !== "Crypto"; }
+  async quote(a) {
+    const r = await fetchConTimeout(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(a.ticker)}&token=${this.key}`);
+    const j = await r.json();
+    if (!j.c) throw new MarketError("vuoto", "Nessun prezzo per questo simbolo.");
+    return { prezzo: j.c, variazione: j.dp ?? null, valuta: a.valuta, fonte: this.nome };
+  }
+}
+
+/** Alpha Vantage: chiave gratuita, CORS aperto, 25 richieste al giorno. */
+class AlphaVantageProvider extends MarketDataProvider {
+  constructor(key) { super(); this.key = key; }
+  get id() { return "alphavantage"; } get nome() { return "Alpha Vantage"; } get richiedeChiave() { return true; }
+  supporta(a) { return !!this.key && a.tipo !== "Crypto"; }
+  async quote(a) {
+    const sym = simboloPer(a, "y") || a.ticker;
+    const r = await fetchConTimeout(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${encodeURIComponent(sym)}&apikey=${this.key}`);
+    const j = await r.json();
+    if (j.Note || j.Information) throw new MarketError("limite", "Limite giornaliero di Alpha Vantage raggiunto.");
+    const q = j["Global Quote"] || {};
+    const p = Number(q["05. price"]);
+    if (!p) throw new MarketError("nonTrovato", "Simbolo non trovato.");
+    return { prezzo: p, variazione: parseFloat(q["10. change percent"]) || null, valuta: a.valuta, fonte: this.nome };
+  }
+}
+
+/** Yahoo e Stooq non inviano CORS: raggiungibili solo tramite un ponte pubblico,
+    che l'utente attiva consapevolmente dalle impostazioni. */
+class YahooProvider extends MarketDataProvider {
+  constructor(proxy) { super(); this.proxy = proxy; }
+  get id() { return "yahoo"; } get nome() { return "Yahoo Finance"; }
+  supporta(a) { return !!this.proxy && a.tipo !== "Crypto"; }
+  _url(u) { return viaPonte(this.proxy, u); }
+  async quote(a) {
+    const sym = simboloPer(a, "y") || a.ticker;
+    const r = await fetchConTimeout(this._url(`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=5d&interval=1d`), 11000);
+    const j = await r.json();
+    const res = j?.chart?.result?.[0];
+    if (!res) throw new MarketError("nonTrovato", "Simbolo non trovato su Yahoo.");
+    const meta = res.meta || {};
+    const p = meta.regularMarketPrice;
+    if (!p) throw new MarketError("vuoto", "Risposta senza prezzo.");
+    const prec = meta.chartPreviousClose || meta.previousClose;
+    return { prezzo: p, variazione: prec ? ((p - prec) / prec) * 100 : null, valuta: meta.currency || a.valuta, fonte: this.nome };
+  }
+  async history(a, giorni = 180) {
+    const sym = simboloPer(a, "y") || a.ticker;
+    const range = giorni <= 35 ? "1mo" : giorni <= 100 ? "3mo" : giorni <= 200 ? "6mo" : giorni <= 400 ? "1y" : "5y";
+    const r = await fetchConTimeout(this._url(`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=${range}&interval=1d`), 12000);
+    const j = await r.json();
+    const res = j?.chart?.result?.[0];
+    if (!res) return null;
+    const chiusure = res.indicators?.quote?.[0]?.close || [];
+    return (res.timestamp || []).map((ts, i) => ({ data: new Date(ts * 1000).toISOString().slice(0, 10), prezzo: chiusure[i] })).filter((x) => x.prezzo != null);
+  }
+}
+
+class StooqProvider extends MarketDataProvider {
+  constructor(proxy) { super(); this.proxy = proxy; }
+  get id() { return "stooq"; } get nome() { return "Stooq"; }
+  supporta(a) { return !!this.proxy && !!simboloPer(a, "s"); }
+  async quote(a) {
+    const sym = simboloPer(a, "s");
+    const r = await fetchConTimeout(viaPonte(this.proxy, `https://stooq.com/q/l/?s=${sym}&f=sd2t2ohlcv&h&e=csv`));
+    const testo = await r.text();
+    const righe = testo.trim().split("\n");
+    if (righe.length < 2) throw new MarketError("vuoto", "Nessun dato da Stooq.");
+    const c = righe[1].split(",");
+    const p = Number(c[6]);
+    if (!p || Number.isNaN(p)) throw new MarketError("nonTrovato", "Simbolo non quotato su Stooq.");
+    const apertura = Number(c[3]);
+    return { prezzo: p, variazione: apertura ? ((p - apertura) / apertura) * 100 : null, valuta: a.valuta, fonte: this.nome };
+  }
+}
+
+/** Compone l'indirizzo passando dal ponte, qualunque forma abbia il template:
+    con {url}, con "?url=" finale, oppure un semplice prefisso. */
+function viaPonte(proxy, url) {
+  const p = (proxy || "").trim();
+  if (!p) return url;
+  if (p.includes("{url}")) return p.replace("{url}", encodeURIComponent(url));
+  if (/[?&](url|u|q|target)=$/.test(p)) return p + encodeURIComponent(url);
+  if (/[?&](url|u|q|target)=https?:\/\//.test(p)) {
+    /* l'utente ha incollato anche un indirizzo di esempio: lo sostituiamo */
+    return p.replace(/([?&](?:url|u|q|target)=).*$/, `$1${encodeURIComponent(url)}`);
+  }
+  if (p.endsWith("=")) return p + encodeURIComponent(url);
+  if (p.endsWith("/")) return p + url;
+  return p + (p.includes("?") ? "&url=" : "?url=") + encodeURIComponent(url);
+}
+
+const catalogoDi = (a) => ETF_CATALOG.find((e) => e.isin && a.isin && e.isin === a.isin && (!a.mercato || e.borsa === a.mercato)) || ETF_CATALOG.find((e) => e.t === (a.ticker || "").toUpperCase());
+const simboloPer = (a, campo) => a[`sym_${campo}`] || catalogoDi(a)?.[campo] || null;
+
+/** Servizio: prova i provider in ordine e restituisce il primo risultato utile. */
+class MarketDataService {
+  constructor() { this.cfg = { twelvedata: "", finnhub: "", alphavantage: "", proxy: "" }; this.cache = new Map(); }
+  configura(cfg) { this.cfg = { ...this.cfg, ...cfg }; }
+  get providers() {
+    return [
+      new CoinGeckoProvider(),
+      new TwelveDataProvider(this.cfg.twelvedata),
+      new YahooProvider(this.cfg.proxy),
+      new StooqProvider(this.cfg.proxy),
+      new AlphaVantageProvider(this.cfg.alphavantage),
+      new FinnhubProvider(this.cfg.finnhub),
+    ];
+  }
+  /** @returns {Promise<{prezzo:number,variazione:number|null,fonte:string}>} */
+  async quote(asset, { forza = false } = {}) {
+    const key = "q:" + (asset.isin || asset.ticker);
+    const inCache = this.cache.get(key);
+    if (!forza && inCache && Date.now() - inCache.ts < 5 * 60000) return inCache.val;
+    const errori = [];
+    for (const p of this.providers) {
+      if (!p.supporta(asset)) continue;
+      try {
+        const val = await p.quote(asset);
+        if (val?.prezzo) { this.cache.set(key, { ts: Date.now(), val }); return val; }
+      } catch (e) { errori.push(`${p.nome}: ${e.message}`); }
+    }
+    throw new MarketError("nessunProvider", "Nessun provider ha risposto.", { suggerimento: errori[0] || "Aggiungi una chiave o inserisci il prezzo a mano." });
+  }
+  async history(asset, giorni = 180) {
+    for (const p of this.providers) {
+      if (!p.supporta(asset)) continue;
+      try { const h = await p.history(asset, giorni); if (h?.length) return h; } catch { /* prova il prossimo */ }
+    }
+    return null;
+  }
+  /** Ricerca: prima il catalogo locale (sempre disponibile), poi eventuali provider online. */
+  cerca(q) {
+    const s = (q || "").trim().toUpperCase();
+    if (s.length < 2) return [];
+    return ETF_CATALOG.filter((e) => e.t.includes(s) || e.isin.includes(s) || e.nome.toUpperCase().includes(s) || e.em.toUpperCase().includes(s)).slice(0, 8);
+  }
+}
+const marketData = new MarketDataService();
+const MARKET_CFG_KEY = "aurora:market";
+
+const ASSET_TYPES = ["ETF", "Azione", "Obbligazione", "Fondo", "Crypto", "Altro"];
+const AREE = ["Globale", "USA", "Europa", "Emergenti", "Asia", "Italia", "Altro"];
+const SETTORI = ["Diversificato", "Tecnologia", "Finanza", "Salute", "Energia", "Industriale", "Consumi", "Immobiliare", "Altro"];
+const PALETTE = ["#8B9DF9", "#5EEAD4", "#FBBF24", "#F472B6", "#A78BFA", "#38BDF8", "#86EFAC", "#FB7185", "#FDBA74", "#67E8F9"];
+const pct = (v, d = 2) => `${v >= 0 ? "+" : ""}${(v ?? 0).toFixed(d)}%`;
+
+/** posizioni, P/L e allocazione calcolati dalle operazioni */
+function usePortfolio(assets, trades, quotes) {
+  return useMemo(() => {
+    const posizioni = (assets || []).map((a) => {
+      const ops = (trades || []).filter((t) => t.assetId === a.id).sort((x, y) => x.data.localeCompare(y.data));
+      let qta = 0, costo = 0, realizzato = 0, dividendi = 0, commissioni = 0;
+      ops.forEach((t) => {
+        commissioni += t.commissioni || 0;
+        if (t.tipo === "acquisto") { costo += t.quantita * t.prezzo + (t.commissioni || 0); qta += t.quantita; }
+        else if (t.tipo === "vendita") {
+          const medio = qta ? costo / qta : 0;
+          realizzato += t.quantita * (t.prezzo - medio) - (t.commissioni || 0);
+          costo -= medio * t.quantita; qta -= t.quantita;
+        } else if (t.tipo === "dividendo") dividendi += t.quantita * t.prezzo;
+      });
+      const q = (quotes || {})[a.id];
+      const prezzo = q?.prezzo || 0;
+      const valore = qta * prezzo;
+      const medio = qta ? costo / qta : 0;
+      const pl = prezzo ? valore - costo : 0;
+      return { ...a, ops, qta, costo, medio, prezzo, valore, pl, plPct: costo ? (pl / costo) * 100 : 0, realizzato, dividendi, commissioni, varGiorno: q?.varGiorno ?? null, aggiornato: q?.ts, senzaPrezzo: !prezzo && qta > 0 };
+    });
+    const aperte = posizioni.filter((p) => p.qta > 0.0000001);
+    const investito = aperte.reduce((s, p) => s + p.costo, 0);
+    const valore = aperte.reduce((s, p) => s + p.valore, 0);
+    const pl = aperte.reduce((s, p) => s + p.pl, 0);
+    const dividendi = posizioni.reduce((s, p) => s + p.dividendi, 0);
+    const realizzato = posizioni.reduce((s, p) => s + p.realizzato, 0);
+    const varGiorno = aperte.reduce((s, p) => s + (p.varGiorno != null ? (p.valore * p.varGiorno) / 100 : 0), 0);
+
+    const raggruppa = (campo) => {
+      const m = {};
+      aperte.forEach((p) => { const k = p[campo] || "Altro"; m[k] = (m[k] || 0) + p.valore; });
+      return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([name, value], i) => ({ name, value: Math.round(value), fill: PALETTE[i % PALETTE.length] }));
+    };
+
+    /* capitale investito nel tempo, mese per mese */
+    const tutte = [...(trades || [])].sort((a, b) => a.data.localeCompare(b.data));
+    const timeline = [];
+    if (tutte.length) {
+      let mk = monthKey(tutte[0].data);
+      const fine = monthKey(new Date());
+      let cum = 0, i = 0;
+      while (mk <= fine && timeline.length < 180) {
+        while (i < tutte.length && monthKey(tutte[i].data) <= mk) {
+          const t = tutte[i];
+          if (t.tipo === "acquisto") cum += t.quantita * t.prezzo + (t.commissioni || 0);
+          else if (t.tipo === "vendita") cum -= t.quantita * t.prezzo;
+          i++;
+        }
+        timeline.push({ mese: labelMkShort(mk), Investito: Math.round(cum) });
+        mk = addMonthsMk(mk, 1);
+      }
+      if (timeline.length) timeline[timeline.length - 1].Valore = Math.round(valore);
+    }
+    /* rendimento annualizzato semplice, dal primo acquisto */
+    const primo = tutte.find((t) => t.tipo === "acquisto");
+    const anni = primo ? Math.max(0.08, (Date.now() - new Date(primo.data + "T12:00")) / 31557600000) : 0;
+    const twr = investito ? (pl / investito) * 100 : 0;
+    const annuo = anni > 0.25 && investito ? (Math.pow(1 + pl / investito, 1 / anni) - 1) * 100 : null;
+
+    return { posizioni, aperte, investito, valore, pl, plPct: investito ? (pl / investito) * 100 : 0, dividendi, realizzato, varGiorno,
+      perArea: raggruppa("area"), perSettore: raggruppa("settore"), perValuta: raggruppa("valuta"),
+      perAsset: aperte.map((p, i) => ({ name: p.nome, value: Math.round(p.valore), fill: PALETTE[i % PALETTE.length], peso: valore ? (p.valore / valore) * 100 : 0 })).sort((a, b) => b.value - a.value),
+      timeline, twr, annuo, senzaPrezzi: aperte.some((p) => p.senzaPrezzo) };
+  }, [assets, trades, quotes]);
+}
+
+function InvestimentiPage({ data, update, notify, setConfirmDlg }) {
+  const [assetModal, setAssetModal] = useState(null);
+  const [tradeModal, setTradeModal] = useState(null);
+  const [dettaglio, setDettaglio] = useState(null);
+  const [aggiornando, setAggiornando] = useState(false);
+  const assets = data.assets || [];
+  const trades = data.trades || [];
+  const pf = usePortfolio(assets, trades, data.quotes);
+  const cfg = data.settings?.market || {};
+  useEffect(() => { marketData.configura(cfg); }, [cfg.twelvedata, cfg.finnhub, cfg.alphavantage, cfg.proxy]); // eslint-disable-line
+  const [esitoAgg, setEsitoAgg] = useState(null);
+  const [vista, setVista] = useState("portafoglio");
+
+  const saveAsset = (a) => {
+    update((d) => { if (!d.assets) d.assets = []; const i = d.assets.findIndex((x) => x.id === a.id); if (i >= 0) d.assets[i] = a; else d.assets.push(a); return d; });
+    setAssetModal(null); notify(assets.some((x) => x.id === a.id) ? "Strumento aggiornato" : `${a.nome} aggiunto`);
+  };
+  const saveTrade = (t) => {
+    update((d) => { if (!d.trades) d.trades = []; const i = d.trades.findIndex((x) => x.id === t.id); if (i >= 0) d.trades[i] = t; else d.trades.push(t); return d; });
+    setTradeModal(null); notify("Operazione registrata");
+  };
+  const setPrezzo = (assetId, q) => update((d) => { if (!d.quotes) d.quotes = {}; d.quotes[assetId] = { ...(d.quotes[assetId] || {}), ...q }; return d; });
+
+  /* aggiorna tutte le posizioni provando i provider in cascata; nessun errore rompe la pagina */
+  const aggiornaTutti = async () => {
+    if (!pf.aperte.length) return;
+    setAggiornando(true);
+    let ok = 0; const falliti = [];
+    for (const a of pf.aperte) {
+      try {
+        const q = await marketData.quote(a, { forza: true });
+        setPrezzo(a.id, { prezzo: q.prezzo, variazione: q.variazione, valuta: q.valuta || a.valuta, fonte: q.fonte, aggiornato: new Date().toISOString() });
+        /* ogni prezzo valido diventa un punto di storico: il grafico funziona anche senza API */
+        update((d) => {
+          if (!d.quotes) d.quotes = {};
+          const st = d.quotes[a.id]?.storico || [];
+          const oggi = todayISO();
+          const senzaOggi = st.filter((p) => p.data !== oggi);
+          d.quotes[a.id] = { ...(d.quotes[a.id] || {}), storico: [...senzaOggi, { data: oggi, prezzo: q.prezzo }].slice(-400) };
+          return d;
+        });
+        ok++;
+      } catch (e) { falliti.push({ nome: a.nome, motivo: e.message, suggerimento: e.suggerimento }); }
+    }
+    setAggiornando(false);
+    setEsitoAgg(falliti.length ? { ok, falliti } : null);
+    notify(falliti.length ? `${ok} aggiornati · ${falliti.length} non riusciti` : `${ok} quotazioni aggiornate`);
+  };
+
+  const plTone = pf.pl >= 0 ? "text-emerald-300" : "text-rose-300";
+
+  return (
+    <div className="max-w-6xl mx-auto">
+      <header className="mb-5 flex items-end justify-between gap-3 flex-wrap" style={{ animation: "fadeUp .5s both" }}>
+        <div>
+          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Investimenti</p>
+          <h1 className="font-display text-xl sm:text-2xl md:text-3xl text-white mt-1">Il tuo portafoglio</h1>
+        </div>
+        <div className="flex gap-2 flex-wrap items-center">
+          <div className="flex gap-1 bg-white/5 rounded-xl p-1">
+            {[{ v: "portafoglio", l: "Portafoglio" }, { v: "mercato", l: "Mercato" }].map((t) => (
+              <button key={t.v} onClick={() => setVista(t.v)} className={`px-3 py-1.5 rounded-lg text-xs transition-all ${vista === t.v ? "bg-white/15 text-white" : "text-slate-400 hover:text-white"}`}>{t.l}</button>
+            ))}
+          </div>
+          {vista === "portafoglio" && (
+            <BtnGhost onClick={aggiornaTutti} disabled={aggiornando || !pf.aperte.length}>
+              {aggiornando ? <span className="flex items-center gap-2"><Spinner />Aggiorno…</span> : "⟳ Quotazioni"}
+            </BtnGhost>
+          )}
+          <BtnPrimary onClick={() => setAssetModal({})}>+ Strumento</BtnPrimary>
+        </div>
+      </header>
+
+      {vista === "mercato" && (
+        <MercatoPanel assets={assets} notify={notify} onAggiungi={(e, q) => {
+          const esistente = assets.find((a) => (a.isin && a.isin === e.isin) || a.ticker === e.t);
+          if (esistente) { setTradeModal({ assetId: esistente.id, prezzo: q?.prezzo || "" }); return; }
+          setAssetModal({ nome: e.nome, ticker: e.t, isin: e.isin, tipo: e.tipo || "ETF", mercato: e.borsa, valuta: e.val,
+            area: AREE.includes(e.area) ? e.area : "Globale", settore: SETTORI.includes(e.settore) ? e.settore : "Diversificato",
+            emittente: e.em, categoria: e.cat, sym_y: e.y || "", sym_s: e.s || "" });
+        }} />
+      )}
+      {vista === "mercato" ? null : (<>
+
+      {esitoAgg && (
+        <Card className="p-4 mb-4 border-amber-400/25" hover={false}>
+          <div className="flex items-start gap-3">
+            <span className="text-lg">ⓘ</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-amber-200">{esitoAgg.ok > 0 ? `${esitoAgg.ok} quotazioni aggiornate, ` : ""}{esitoAgg.falliti.length} non recuperate</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">{esitoAgg.falliti[0].nome}: {esitoAgg.falliti[0].suggerimento || esitoAgg.falliti[0].motivo}</p>
+              <p className="text-[11px] text-slate-500 mt-1">Puoi sempre inserire il prezzo a mano dal dettaglio dello strumento.</p>
+            </div>
+            <button onClick={() => setEsitoAgg(null)} className="text-xs text-slate-500 hover:text-white transition-colors">Chiudi</button>
+          </div>
+        </Card>
+      )}
+
+      {assets.length === 0 ? (
+        <Card className="p-8 text-center" hover={false}>
+          <span className="text-3xl">📈</span>
+          <p className="text-white mt-2">Portafoglio vuoto</p>
+          <p className="text-xs text-slate-500 mt-1 mb-4">Qui compaiono gli strumenti che possiedi. Aggiungine uno e registra i tuoi acquisti, oppure guarda i prezzi nella scheda Mercato.</p>
+          <div className="flex flex-wrap justify-center gap-2 mb-4">
+            {ETF_CATALOG.slice(0, 6).map((e) => (
+              <button key={e.t} onClick={() => setAssetModal({ nome: e.nome, ticker: e.t, isin: e.isin, tipo: "ETF", mercato: e.borsa, valuta: e.val, area: AREE.includes(e.area) ? e.area : "Globale", settore: SETTORI.includes(e.settore) ? e.settore : "Diversificato", emittente: e.em, categoria: e.cat, sym_y: e.y || "", sym_s: e.s || "" })}
+                className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300 hover:bg-white/10 hover:text-white transition-all">+ {e.t}</button>
+            ))}
+          </div>
+          <div className="flex flex-wrap justify-center gap-2">
+            <BtnPrimary onClick={() => setAssetModal({})}>+ Aggiungi strumento</BtnPrimary>
+            <BtnGhost onClick={() => setVista("mercato")}>Vedi il mercato</BtnGhost>
+          </div>
+        </Card>
+      ) : (
+        <>
+          {/* hero portafoglio */}
+          <Card className="p-5 sm:p-6 mb-5 relative overflow-hidden" hover={false} delay={30}>
+            <div className="absolute -top-24 -right-20 w-72 h-72 rounded-full opacity-20 blur-3xl" style={{ background: pf.pl >= 0 ? "radial-gradient(circle,#34D399,transparent 70%)" : "radial-gradient(circle,#FB7185,transparent 70%)" }} />
+            <div className="relative flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-sm text-slate-400 mb-1">Valore del portafoglio</p>
+                <CountEur value={pf.valore} cls="font-display text-3xl sm:text-4xl md:text-5xl text-white tracking-tight tabular-nums" />
+                <div className="mt-2 flex items-center gap-2 flex-wrap">
+                  <Chip tone={pf.pl >= 0 ? "up" : "down"}>{pf.pl >= 0 ? "▲" : "▼"} {eur0(Math.abs(pf.pl))} ({pct(pf.plPct)})</Chip>
+                  {pf.varGiorno !== 0 && <Chip tone={pf.varGiorno >= 0 ? "up" : "down"}>oggi {pf.varGiorno >= 0 ? "+" : "−"}{eur0(Math.abs(pf.varGiorno))}</Chip>}
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-slate-500">Capitale investito</p>
+                <p className="font-display text-xl text-slate-200 tabular-nums">{eur0(pf.investito)}</p>
+              </div>
+            </div>
+            {pf.senzaPrezzi && (
+              <p className="text-[11px] text-amber-300/80 mt-3">Alcuni strumenti non hanno un prezzo: aggiorna le quotazioni o inseriscilo a mano dal dettaglio.</p>
+            )}
+          </Card>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+            {[
+              { l: "Profitto/perdita", v: eur0(pf.pl), sub: pct(pf.plPct), tone: plTone },
+              { l: "Rendimento annuo", v: pf.annuo != null ? pct(pf.annuo, 1) : "—", sub: "stima annualizzata", tone: (pf.annuo ?? 0) >= 0 ? "text-teal-300" : "text-rose-300" },
+              { l: "Dividendi incassati", v: eur0(pf.dividendi), sub: "totale storico", tone: "text-amber-300" },
+              { l: "Realizzato", v: eur0(pf.realizzato), sub: "da vendite chiuse", tone: pf.realizzato >= 0 ? "text-emerald-300" : "text-rose-300" },
+            ].map((c, i) => (
+              <Card key={c.l} className="p-4" delay={i * 45}>
+                <p className="text-xs text-slate-400">{c.l}</p>
+                <p className={`font-display text-lg sm:text-xl mt-1 tabular-nums ${c.tone}`}>{c.v}</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">{c.sub}</p>
+              </Card>
+            ))}
+          </div>
+
+          <div className="grid lg:grid-cols-5 gap-5 mb-5">
+            <Card className="lg:col-span-3 p-5" hover={false} delay={160}>
+              <h2 className="font-display text-white mb-3">Capitale investito nel tempo</h2>
+              <div className="h-52 sm:h-60">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart data={pf.timeline}>
+                    <defs>
+                      <linearGradient id="ginv" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#8B9DF9" stopOpacity={0.4} /><stop offset="100%" stopColor="#8B9DF9" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid vertical={false} stroke="rgba(255,255,255,.05)" />
+                    <XAxis dataKey="mese" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={16} />
+                    <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
+                    <Tooltip content={<ChartTip />} />
+                    <Area type="monotone" dataKey="Investito" stroke="#A5B4FC" strokeWidth={2.5} fill="url(#ginv)" animationDuration={1000} />
+                    <Line type="monotone" dataKey="Valore" stroke="#5EEAD4" strokeWidth={2.5} dot={{ r: 4, fill: "#5EEAD4" }} animationDuration={1100} connectNulls={false} />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+              <p className="text-[11px] text-slate-600 mt-2">La linea teal è il valore di mercato di oggi: senza uno storico dei prezzi non è ricostruibile a ritroso.</p>
+            </Card>
+
+            <Card className="lg:col-span-2 p-5" hover={false} delay={200}>
+              <h2 className="font-display text-white mb-3">Allocazione</h2>
+              <div className="flex flex-col sm:flex-row lg:flex-col sm:items-center lg:items-stretch gap-3">
+                <div className="h-40 w-full sm:w-1/2 lg:w-full shrink-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={pf.perAsset} dataKey="value" innerRadius="55%" outerRadius="85%" paddingAngle={3} animationDuration={1000}>
+                        {pf.perAsset.map((e, i) => <Cell key={i} fill={e.fill} stroke="transparent" />)}
+                      </Pie>
+                      <Tooltip content={<ChartTip />} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-1.5 text-xs flex-1">
+                  {pf.perAsset.slice(0, 8).map((d) => (
+                    <div key={d.name} className="flex items-center justify-between gap-2 min-w-0">
+                      <span className="flex items-center gap-1.5 text-slate-300 truncate"><span className="w-2 h-2 rounded-full shrink-0" style={{ background: d.fill }} />{d.name}</span>
+                      <span className="text-slate-400 tabular-nums shrink-0">{d.peso.toFixed(0)}%</span>
+                    </div>
+                  ))}
+                  {!pf.perAsset.length && <p className="text-slate-500 col-span-2">Nessuna posizione aperta.</p>}
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          {/* posizioni */}
+          <Card className="p-4 sm:p-5 mb-5" hover={false} delay={240}>
+            <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+              <h2 className="font-display text-white">Posizioni</h2>
+              <BtnGhost onClick={() => setTradeModal({})} className="!py-1.5 !text-xs">+ Operazione</BtnGhost>
+            </div>
+            <div className="space-y-2">
+              {pf.posizioni.map((p, i) => (
+                <button key={p.id} onClick={() => setDettaglio(p.id)}
+                  className="w-full text-left flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/[0.06] hover:bg-white/[0.07] hover:border-white/15 transition-all"
+                  style={{ animation: "fadeUp .4s both", animationDelay: `${Math.min(i, 8) * 40}ms` }}>
+                  <span className="w-10 h-10 rounded-xl grid place-items-center text-[11px] font-semibold shrink-0" style={{ background: PALETTE[i % PALETTE.length] + "1f", border: `1px solid ${PALETTE[i % PALETTE.length]}33`, color: PALETTE[i % PALETTE.length] }}>
+                    {(p.ticker || p.nome).slice(0, 4)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-white truncate">{p.nome}</p>
+                    <p className="text-[11px] text-slate-500 truncate">
+                      {p.qta > 0 ? `${p.qta.toLocaleString("it-IT", { maximumFractionDigits: 4 })} quote · medio ${eur(p.medio)}` : "posizione chiusa"}
+                      {p.prezzo ? ` · ultimo ${eur(p.prezzo)}` : " · prezzo mancante"}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-sm text-white tabular-nums">{eur0(p.valore)}</p>
+                    {p.qta > 0 && p.prezzo > 0 && (
+                      <p className={`text-[11px] tabular-nums ${p.pl >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{p.pl >= 0 ? "+" : ""}{eur0(p.pl)} · {pct(p.plPct, 1)}</p>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </Card>
+
+          {/* ripartizioni */}
+          <div className="grid sm:grid-cols-3 gap-4">
+            {[["Area geografica", pf.perArea], ["Settore", pf.perSettore], ["Valuta", pf.perValuta]].map(([titolo, dati], k) => {
+              const tot = dati.reduce((s, d) => s + d.value, 0) || 1;
+              return (
+                <Card key={titolo} className="p-4" hover={false} delay={280 + k * 40}>
+                  <p className="text-xs uppercase tracking-wider text-slate-500 mb-2.5">{titolo}</p>
+                  <div className="space-y-2">
+                    {dati.map((d) => (
+                      <div key={d.name}>
+                        <div className="flex justify-between text-xs mb-1">
+                          <span className="text-slate-300 truncate">{d.name}</span>
+                          <span className="text-slate-400 tabular-nums">{((d.value / tot) * 100).toFixed(0)}%</span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
+                          <div className="h-full rounded-full transition-all duration-700" style={{ width: `${(d.value / tot) * 100}%`, background: d.fill }} />
+                        </div>
+                      </div>
+                    ))}
+                    {!dati.length && <p className="text-xs text-slate-500">Nessun dato.</p>}
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+    </>)}
+
+      {/* i modali restano fuori dalle schede: servono in entrambe le viste */}
+      <AssetModal open={!!assetModal} asset={assetModal} onClose={() => setAssetModal(null)} onSave={saveAsset} />
+      <TradeModal open={!!tradeModal} trade={tradeModal} assets={assets} onClose={() => setTradeModal(null)} onSave={saveTrade} />
+      {dettaglio && (
+        <AssetDetail pos={pf.posizioni.find((p) => p.id === dettaglio)} onClose={() => setDettaglio(null)}
+          onEdit={(a) => { setAssetModal(a); setDettaglio(null); }}
+          onTrade={(assetId) => setTradeModal({ assetId })}
+          onPrezzo={(v) => setPrezzo(dettaglio, { prezzo: v, ts: new Date().toISOString(), fonte: "manuale" })}
+          onDelete={(a) => setConfirmDlg({ msg: `Eliminare "${a.nome}" e le sue ${a.ops.length} operazioni?`, onOk: () => { update((d) => { d.assets = d.assets.filter((x) => x.id !== a.id); d.trades = d.trades.filter((t) => t.assetId !== a.id); delete d.quotes[a.id]; return d; }); setDettaglio(null); notify("Strumento eliminato"); } })}
+          onDelTrade={(id) => update((d) => { d.trades = d.trades.filter((t) => t.id !== id); return d; })} />
+      )}
+    </div>
+  );
+}
+
+/* dettaglio strumento: andamento, performance, storico operazioni */
+function AssetDetail({ pos, onClose, onEdit, onTrade, onPrezzo, onDelete, onDelTrade }) {
+  const [prezzoManuale, setPrezzoManuale] = useState("");
+  const [serie, setSerie] = useState(null);
+  const [caricando, setCaricando] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    if (pos && quotesService.attivo) {
+      setCaricando(true);
+      quotesService.provider.history?.(pos.ticker || pos.isin, 90)
+        .then((s) => vivo && setSerie(s))
+        .catch(() => {})
+        .finally(() => vivo && setCaricando(false));
+    }
+    return () => { vivo = false; };
+  }, [pos?.id]); // eslint-disable-line
+  if (!pos) return null;
+
+  const acquisti = pos.ops.filter((o) => o.tipo === "acquisto");
+  const su = pos.pl >= 0;
+  const linea = su ? "#34D399" : "#FB7185";
+
+  return createPortal(
+    <div className="fixed inset-0 z-[75] overflow-y-auto" style={{ animation: "fadeIn .2s both" }}>
+      <div className="fixed inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative max-w-3xl mx-auto sm:my-8 rounded-none sm:rounded-3xl overflow-hidden border-0 sm:border border-white/10 min-h-full sm:min-h-0"
+        style={{ background: "rgba(12,15,23,.98)", animation: "popIn .32s cubic-bezier(.22,1,.36,1) both", paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <div className="p-4 sm:p-6">
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <div className="min-w-0">
+              <p className="text-[11px] uppercase tracking-wider text-slate-500">{pos.tipo} · {pos.mercato || pos.valuta}</p>
+              <h2 className="font-display text-xl sm:text-2xl text-white truncate">{pos.nome}</h2>
+              <p className="text-xs text-slate-500">{[pos.ticker, pos.isin, pos.broker].filter(Boolean).join(" · ")}</p>
+            </div>
+            <button onClick={onClose} aria-label="Chiudi" className="w-9 h-9 shrink-0 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 transition-all hover:rotate-90">✕</button>
+          </div>
+
+          <div className="flex flex-wrap items-end gap-4 mb-4">
+            <div>
+              <p className="font-display text-3xl text-white tabular-nums">{pos.prezzo ? eur(pos.prezzo) : "—"}</p>
+              {pos.varGiorno != null && <span className={`text-sm ${pos.varGiorno >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{pct(pos.varGiorno)} oggi</span>}
+            </div>
+            <div className="ml-auto text-right">
+              <p className="text-xs text-slate-500">Valore posizione</p>
+              <p className="font-display text-xl text-white tabular-nums">{eur0(pos.valore)}</p>
+              {pos.qta > 0 && pos.prezzo > 0 && <span className={`text-xs ${su ? "text-emerald-300" : "text-rose-300"}`}>{su ? "+" : ""}{eur0(pos.pl)} · {pct(pos.plPct, 1)}</span>}
+            </div>
+          </div>
+
+          {/* grafico andamento */}
+          <div className="h-48 sm:h-56 rounded-2xl border border-white/[0.06] bg-white/[0.02] mb-4 p-2">
+            {caricando ? (
+              <div className="h-full grid place-items-center"><Spinner size={18} /></div>
+            ) : serie?.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={serie}>
+                  <defs>
+                    <linearGradient id="gass" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={linea} stopOpacity={0.35} /><stop offset="100%" stopColor={linea} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="data" tick={{ fill: "#64748B", fontSize: 10 }} axisLine={false} tickLine={false} minTickGap={40} />
+                  <YAxis domain={["dataMin", "dataMax"]} hide />
+                  <Tooltip content={<ChartTip />} />
+                  <Area type="monotone" dataKey="prezzo" name="Prezzo" stroke={linea} strokeWidth={2} fill="url(#gass)" animationDuration={900} />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full grid place-items-center text-center px-4">
+                <div>
+                  <p className="text-xs text-slate-500">Storico non disponibile senza un provider di quotazioni.</p>
+                  <div className="flex gap-2 mt-2 justify-center">
+                    <Input type="number" step="0.0001" placeholder="prezzo attuale" value={prezzoManuale} onChange={(e) => setPrezzoManuale(e.target.value)} className="!w-32 !py-1.5 !text-xs" />
+                    <BtnGhost onClick={() => { const v = Number(prezzoManuale); if (v > 0) { onPrezzo(v); setPrezzoManuale(""); } }} className="!py-1.5 !text-xs">Aggiorna</BtnGhost>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4">
+            {[
+              { l: "Quote", v: pos.qta.toLocaleString("it-IT", { maximumFractionDigits: 4 }) },
+              { l: "Prezzo medio", v: eur(pos.medio) },
+              { l: "Investito", v: eur0(pos.costo) },
+              { l: "Commissioni", v: eur(pos.commissioni) },
+            ].map((c) => (
+              <div key={c.l} className="rounded-xl bg-white/[0.04] border border-white/[0.06] p-3">
+                <p className="text-[10px] text-slate-500">{c.l}</p>
+                <p className="text-sm text-white tabular-nums mt-0.5">{c.v}</p>
+              </div>
+            ))}
+          </div>
+
+          {(pos.area || pos.settore || pos.note) && (
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3 mb-4">
+              <div className="flex flex-wrap gap-2 mb-1.5">
+                {pos.area && <Chip>{pos.area}</Chip>}
+                {pos.settore && <Chip>{pos.settore}</Chip>}
+                {pos.valuta && <Chip>{pos.valuta}</Chip>}
+              </div>
+              {pos.note && <p className="text-xs text-slate-400 leading-relaxed">{pos.note}</p>}
+            </div>
+          )}
+
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs uppercase tracking-wider text-slate-500">Storico operazioni</p>
+            <BtnGhost onClick={() => onTrade(pos.id)} className="!py-1.5 !text-xs">+ Operazione</BtnGhost>
+          </div>
+          <div className="divide-y divide-white/[0.05] mb-4">
+            {pos.ops.slice().reverse().map((o) => (
+              <div key={o.id} className="group flex items-center gap-3 py-2.5">
+                <span className={`w-8 h-8 rounded-lg grid place-items-center text-xs shrink-0 ${o.tipo === "acquisto" ? "bg-emerald-400/15 text-emerald-300" : o.tipo === "vendita" ? "bg-rose-400/15 text-rose-300" : "bg-amber-400/15 text-amber-300"}`}>
+                  {o.tipo === "acquisto" ? "↓" : o.tipo === "vendita" ? "↑" : "€"}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-white capitalize">{o.tipo}</p>
+                  <p className="text-[11px] text-slate-500">{fmtDate(o.data)} · {o.quantita.toLocaleString("it-IT", { maximumFractionDigits: 4 })} × {eur(o.prezzo)}{o.commissioni ? ` · comm. ${eur(o.commissioni)}` : ""}</p>
+                </div>
+                <span className="text-sm text-slate-200 tabular-nums">{eur0(o.quantita * o.prezzo)}</span>
+                <button onClick={() => onDelTrade(o.id)} className="w-7 h-7 rounded-lg bg-white/5 hover:bg-rose-500/20 text-xs text-slate-400 hover:text-rose-300 opacity-0 group-hover:opacity-100 transition-all">🗑</button>
+              </div>
+            ))}
+            {!pos.ops.length && <EmptyState text="Nessuna operazione registrata." />}
+          </div>
+
+          <div className="modal-actions flex flex-wrap items-center gap-2 pt-3 border-t border-white/[0.06]">
+            <BtnGhost onClick={() => onEdit(pos)}>Modifica</BtnGhost>
+            <button onClick={() => onDelete(pos)} className="text-xs text-rose-300/70 hover:text-rose-300 px-2 transition-colors">Elimina</button>
+            <div className="flex-1" />
+            <BtnPrimary onClick={() => onTrade(pos.id)}>+ Operazione</BtnPrimary>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+/* ---- Mercato: prezzi e andamento degli ETF anche senza possederli ---- */
+function Sparkline({ punti, colore = "#8B9DF9", w = 90, h = 28 }) {
+  if (!punti?.length || punti.length < 2) return <div style={{ width: w, height: h }} className="rounded bg-white/[0.04]" />;
+  const val = punti.map((p) => p.prezzo);
+  const min = Math.min(...val), max = Math.max(...val), span = max - min || 1;
+  const d = punti.map((p, i) => `${(i / (punti.length - 1)) * w},${h - ((p.prezzo - min) / span) * (h - 4) - 2}`).join(" L");
+  const su = val[val.length - 1] >= val[0];
+  const c = su ? "#4ADE80" : "#FB7185";
+  return (
+    <svg width={w} height={h} className="shrink-0 overflow-visible">
+      <polyline points={d.replace(/ L/g, " ")} fill="none" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={w} cy={h - ((val[val.length - 1] - min) / span) * (h - 4) - 2} r="2.2" fill={c} />
+    </svg>
+  );
+}
+
+function MercatoPanel({ assets, onAggiungi, notify }) {
+  const [dati, setDati] = useState({});      // ticker → { prezzo, variazione, fonte, storico }
+  const [caricando, setCaricando] = useState(false);
+  const [errore, setErrore] = useState(null);
+  const [filtro, setFiltro] = useState("");
+  const posseduti = useMemo(() => new Set(assets.map((a) => (a.isin || a.ticker || "").toUpperCase())), [assets]);
+
+  const lista = useMemo(() => {
+    const q = filtro.trim().toUpperCase();
+    return ETF_CATALOG.filter((e) => !q || e.t.includes(q) || e.nome.toUpperCase().includes(q) || e.em.toUpperCase().includes(q) || e.cat.toUpperCase().includes(q));
+  }, [filtro]);
+
+  const carica = async () => {
+    setCaricando(true); setErrore(null);
+    const nuovi = { ...dati };
+    let ok = 0; let primoErrore = null;
+    for (const e of lista.slice(0, 14)) {
+      const asset = { nome: e.nome, ticker: e.t, isin: e.isin, tipo: e.tipo || "ETF", valuta: e.val, mercato: e.borsa, sym_y: e.y, sym_s: e.s };
+      try {
+        const q = await marketData.quote(asset);
+        let storico = null;
+        try { storico = await marketData.history(asset, 90); } catch { /* il grafico è un extra */ }
+        nuovi[e.t] = { ...q, storico: storico?.slice(-40) || null };
+        ok++;
+      } catch (err) { if (!primoErrore) primoErrore = err; }
+    }
+    setDati(nuovi); setCaricando(false);
+    if (!ok) setErrore(primoErrore?.suggerimento || primoErrore?.message || "Nessuna fonte ha risposto.");
+    else notify?.(`${ok} quotazioni caricate`);
+  };
+
+  return (
+    <div style={{ animation: "fadeUp .4s both" }}>
+      <Card className="p-4 mb-4" hover={false}>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-white">Mercato</h2>
+            <p className="text-xs text-slate-500 mt-0.5">I principali ETF europei con prezzo e andamento a 90 giorni. Aggiungine uno al portafoglio per registrare i tuoi acquisti.</p>
+          </div>
+          <div className="flex gap-2 shrink-0">
+            <Input placeholder="Filtra…" value={filtro} onChange={(e) => setFiltro(e.target.value)} className="!w-32" />
+            <BtnPrimary onClick={carica} disabled={caricando}>
+              {caricando ? <span className="flex items-center gap-2"><Spinner />Carico…</span> : "⟳ Quotazioni"}
+            </BtnPrimary>
+          </div>
+        </div>
+        {errore && (
+          <div className="mt-3 rounded-xl border border-amber-400/25 bg-amber-500/[0.07] p-3">
+            <p className="text-xs text-amber-200">Nessuna quotazione recuperata.</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">{errore}</p>
+            <p className="text-[11px] text-slate-500 mt-1">Controlla il ponte in Impostazioni: dev'essere un indirizzo che inoltra le richieste, con <code className="text-indigo-300">{"{url}"}</code> al posto della destinazione.</p>
+          </div>
+        )}
+      </Card>
+
+      <div className="grid sm:grid-cols-2 gap-3">
+        {lista.map((e, i) => {
+          const q = dati[e.t];
+          const su = (q?.variazione ?? 0) >= 0;
+          const gia = posseduti.has((e.isin || e.t).toUpperCase());
+          return (
+            <Card key={e.t + e.borsa} className="p-4" delay={Math.min(i, 10) * 35}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-semibold text-indigo-300">{e.t}</span>
+                    {gia && <Chip tone="up">in portafoglio</Chip>}
+                  </div>
+                  <p className="text-sm text-white truncate mt-0.5">{e.nome}</p>
+                  <p className="text-[11px] text-slate-500 truncate">{e.isin ? e.isin + " · " : ""}{e.borsa} · {e.em}</p>
+                </div>
+                <Sparkline punti={q?.storico} />
+              </div>
+              <div className="flex items-end justify-between gap-2 mt-3">
+                <div>
+                  {q ? (
+                    <>
+                      <p className="font-display text-lg text-white tabular-nums">{eur(q.prezzo)}</p>
+                      <p className={`text-[11px] tabular-nums ${su ? "text-emerald-300" : "text-rose-300"}`}>
+                        {q.variazione != null ? `${su ? "▲" : "▼"} ${Math.abs(q.variazione).toFixed(2)}%` : "—"}
+                        <span className="text-slate-600 ml-1.5">{q.fonte}</span>
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-slate-600">{caricando ? "…" : "prezzo non caricato"}</p>
+                  )}
+                </div>
+                <BtnGhost onClick={() => onAggiungi(e, q)} className="!py-1.5 !text-xs">{gia ? "Nuovo acquisto" : "+ Portafoglio"}</BtnGhost>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function AssetModal({ open, asset, onClose, onSave }) {
+  const [f, setF] = useState(null);
+  const [ricerca, setRicerca] = useState("");
+  useEffect(() => { if (open) { const a = asset || {}; setRicerca(""); setF({ id: a.id, nome: a.nome || "", ticker: a.ticker || "", isin: a.isin || "", tipo: a.tipo || "ETF", mercato: a.mercato || "", valuta: a.valuta || "EUR", broker: a.broker || "", area: a.area || "Globale", settore: a.settore || "Diversificato", note: a.note || "", emittente: a.emittente || "", categoria: a.categoria || "", sym_y: a.sym_y || "", sym_s: a.sym_s || "" }); } }, [open, asset]);
+  if (!open || !f) return null;
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  /* ricerca sul catalogo interno: basta scrivere VWCE, SWDA, CSSPX… */
+  const risultati = ricerca.trim().length >= 2 ? marketData.cerca(ricerca) : [];
+  const scegli = (e) => {
+    setF((x) => ({ ...x, nome: e.nome, ticker: e.t, isin: e.isin, mercato: e.borsa, valuta: e.val,
+      area: AREE.includes(e.area) ? e.area : "Globale", settore: SETTORI.includes(e.settore) ? e.settore : "Diversificato",
+      tipo: e.tipo || "ETF", emittente: e.em, categoria: e.cat, sym_y: e.y || "", sym_s: e.s || "" }));
+    setRicerca("");
+  };
+  return (
+    <Modal open={open} onClose={onClose} title={f.id ? "Modifica strumento" : "Nuovo strumento"} wide>
+      <div className="space-y-3">
+        {!f.id && (
+          <div className="relative">
+            <Label>Cerca lo strumento</Label>
+            <Input value={ricerca} onChange={(e) => setRicerca(e.target.value)} placeholder="Scrivi VWCE, SWDA, CSSPX, EIMI, un ISIN o un nome…" autoFocus />
+            {risultati.length > 0 && (
+              <div className="absolute z-30 mt-1 w-full rounded-xl overflow-hidden border border-white/15 shadow-2xl max-h-60 overflow-y-auto" style={{ background: "rgba(14,17,26,.97)", backdropFilter: "blur(20px)", animation: "popIn .18s both" }}>
+                {risultati.map((e) => (
+                  <button key={e.t + e.borsa} onClick={() => scegli(e)} className="w-full flex items-start gap-2 px-3 py-2 text-left hover:bg-white/10 transition-colors border-b border-white/[0.04] last:border-0">
+                    <span className="text-[11px] font-semibold text-indigo-300 w-14 shrink-0 mt-0.5">{e.t}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="text-sm text-white block truncate">{e.nome}</span>
+                      <span className="text-[11px] text-slate-500 block truncate">{e.isin ? e.isin + " · " : ""}{e.borsa} · {e.em}</span>
+                    </span>
+                    <span className="text-[10px] text-slate-600 shrink-0 mt-0.5">{e.val}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="text-[11px] text-slate-500 mt-1">Oppure compila i campi a mano qui sotto.</p>
+          </div>
+        )}
+        <div><Label>Nome</Label><Input value={f.nome} onChange={(e) => set("nome", e.target.value)} placeholder="es. Vanguard FTSE All-World" /></div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>Ticker</Label><Input value={f.ticker} onChange={(e) => set("ticker", e.target.value.toUpperCase())} placeholder="es. VWCE.DE" /></div>
+          <div><Label>ISIN</Label><Input value={f.isin} onChange={(e) => set("isin", e.target.value.toUpperCase())} placeholder="IE00BK5BQT80" /></div>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div><Label>Tipo</Label><Select value={f.tipo} onChange={(e) => set("tipo", e.target.value)}>{ASSET_TYPES.map((t) => <option key={t}>{t}</option>)}</Select></div>
+          <div><Label>Mercato</Label><Input value={f.mercato} onChange={(e) => set("mercato", e.target.value)} placeholder="Xetra" /></div>
+          <div><Label>Valuta</Label><Select value={f.valuta} onChange={(e) => set("valuta", e.target.value)}>{["EUR", "USD", "GBP", "CHF"].map((v) => <option key={v}>{v}</option>)}</Select></div>
+          <div><Label>Broker</Label><Input value={f.broker} onChange={(e) => set("broker", e.target.value)} placeholder="Fineco" /></div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>Area</Label><Select value={f.area} onChange={(e) => set("area", e.target.value)}>{AREE.map((a) => <option key={a}>{a}</option>)}</Select></div>
+          <div><Label>Settore</Label><Select value={f.settore} onChange={(e) => set("settore", e.target.value)}>{SETTORI.map((s2) => <option key={s2}>{s2}</option>)}</Select></div>
+        </div>
+        <div><Label>Note</Label><Input value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="TER, politica dividendi, strategia…" /></div>
+        {(f.emittente || f.categoria) && <p className="text-[11px] text-slate-500">{[f.emittente, f.categoria].filter(Boolean).join(" · ")}</p>}
+        <p className="text-[11px] text-slate-500">Scegliendo dall'elenco, i simboli per le quotazioni vengono impostati da soli.</p>
+      </div>
+      <div className="modal-actions flex justify-end gap-3 mt-5">
+        <BtnGhost onClick={onClose}>Annulla</BtnGhost>
+        <BtnPrimary onClick={() => { if (!f.nome.trim()) return; onSave({ ...f, id: f.id || uid(), nome: f.nome.trim() }); }}>{f.id ? "Salva" : "Aggiungi"}</BtnPrimary>
+      </div>
+    </Modal>
+  );
+}
+
+function TradeModal({ open, trade, assets, onClose, onSave }) {
+  const [f, setF] = useState(null);
+  useEffect(() => { if (open) { const t = trade || {}; setF({ id: t.id, assetId: t.assetId || assets[0]?.id || "", data: t.data || todayISO(), tipo: t.tipo || "acquisto", quantita: t.quantita ?? "", prezzo: t.prezzo ?? "", commissioni: t.commissioni ?? "", note: t.note || "" }); } }, [open, trade, assets]);
+  if (!open || !f) return null;
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const totale = (Number(f.quantita) || 0) * (Number(f.prezzo) || 0) + (Number(f.commissioni) || 0);
+  return (
+    <Modal open={open} onClose={onClose} title={f.id ? "Modifica operazione" : "Nuova operazione"}>
+      <div className="space-y-3">
+        <div className="flex gap-1 bg-white/5 rounded-xl p-1">
+          {[{ v: "acquisto", l: "Acquisto" }, { v: "vendita", l: "Vendita" }, { v: "dividendo", l: "Dividendo" }].map((t) => (
+            <button key={t.v} onClick={() => set("tipo", t.v)} className={`flex-1 py-1.5 rounded-lg text-sm transition-all ${f.tipo === t.v ? "bg-white/15 text-white" : "text-slate-400"}`}>{t.l}</button>
+          ))}
+        </div>
+        <div><Label>Strumento</Label><Select value={f.assetId} onChange={(e) => set("assetId", e.target.value)}>{assets.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}</Select></div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>{f.tipo === "dividendo" ? "Quote possedute" : "Quantità"}</Label><Input type="number" step="0.0001" value={f.quantita} onChange={(e) => set("quantita", e.target.value)} placeholder="10" autoFocus /></div>
+          <div><Label>{f.tipo === "dividendo" ? "Dividendo per quota" : "Prezzo unitario"}</Label><Input type="number" step="0.0001" value={f.prezzo} onChange={(e) => set("prezzo", e.target.value)} placeholder="98,50" /></div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>Data</Label><Input type="date" value={f.data} onChange={(e) => set("data", e.target.value)} /></div>
+          <div><Label>Commissioni</Label><Input type="number" step="0.01" value={f.commissioni} onChange={(e) => set("commissioni", e.target.value)} placeholder="2,95" /></div>
+        </div>
+        {totale > 0 && <p className="text-[11px] text-slate-500">Totale operazione: <b className="text-white">{eur(totale)}</b></p>}
+        <div><Label>Note</Label><Input value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="PAC mensile…" /></div>
+      </div>
+      <div className="modal-actions flex justify-end gap-3 mt-5">
+        <BtnGhost onClick={onClose}>Annulla</BtnGhost>
+        <BtnPrimary onClick={() => { const q = Number(f.quantita), p = Number(f.prezzo); if (!(q > 0) || !(p >= 0) || !f.assetId) return; onSave({ ...f, id: f.id || uid(), quantita: q, prezzo: p, commissioni: Number(f.commissioni) || 0 }); }}>{f.id ? "Salva" : "Registra"}</BtnPrimary>
+      </div>
+    </Modal>
   );
 }
 
@@ -3643,7 +5767,7 @@ function AccountModal({ open, acc, onClose, update, notify }) {
         <div><Label>Nome</Label><Input value={f.nome} onChange={(e) => set("nome", e.target.value)} placeholder="es. Conto Intesa" autoFocus /></div>
         <div className="grid grid-cols-2 gap-3">
           <div><Label>Tipo</Label><Select value={f.tipo} onChange={(e) => { set("tipo", e.target.value); if (!isEdit) set("icona", ACCOUNT_ICON_BY_TYPE[e.target.value] || "💼"); }}>{ACCOUNT_TYPES.map((t) => <option key={t}>{t}</option>)}</Select></div>
-          <div><Label>Saldo iniziale €</Label><Input type="number" step="0.01" value={f.saldoIniziale} onChange={(e) => set("saldoIniziale", e.target.value)} placeholder="0,00" /></div>
+          <div><Label>Saldo iniziale €</Label><Input type="number" inputMode="decimal" step="0.01" value={f.saldoIniziale} onChange={(e) => set("saldoIniziale", e.target.value)} placeholder="0,00" /></div>
         </div>
         <div><Label>Icona</Label>
           <div className="grid grid-cols-7 sm:grid-cols-9 gap-1.5">
@@ -4097,6 +6221,71 @@ function Obiettivi({ data, update, notify, setConfirmDlg }) {
   );
 }
 
+function QuotesSettings({ data, update, notify }) {
+  const cfg = data.settings?.market || { twelvedata: "", finnhub: "", alphavantage: "", proxy: "" };
+  const [f, setF] = useState(cfg);
+  const [prova, setProva] = useState(null);
+  const [testing, setTesting] = useState(false);
+  useEffect(() => { setF(data.settings?.market || {}); }, [data.settings?.market]);
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const salva = () => { update((d) => { d.settings.market = f; return d; }); marketData.configura(f); notify("Impostazioni quotazioni salvate"); };
+
+  const testa = async () => {
+    setTesting(true); setProva(null);
+    marketData.configura(f);
+    const campione = { nome: "Vanguard FTSE All-World", ticker: "VWCE", isin: "IE00BK5BQT80", tipo: "ETF", valuta: "EUR", mercato: "Xetra" };
+    try {
+      const q = await marketData.quote(campione, { forza: true });
+      setProva({ ok: true, msg: `VWCE a ${eur(q.prezzo)} · fonte: ${q.fonte}` });
+    } catch (e) { setProva({ ok: false, msg: e.message, hint: e.suggerimento }); }
+    setTesting(false);
+  };
+
+  return (
+    <Card className="p-5 mb-4" hover={false} delay={90}>
+      <h2 className="font-display text-white mb-1">Quotazioni degli investimenti</h2>
+      <p className="text-xs text-slate-500 mb-4">L'app prova più fonti in sequenza e usa la prima che risponde. Senza configurare nulla funzionano già le criptovalute; per gli ETF serve una chiave gratuita o un ponte per le richieste.</p>
+
+      <div className="space-y-3">
+        <div className="grid sm:grid-cols-3 gap-3">
+          <div><Label>Twelve Data</Label><Input type="password" placeholder="chiave (facoltativa)" value={f.twelvedata || ""} onChange={(e) => set("twelvedata", e.target.value.trim())} /></div>
+          <div><Label>Alpha Vantage</Label><Input type="password" placeholder="chiave (facoltativa)" value={f.alphavantage || ""} onChange={(e) => set("alphavantage", e.target.value.trim())} /></div>
+          <div><Label>Finnhub</Label><Input type="password" placeholder="chiave (facoltativa)" value={f.finnhub || ""} onChange={(e) => set("finnhub", e.target.value.trim())} /></div>
+        </div>
+        <div>
+          <Label>Ponte per Yahoo e Stooq (facoltativo)</Label>
+          <Input placeholder="https://corsproxy.io/?{url}" value={f.proxy || ""} onChange={(e) => set("proxy", e.target.value.trim())} />
+          <p className="text-[11px] text-slate-500 mt-1">Yahoo e Stooq non permettono chiamate dirette dal browser. Con un servizio ponte diventano utilizzabili, anche per gli ETF europei e lo storico dei prezzi.</p>
+          {f.proxy?.trim() && (
+            <p className="text-[11px] mt-1 text-slate-400">
+              Verrà chiamato così: <code className="text-indigo-300 break-all">{viaPonte(f.proxy, "https://query1.finance.yahoo.com/…").slice(0, 90)}…</code>
+              {!f.proxy.includes("{url}") && <span className="block text-amber-300/80 mt-0.5">Suggerimento: la forma più chiara è terminare con <code>?url={"{url}"}</code>.</span>}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <BtnPrimary onClick={salva}>Salva</BtnPrimary>
+          <BtnGhost onClick={testa} disabled={testing}>{testing ? <span className="flex items-center gap-2"><Spinner />Provo…</span> : "Prova con VWCE"}</BtnGhost>
+        </div>
+        {prova && (
+          <div className={`rounded-xl p-3 text-xs border ${prova.ok ? "border-emerald-400/25 bg-emerald-500/[0.07] text-emerald-200" : "border-amber-400/25 bg-amber-500/[0.07] text-amber-200"}`} style={{ animation: "fadeUp .3s both" }}>
+            {prova.ok ? "✓ " : "ⓘ "}{prova.msg}
+            {prova.hint && <p className="text-slate-400 mt-1">{prova.hint}</p>}
+            {!prova.ok && <p className="text-slate-500 mt-1">Puoi comunque aggiornare i prezzi a mano: il portafoglio resta accurato.</p>}
+          </div>
+        )}
+        <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
+          <p className="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Ordine con cui vengono provate le fonti</p>
+          <div className="flex flex-wrap gap-1.5">
+            {[["CoinGecko", "crypto · sempre attivo"], ["Twelve Data", f.twelvedata ? "pronto" : "senza chiave"], ["Yahoo", f.proxy ? "pronto" : "serve il ponte"], ["Stooq", f.proxy ? "pronto" : "serve il ponte"], ["Alpha Vantage", f.alphavantage ? "pronto" : "senza chiave"], ["Finnhub", f.finnhub ? "pronto" : "senza chiave"]].map(([nome, stato], i) => (
+              <span key={nome} className={`text-[11px] px-2 py-1 rounded-lg border ${/pronto|sempre/.test(stato) ? "text-emerald-200 border-emerald-400/25 bg-emerald-400/10" : "text-slate-500 border-white/10"}`}>{i + 1}. {nome} · {stato}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
 function SheetsSettings({ syncCfg, saveSyncCfg, syncState, pushNow, pullNow, pendingPush, data, notify }) {
   const [f, setF] = useState(syncCfg);
   const [testing, setTesting] = useState(false);
@@ -4196,6 +6385,8 @@ function Impostazioni({ data, update, backups, manualBackup, restoreBackup, expo
       </header>
 
       <SheetsSettings {...{ syncCfg, saveSyncCfg, syncState, pushNow, pullNow, pendingPush, data, notify }} />
+
+      <QuotesSettings data={data} update={update} notify={notify} />
 
       <Card className="p-5 mb-4" hover={false} delay={60}>
         <h2 className="font-display text-white mb-1">Esporta e importa</h2>
@@ -4373,7 +6564,7 @@ function TxModal({ open, tx, onClose, onSave, data, setCatEditor }) {
       </div>
       {isTr && <p className="text-[11px] text-slate-500 mb-3 -mt-1">Sposta denaro tra i tuoi conti: non conta come spesa né come entrata, e il patrimonio totale resta invariato.</p>}
       <div className="space-y-3">
-        <div><Label>Importo</Label><Input type="number" step="0.01" placeholder="0,00" value={form.importo} onChange={(e) => set("importo", e.target.value)} autoFocus /></div>
+        <div><Label>Importo</Label><Input type="number" inputMode="decimal" step="0.01" placeholder="0,00" value={form.importo} onChange={(e) => set("importo", e.target.value)} autoFocus /></div>
         {isTr ? (
           <>
             <div className="grid grid-cols-2 gap-3">
@@ -4433,7 +6624,7 @@ function CommandPalette({ open, onClose, nav, setPage, txs, catById, onNew }) {
   const pages = nav.filter((n) => n.label.toLowerCase().includes(ql));
   const found = q.length > 1 ? txs.filter((t) => `${t.note || ""} ${catById[t.categoria]?.nome || ""}`.toLowerCase().includes(ql)).slice(0, 5) : [];
   return (
-    <div className="fixed inset-0 z-[90] flex items-start justify-center pt-20 sm:pt-24 p-4" style={{ animation: "fadeIn .15s both" }}>
+    <div className="fixed inset-0 z-[95] flex items-start justify-center pt-20 sm:pt-24 p-4" style={{ animation: "fadeIn .15s both" }}>
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative glass-strong rounded-2xl w-full max-w-lg overflow-hidden" style={{ animation: "popIn .25s cubic-bezier(.22,1,.36,1) both" }}>
         <input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca pagine, movimenti, azioni…" className="w-full bg-transparent px-5 py-4 text-white placeholder-slate-500 outline-none border-b border-white/10" />
@@ -4477,6 +6668,11 @@ function StyleTag() {
       @keyframes sheetIn { from { opacity: 0; transform: translateY(24px) scale(.99); } to { opacity: 1; transform: none; } }
       @media (min-width: 640px) { @keyframes sheetIn { from { opacity: 0; transform: scale(.96) translateY(8px); } to { opacity: 1; transform: none; } } }
       /* i pulsanti restano sempre a portata, anche a modale scorrevole */
+      @media (max-width: 639px) {
+        .modal-sheet .modal-actions { flex-direction: column-reverse; align-items: stretch; }
+        .modal-sheet .modal-actions > button { width: 100%; padding-top: .7rem; padding-bottom: .7rem; }
+        .modal-sheet .modal-actions > .flex-1 { display: none; }
+      }
       .modal-sheet .modal-actions { position: sticky; bottom: -1rem; z-index: 2; padding: .75rem 0 1rem;
         margin-bottom: -1rem; background: linear-gradient(to top, rgba(16,19,28,.98) 62%, rgba(16,19,28,0)); }
       /* spazio sotto: la barra di navigazione mobile non deve coprire i contenuti */
