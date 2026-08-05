@@ -479,7 +479,11 @@ class GoogleSheetsProvider extends DataProvider {
     let totalRows = 0;
     SCHEMA_KEYS.forEach((k) => {
       const def = SHEET_SCHEMA[k];
-      const raw = sheets[def.sheet] || [];
+      const raw = sheets[def.sheet];
+      /* Foglio ASSENTE ≠ foglio vuoto: se manca del tutto (per esempio perché è una
+         sezione nuova non ancora inviata) la chiave viene omessa, così il successivo
+         merge non azzera i dati che esistono solo in locale. */
+      if (raw == null) return;
       const body = raw.length && String(raw[0][0]).toLowerCase() === String(def.headers[0]).toLowerCase() ? raw.slice(1) : raw;
       totalRows += body.length;
       out[k] = def.unpack(body);
@@ -505,6 +509,18 @@ class FinanceRepository {
   ping() { if (!this.remote) throw new SyncError("Sincronizzazione non configurata.", { retriable: false }); return this.remote.ping(); }
 }
 const repository = new FinanceRepository();
+
+/** Unione prudente: una collezione remota vuota non cancella quella locale,
+    perché quasi sempre significa "foglio non ancora popolato", non "svuotato". */
+function uniscePreservando(locale, remoto) {
+  const out = { ...remoto };
+  Object.keys(remoto).forEach((k) => {
+    const r = remoto[k], l = locale?.[k];
+    if (Array.isArray(r) && r.length === 0 && Array.isArray(l) && l.length > 0) delete out[k];
+    if (r && typeof r === "object" && !Array.isArray(r) && Object.keys(r).length === 0 && l && Object.keys(l).length > 0) delete out[k];
+  });
+  return out;
+}
 
 /** Estrae dallo stato completo solo le collezioni sincronizzabili. */
 const syncableState = (d) => ({ transactions: d.transactions, accounts: d.accounts, categories: d.categories, budgets: d.budgets, goals: d.goals, groups: d.groups, trips: d.trips || [], tripExpenses: d.tripExpenses || [], wishlist: d.wishlist || [], jobs: d.jobs || [], salaryEvents: d.salaryEvents || [], assets: d.assets || [], trades: d.trades || [], payslips: d.payslips || [], tfrEntries: d.tfrEntries || [], documenti: d.documenti || [], quotes: d.quotes || {} });
@@ -829,7 +845,7 @@ function App() {
         try {
           const remote = await repository.pull();
           if (remote) {
-            const merged = normalize({ ...d, ...remote });
+            const merged = normalize({ ...d, ...uniscePreservando(d, remote) });
             setData(merged);
             await repository.saveLocal(merged);
             setSyncState("ok"); setSyncError(null);
@@ -879,7 +895,7 @@ function App() {
     try {
       const remote = await repository.pull();
       if (!remote) { notify("Il foglio è vuoto: invia prima i tuoi dati"); setSyncState("ok"); return; }
-      setData((d) => { const merged = normalize({ ...d, ...remote }); repository.saveLocal(merged); return merged; });
+      setData((d) => { const merged = normalize({ ...d, ...uniscePreservando(d, remote) }); repository.saveLocal(merged); return merged; });
       skipPush.current = true;
       setSyncState("ok"); setSyncError(null); setPendingPush(false);
       notify("Dati aggiornati dal foglio");
@@ -1826,6 +1842,29 @@ const DOC_CATEGORIE = [
 ];
 const docCat = (id) => DOC_CATEGORIE.find((c) => c.id === id) || DOC_CATEGORIE[DOC_CATEGORIE.length - 1];
 
+/** Nome del file su Drive: una regola unica, valida sia per l'archivio
+    sia per i cedolini caricati dalla sezione Stipendio.
+    Con il mese  → Cedolino_Luglio_2026.pdf
+    Con l'anno   → CU_2026.pdf
+    Senza date   → Documento_2026-08-05.pdf */
+function nomeFileDocumento({ tipo, mese, anno, originale }) {
+  const cat = docCat(tipo);
+  const est = (originale || "").match(/\.[a-z0-9]+$/i)?.[0]?.toLowerCase() || ".pdf";
+  if (mese) {
+    const { y, m } = parseMk(mese);
+    const nomeMese = MESI_ESTESI[m];
+    return `${cat.prefisso}_${nomeMese}_${y}${est}`;
+  }
+  if (anno) return `${cat.prefisso}_${anno}${est}`;
+  return `${cat.prefisso}_${todayISO()}${est}`;
+}
+const MESI_ESTESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+
+/** l'origine da registrare in Google Cloud: schema + dominio, senza percorso */
+function origineCorrente() {
+  try { return window.location.origin; } catch { return ""; }
+}
+
 class DriveError extends Error {
   constructor(tipo, messaggio, { suggerimento = "" } = {}) { super(messaggio); this.tipo = tipo; this.suggerimento = suggerimento; }
 }
@@ -1874,11 +1913,25 @@ const driveService = {
         scope: this.scope,
         prompt: silenzioso ? "" : "consent",
         callback: (r) => {
-          if (r.error) return rej(new DriveError("consenso", "Autorizzazione non concessa.", { suggerimento: r.error_description || "" }));
+          if (r.error) {
+            const testo = `${r.error} ${r.error_description || ""}`;
+            if (/invalid_client|unregistered|origin/i.test(testo)) {
+              return rej(new DriveError("origine", "Google non riconosce questa origine.",
+                { suggerimento: `Aggiungi ${origineCorrente()} tra le "Origini JavaScript autorizzate" del tuo ID client, senza percorso finale.` }));
+            }
+            return rej(new DriveError("consenso", "Autorizzazione non concessa.", { suggerimento: r.error_description || "" }));
+          }
           this.token = { access_token: r.access_token, scadenza: Date.now() + (Number(r.expires_in) || 3600) * 1000 - 60000 };
           res(this.token);
         },
-        error_callback: (e) => rej(new DriveError("consenso", "Finestra di autorizzazione chiusa.", { suggerimento: e?.type || "" })),
+        error_callback: (e) => {
+          const t = `${e?.type || ""} ${e?.message || ""}`;
+          if (/invalid_client|origin|idpiframe/i.test(t)) {
+            return rej(new DriveError("origine", "Google non riconosce questa origine.",
+              { suggerimento: `Aggiungi ${origineCorrente()} tra le "Origini JavaScript autorizzate" del tuo ID client.` }));
+          }
+          rej(new DriveError("consenso", "Finestra di autorizzazione chiusa prima di concedere l'accesso.", { suggerimento: "Riprova e completa i passaggi nella finestra di Google." }));
+        },
       });
       this._tokenClient.requestAccessToken({ prompt: silenzioso ? "" : "consent" });
     });
@@ -4376,9 +4429,9 @@ function CedolinoBox({ payslipId, valore, onChange, notify, mese }) {
     setErrore(""); setCaricando(true);
     try {
       if (suDrive && driveService.collegato) {
-        const anno = (mese || todayISO()).slice(0, 4);
-        const nomeFile = `Cedolino_${labelMk(mese || monthKey(new Date())).replace(" ", "_")}${file.name.match(/\.[a-z0-9]+$/i)?.[0] || ".pdf"}`;
-        const doc = await driveService.carica(file, { categoria: "Cedolini", anno, nomeFile });
+        const meseRif = mese || monthKey(new Date());
+        const nomeFile = nomeFileDocumento({ tipo: "cedolini", mese: meseRif, originale: file.name });
+        const doc = await driveService.carica(file, { categoria: docCat("cedolini").cartella, anno: meseRif.slice(0, 4), nomeFile });
         onChange({ tipo: "drive", ...doc, nome: doc.nomeFile });
         notify?.("Cedolino salvato su Google Drive");
       } else {
@@ -4588,15 +4641,15 @@ function ArchivioPage({ data, update, notify, setConfirmDlg }) {
     const cat = docCat(tipo);
     setCaricando({ nome: file.name, stato: "invio" });
     try {
-      const estensione = file.name.match(/\.[a-z0-9]+$/i)?.[0] || "";
-      const nomeFile = `${cat.prefisso}_${new Date().toISOString().slice(0, 10)}${estensione}`;
+      const meseRif = cat.id === "cedolini" ? mkOf(anno, new Date().getMonth()) : null;
+      const nomeFile = nomeFileDocumento({ tipo: cat.id, mese: meseRif, anno: cat.perAnno ? anno : null, originale: file.name });
       const doc = await driveService.carica(file, { categoria: cat.cartella, anno: cat.perAnno ? anno : null, nomeFile });
       update((d) => {
         if (!d.documenti) d.documenti = [];
         d.documenti.push({
           id: uid(), tipo: cat.id, titolo: file.name.replace(/\.[a-z0-9]+$/i, ""), nomeFile: doc.nomeFile,
           driveFileId: doc.driveFileId, cartella: cat.cartella, anno: cat.perAnno ? String(anno) : "",
-          mese: "", dataCaricamento: doc.dataCaricamento, dimensione: doc.dimensione, mime: doc.mime, collegatoA: "", note: "",
+          mese: meseRif || "", dataCaricamento: doc.dataCaricamento, dimensione: doc.dimensione, mime: doc.mime, collegatoA: "", note: "",
         });
         return d;
       });
@@ -6955,7 +7008,24 @@ function DriveSettings({ data, update, notify }) {
         <div>
           <Label>ID client OAuth</Label>
           <Input placeholder="123456-abc.apps.googleusercontent.com" value={f.clientId || ""} onChange={(e) => set("clientId", e.target.value.trim())} />
-          <p className="text-[11px] text-slate-500 mt-1">Da Google Cloud → Credenziali → ID client OAuth per applicazione web, con la tua origine tra quelle autorizzate. Non serve alcun segreto: l'app non lo usa e non lo conserva.</p>
+          <p className="text-[11px] text-slate-500 mt-1">Da Google Cloud → Credenziali → ID client OAuth di tipo <b className="text-slate-400">Applicazione web</b>. Non serve alcun segreto: l'app non lo usa e non lo conserva.</p>
+        </div>
+
+        {/* l'errore più frequente è proprio questo: l'origine va registrata senza percorso */}
+        <div className="rounded-xl border border-indigo-400/25 bg-indigo-400/[0.07] p-3">
+          <p className="text-[11px] uppercase tracking-wider text-indigo-200/80 mb-1.5">Origine da autorizzare in Google Cloud</p>
+          <div className="flex items-center gap-2">
+            <code className="flex-1 min-w-0 truncate text-sm text-white bg-black/30 rounded-lg px-2.5 py-1.5">{origineCorrente() || "—"}</code>
+            <BtnGhost className="!py-1.5 !text-xs shrink-0" onClick={() => { navigator.clipboard?.writeText(origineCorrente()); notify("Origine copiata"); }}>Copia</BtnGhost>
+          </div>
+          <p className="text-[11px] text-slate-400 mt-2">
+            Incollala in <b className="text-slate-300">Origini JavaScript autorizzate</b> (non in "URI di reindirizzamento").
+            Deve essere solo schema e dominio: niente cartelle, niente barra finale.
+            {typeof window !== "undefined" && window.location?.pathname && window.location.pathname !== "/" && (
+              <span className="block mt-1 text-amber-300/80">Attenzione: il tuo indirizzo contiene il percorso <code>{window.location.pathname}</code>, che <b>non</b> va incluso.</span>
+            )}
+          </p>
+          <p className="text-[11px] text-slate-500 mt-1.5">Dopo il salvataggio su Google possono servire alcuni minuti prima che la modifica abbia effetto.</p>
         </div>
         <button onClick={() => set("letturaEsterna", !f.letturaEsterna)} className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all ${f.letturaEsterna ? "bg-indigo-400/10 border-indigo-400/40" : "bg-white/5 border-white/10"}`}>
           <span className={`w-10 rounded-full transition-all relative shrink-0 ${f.letturaEsterna ? "bg-gradient-to-r from-indigo-400 to-violet-400" : "bg-white/10"}`} style={{ height: 22 }}>
