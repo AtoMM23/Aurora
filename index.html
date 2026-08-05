@@ -152,6 +152,7 @@ function freshData(withDemo) {
     salaryEvents: [],
     payslips: [],
     tfrEntries: [],
+    documenti: [],
     assets: [],
     trades: [],
     quotes: {},
@@ -369,8 +370,8 @@ SHEET_SCHEMA.payslips = {
   sheet: "Buste paga",
   /* il cedolino NON finisce nel foglio: qui va solo il collegamento o il nome del
      file, mentre l'allegato vero resta in un archivio dedicato (vedi cedoliniStore) */
-  headers: ["ID", "LavoroID", "Mese", "RALPeriodo", "Lordo", "Netto", "Bonus", "Straordinari", "Rimborsi", "Premio", "Tredicesima", "Quattordicesima", "AltreCompetenze", "Trattenute", "TFRMese", "Generata", "Cedolino", "CedolinoNome", "Note"],
-  pack: (st) => (st.payslips || []).map((p) => [p.id, s(p.jobId), p.mese, p.ral, p.lordo, p.netto, p.bonus, p.straordinari, p.rimborsi, p.premio, p.tredicesima, p.quattordicesima, p.altre, p.trattenute, p.tfr, p.auto ? "SI" : "NO", s(p.cedolino?.url), s(p.cedolino?.nome), s(p.note)]),
+  headers: ["ID", "LavoroID", "Mese", "RALPeriodo", "Lordo", "Netto", "Bonus", "Straordinari", "Rimborsi", "Premio", "Tredicesima", "Quattordicesima", "AltreCompetenze", "Trattenute", "TFRMese", "Generata", "Cedolino", "CedolinoNome", "Note", "DriveFileId", "DataCaricamento"],
+  pack: (st) => (st.payslips || []).map((p) => [p.id, s(p.jobId), p.mese, p.ral, p.lordo, p.netto, p.bonus, p.straordinari, p.rimborsi, p.premio, p.tredicesima, p.quattordicesima, p.altre, p.trattenute, p.tfr, p.auto ? "SI" : "NO", s(p.cedolino?.url), s(p.cedolino?.nome), s(p.note), s(p.cedolino?.driveFileId), s(p.cedolino?.dataCaricamento)]),
   unpack: (rows) => rows.filter((r) => s(r[0])).map((r) => {
     const url = s(r[16]), nome = s(r[17]);
     return {
@@ -378,12 +379,27 @@ SHEET_SCHEMA.payslips = {
       bonus: n(r[6]), straordinari: n(r[7]), rimborsi: n(r[8]), premio: n(r[9]),
       tredicesima: n(r[10]), quattordicesima: n(r[11]), altre: n(r[12]), trattenute: n(r[13]),
       tfr: n(r[14]), auto: s(r[15]).toUpperCase() === "SI",
-      cedolino: url || nome ? { tipo: url ? "link" : "file", url, nome: nome || "cedolino" } : null,
+      cedolino: (() => {
+        const driveId = s(r[19]);
+        if (driveId) return { tipo: "drive", driveFileId: driveId, nome: nome || "cedolino", url, dataCaricamento: s(r[20]) };
+        return url || nome ? { tipo: url ? "link" : "file", url, nome: nome || "cedolino" } : null;
+      })(),
       note: s(r[18]),
     };
   }),
 };
 /* --- TFR mese per mese: maturato, anticipi, liquidazioni --- */
+SHEET_SCHEMA.documenti = {
+  sheet: "Documenti",
+  /* il file resta su Drive: qui viaggiano soltanto i riferimenti */
+  headers: ["ID", "Tipo", "Titolo", "NomeFile", "DriveFileId", "Cartella", "Anno", "Mese", "DataCaricamento", "Dimensione", "Mime", "Collegato", "Note"],
+  pack: (st) => (st.documenti || []).map((d) => [d.id, d.tipo, s(d.titolo), d.nomeFile, d.driveFileId, s(d.cartella), s(d.anno), s(d.mese), s(d.dataCaricamento), d.dimensione, s(d.mime), s(d.collegatoA), s(d.note)]),
+  unpack: (rows) => rows.filter((r) => s(r[0])).map((r) => ({
+    id: s(r[0]), tipo: s(r[1]) || "altro", titolo: s(r[2]), nomeFile: s(r[3]), driveFileId: s(r[4]),
+    cartella: s(r[5]), anno: s(r[6]), mese: s(r[7]), dataCaricamento: s(r[8]),
+    dimensione: n(r[9]), mime: s(r[10]), collegatoA: s(r[11]), note: s(r[12]),
+  })),
+};
 SHEET_SCHEMA.tfrEntries = {
   sheet: "TFR",
   headers: ["ID", "Mese", "Maturato", "Rivalutazione", "Anticipo", "Liquidazione", "Manuale", "Note"],
@@ -491,7 +507,7 @@ class FinanceRepository {
 const repository = new FinanceRepository();
 
 /** Estrae dallo stato completo solo le collezioni sincronizzabili. */
-const syncableState = (d) => ({ transactions: d.transactions, accounts: d.accounts, categories: d.categories, budgets: d.budgets, goals: d.goals, groups: d.groups, trips: d.trips || [], tripExpenses: d.tripExpenses || [], wishlist: d.wishlist || [], jobs: d.jobs || [], salaryEvents: d.salaryEvents || [], assets: d.assets || [], trades: d.trades || [], payslips: d.payslips || [], tfrEntries: d.tfrEntries || [], quotes: d.quotes || {} });
+const syncableState = (d) => ({ transactions: d.transactions, accounts: d.accounts, categories: d.categories, budgets: d.budgets, goals: d.goals, groups: d.groups, trips: d.trips || [], tripExpenses: d.tripExpenses || [], wishlist: d.wishlist || [], jobs: d.jobs || [], salaryEvents: d.salaryEvents || [], assets: d.assets || [], trades: d.trades || [], payslips: d.payslips || [], tfrEntries: d.tfrEntries || [], documenti: d.documenti || [], quotes: d.quotes || {} });
 
 const SYNC_CFG_KEY = "aurora:sync";
 const DEFAULT_SYNC_CFG = { enabled: false, url: "", token: "", autoPush: true, lastSync: null };
@@ -782,6 +798,7 @@ function App() {
     if (!d.jobs) d.jobs = [];
     if (!d.payslips) d.payslips = [];
     if (!d.tfrEntries) d.tfrEntries = [];
+    if (!d.documenti) d.documenti = [];
     if (!d.salaryEvents) d.salaryEvents = [];
     if (!d.assets) d.assets = [];
     if (!d.trades) d.trades = [];
@@ -1151,6 +1168,7 @@ function App() {
     { id: "carriera", label: "Stipendio", icon: "◱" },
     { id: "report", label: "Report", icon: "∿" },
     { id: "obiettivi", label: "Obiettivi", icon: "◎" },
+    { id: "archivio", label: "Archivio", icon: "🗂" },
     { id: "impostazioni", label: "Impostazioni", icon: "⚙" },
   ];
 
@@ -1238,6 +1256,7 @@ function App() {
           {page === "carriera" && <CarrieraPage {...{ data, update, notify, setConfirmDlg }} />}
           {page === "report" && <Report {...{ txs, catById, monthStats, patrimonio, data, update }} />}
           {page === "obiettivi" && <Obiettivi {...{ data, update, notify, setConfirmDlg }} />}
+          {page === "archivio" && <ArchivioPage {...{ data, update, notify, setConfirmDlg }} />}
           {page === "impostazioni" && <Impostazioni {...{ data, update, backups, manualBackup, restoreBackup, exportJSON, exportCSV, exportXLSX, importJSON, restoreTx, hardDelete, catById, notify, setConfirmDlg, setData, syncCfg, saveSyncCfg, syncState, pushNow, pullNow, pendingPush }} />}
           </div>
         </main>
@@ -1780,6 +1799,224 @@ function Movimenti({ txs, catById, accById, data, setTxModal, softDelete }) {
    Mappa SVG vettoriale: pan, zoom, paesi cliccabili, pin animati,
    clustering automatico per prossimità. Zero dipendenze esterne.
    ============================================================ */
+/* ============================================================
+   GOOGLE DRIVE — archivio dei documenti personali
+   Autenticazione con Google Identity Services (token client-side):
+   nessun backend, nessun segreto nel file. L'ambito richiesto è
+   drive.file, il più ristretto possibile: l'app vede soltanto i
+   file che ha creato lei, non il resto del tuo Drive.
+   ============================================================ */
+const DRIVE_CFG_KEY = "aurora:drive";
+const DRIVE_SCOPE_BASE = "https://www.googleapis.com/auth/drive.file";
+const DRIVE_SCOPE_LETTURA = "https://www.googleapis.com/auth/drive.readonly";
+const DRIVE_ROOT = ["Finance Manager", "Documenti"];
+/* Aggiungere un tipo di documento significa aggiungere una riga qui:
+   la cartella su Drive, la pagina e i filtri si adeguano da soli. */
+const DOC_CATEGORIE = [
+  { id: "cedolini", nome: "Cedolini", cartella: "Cedolini", icona: "💼", colore: "#8B9DF9", perAnno: true, prefisso: "Cedolino" },
+  { id: "cu", nome: "CU", cartella: "CU", icona: "📑", colore: "#5EEAD4", perAnno: true, prefisso: "CU" },
+  { id: "m730", nome: "Modello 730", cartella: "730", icona: "🧾", colore: "#FBBF24", perAnno: true, prefisso: "730" },
+  { id: "f24", nome: "F24", cartella: "F24", icona: "🏛️", colore: "#F472B6", perAnno: true, prefisso: "F24" },
+  { id: "estratti", nome: "Estratti conto", cartella: "Estratti Conto", icona: "🏦", colore: "#38BDF8", perAnno: true, prefisso: "Estratto" },
+  { id: "investimenti", nome: "Investimenti", cartella: "Investimenti", icona: "📈", colore: "#A78BFA", perAnno: true, prefisso: "Investimento" },
+  { id: "fatture", nome: "Fatture e ricevute", cartella: "Fatture", icona: "🧮", colore: "#86EFAC", perAnno: true, prefisso: "Fattura" },
+  { id: "assicurazioni", nome: "Assicurazioni", cartella: "Assicurazioni", icona: "🛡️", colore: "#FDBA74", perAnno: false, prefisso: "Polizza" },
+  { id: "auto", nome: "Auto", cartella: "Auto", icona: "🚗", colore: "#C4B5FD", perAnno: false, prefisso: "Auto" },
+  { id: "altro", nome: "Altro", cartella: "Altro", icona: "📂", colore: "#94A3B8", perAnno: false, prefisso: "Documento" },
+];
+const docCat = (id) => DOC_CATEGORIE.find((c) => c.id === id) || DOC_CATEGORIE[DOC_CATEGORIE.length - 1];
+
+class DriveError extends Error {
+  constructor(tipo, messaggio, { suggerimento = "" } = {}) { super(messaggio); this.tipo = tipo; this.suggerimento = suggerimento; }
+}
+
+const driveService = {
+  clientId: "",
+  token: null,           // { access_token, scadenza }
+  _tokenClient: null,
+  _cartelle: new Map(),  // percorso → id, per non ricrearle a ogni caricamento
+  _blob: new Map(),      // fileId → object URL già scaricato
+
+  configura(cfg) {
+    if (cfg.clientId !== this.clientId) { this.clientId = cfg.clientId || ""; this._tokenClient = null; }
+    this.letturaEsterna = !!cfg.letturaEsterna;
+  },
+  get collegato() { return !!this.token?.access_token && Date.now() < (this.token.scadenza || 0); },
+  get scope() { return this.letturaEsterna ? `${DRIVE_SCOPE_BASE} ${DRIVE_SCOPE_LETTURA}` : DRIVE_SCOPE_BASE; },
+
+  /** carica la libreria di Google una sola volta */
+  async _caricaGis() {
+    if (window.google?.accounts?.oauth2) return window.google;
+    if (!this._gisPromise) {
+      this._gisPromise = new Promise((res, rej) => {
+        const sc = document.createElement("script");
+        sc.src = "https://accounts.google.com/gsi/client";
+        sc.async = true; sc.defer = true;
+        sc.onload = () => (window.google?.accounts?.oauth2 ? res(window.google) : rej(new DriveError("libreria", "Libreria Google non disponibile.")));
+        sc.onerror = () => rej(new DriveError("rete", "Impossibile caricare la libreria Google.", { suggerimento: "Serve una connessione attiva." }));
+        document.head.appendChild(sc);
+      });
+    }
+    return this._gisPromise;
+  },
+
+  /** chiede il consenso e ottiene un token valido circa un'ora */
+  async collega({ silenzioso = false } = {}) {
+    if (!this.clientId) throw new DriveError("config", "Manca l'ID client OAuth.", { suggerimento: "Impostalo in Impostazioni → Google Drive." });
+    if (location.protocol === "file:") {
+      throw new DriveError("origine", "Google non consente l'accesso da un file aperto localmente.",
+        { suggerimento: "Pubblica l'app su un indirizzo https (per esempio GitHub Pages) e autorizza quell'origine." });
+    }
+    const google = await this._caricaGis();
+    return new Promise((res, rej) => {
+      this._tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: this.clientId,
+        scope: this.scope,
+        prompt: silenzioso ? "" : "consent",
+        callback: (r) => {
+          if (r.error) return rej(new DriveError("consenso", "Autorizzazione non concessa.", { suggerimento: r.error_description || "" }));
+          this.token = { access_token: r.access_token, scadenza: Date.now() + (Number(r.expires_in) || 3600) * 1000 - 60000 };
+          res(this.token);
+        },
+        error_callback: (e) => rej(new DriveError("consenso", "Finestra di autorizzazione chiusa.", { suggerimento: e?.type || "" })),
+      });
+      this._tokenClient.requestAccessToken({ prompt: silenzioso ? "" : "consent" });
+    });
+  },
+
+  scollega() {
+    try { if (this.token?.access_token) window.google?.accounts?.oauth2?.revoke(this.token.access_token, () => {}); } catch {}
+    this.token = null; this._cartelle.clear();
+    this._blob.forEach((u) => URL.revokeObjectURL(u)); this._blob.clear();
+  },
+
+  /** rinnova il token in silenzio quando sta per scadere */
+  async _assicuraToken() {
+    if (this.collegato) return this.token.access_token;
+    await this.collega({ silenzioso: true });
+    return this.token.access_token;
+  },
+
+  async _api(url, opts = {}, tentativo = 0) {
+    const tk = await this._assicuraToken();
+    const r = await fetch(url, { ...opts, headers: { Authorization: `Bearer ${tk}`, ...(opts.headers || {}) } });
+    if (r.status === 401 && tentativo === 0) { this.token = null; return this._api(url, opts, 1); }   // token scaduto: uno e un solo nuovo tentativo
+    if (r.status === 403) {
+      const t = await r.text();
+      if (/rateLimit|userRateLimit|quota/i.test(t)) throw new DriveError("limite", "Google ha applicato un limite temporaneo.", { suggerimento: "Riprova tra un minuto." });
+      throw new DriveError("permessi", "Permesso negato da Google Drive.", { suggerimento: "Verifica gli ambiti concessi durante l'autorizzazione." });
+    }
+    if (r.status === 404) throw new DriveError("nonTrovato", "File o cartella non trovati su Drive.");
+    if (!r.ok) throw new DriveError("api", `Errore Google Drive (${r.status}).`);
+    return r;
+  },
+
+  /** crea la cartella se non esiste e ne restituisce l'identificativo */
+  async _cartella(nome, genitore) {
+    const chiave = `${genitore || "root"}/${nome}`;
+    if (this._cartelle.has(chiave)) return this._cartelle.get(chiave);
+    const q = [`name='${nome.replace(/'/g, "\\'")}'`, "mimeType='application/vnd.google-apps.folder'", "trashed=false", genitore ? `'${genitore}' in parents` : "'root' in parents"].join(" and ");
+    const r = await this._api(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=1`);
+    const j = await r.json();
+    let id = j.files?.[0]?.id;
+    if (!id) {
+      const c = await this._api("https://www.googleapis.com/drive/v3/files?fields=id", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: nome, mimeType: "application/vnd.google-apps.folder", parents: genitore ? [genitore] : undefined }),
+      });
+      id = (await c.json()).id;
+    }
+    this._cartelle.set(chiave, id);
+    return id;
+  },
+
+  /** Finance Manager / Documenti / <categoria> [/ <anno>] */
+  async percorso(categoria, anno) {
+    let padre = null;
+    const parti = [...DRIVE_ROOT, categoria];
+    if (anno) parti.push(String(anno));
+    for (const nome of parti) padre = await this._cartella(nome, padre);
+    return padre;
+  },
+
+  /** carica un file mantenendo l'originale su Drive (multipart: metadati + contenuto) */
+  async carica(file, { categoria = "Cedolini", anno, nomeFile }) {
+    const parent = await this.percorso(categoria, anno);
+    const meta = { name: nomeFile || file.name, parents: [parent] };
+    const bordo = "aurora" + Math.random().toString(36).slice(2);
+    const corpo = new Blob([
+      `--${bordo}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n`,
+      `--${bordo}\r\nContent-Type: ${file.type || "application/octet-stream"}\r\n\r\n`,
+      file, `\r\n--${bordo}--`,
+    ]);
+    const r = await this._api("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size,webViewLink,createdTime", {
+      method: "POST", headers: { "Content-Type": `multipart/related; boundary=${bordo}` }, body: corpo,
+    });
+    const j = await r.json();
+    return { driveFileId: j.id, nomeFile: j.name, mime: j.mimeType, dimensione: Number(j.size) || file.size, webViewLink: j.webViewLink, dataCaricamento: (j.createdTime || new Date().toISOString()).slice(0, 10) };
+  },
+
+  /** scarica il contenuto e ne crea un indirizzo temporaneo: nessun file reso pubblico */
+  async contenuto(fileId) {
+    if (this._blob.has(fileId)) return this._blob.get(fileId);
+    const r = await this._api(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
+    const url = URL.createObjectURL(await r.blob());
+    this._blob.set(fileId, url);
+    return url;
+  },
+
+  /** sostituisce il contenuto conservando lo stesso file su Drive: il riferimento resta valido */
+  async sostituisci(fileId, file, nuovoNome) {
+    const r = await this._api(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media&fields=id,name,mimeType,size,modifiedTime`, {
+      method: "PATCH", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file,
+    });
+    const j = await r.json();
+    if (nuovoNome && nuovoNome !== j.name) {
+      await this._api(`https://www.googleapis.com/drive/v3/files/${fileId}?fields=name`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nuovoNome }),
+      });
+    }
+    this._blob.delete(fileId);   // l'anteprima in cache non è più valida
+    return { driveFileId: fileId, nomeFile: nuovoNome || j.name, mime: j.mimeType, dimensione: Number(j.size) || file.size, dataCaricamento: (j.modifiedTime || new Date().toISOString()).slice(0, 10) };
+  },
+
+  /** verifica che il file esista ancora su Drive (stato della sincronizzazione) */
+  async verifica(fileId) {
+    try {
+      const r = await this._api(`https://www.googleapis.com/drive/v3/files/${fileId}?fields=id,name,size,modifiedTime,trashed`);
+      const j = await r.json();
+      return j.trashed ? { stato: "cestinato" } : { stato: "ok", nome: j.name, dimensione: Number(j.size) || 0, modificato: j.modifiedTime };
+    } catch (e) { return { stato: e.tipo === "nonTrovato" ? "mancante" : "errore", messaggio: e.message }; }
+  },
+
+  async elimina(fileId) { try { await this._api(`https://www.googleapis.com/drive/v3/files/${fileId}`, { method: "DELETE" }); } catch (e) { if (e.tipo !== "nonTrovato") throw e; } },
+
+  /** elenca i PDF di una cartella (serve per l'importazione automatica) */
+  async elenca(cartellaId) {
+    const q = `'${cartellaId}' in parents and trashed=false`;
+    const r = await this._api(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,mimeType,size,createdTime)&pageSize=200&orderBy=name`);
+    return (await r.json()).files || [];
+  },
+};
+
+/* --- riconoscimento del mese dal nome del file --- */
+const MESI_NOME = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+/** Cedolino_Luglio_2026.pdf · BustaPaga_07_2026.pdf · 2026-07 cedolino.pdf → "2026-07" */
+function meseDaNomeFile(nome) {
+  const n = (nome || "").toLowerCase().replace(/\.[a-z0-9]+$/, "");
+  let anno = null, mese = null;
+  const isoDiretto = n.match(/(20\d{2})[-_ ](0[1-9]|1[0-2])/);
+  if (isoDiretto) return `${isoDiretto[1]}-${isoDiretto[2]}`;
+  const annoM = n.match(/(20\d{2})/);
+  if (annoM) anno = annoM[1];
+  for (let i = 0; i < 12; i++) if (n.includes(MESI_NOME[i])) { mese = String(i + 1).padStart(2, "0"); break; }
+  if (!mese) {
+    const num = n.match(/(?:^|[^0-9])(0[1-9]|1[0-2])(?:[^0-9]|$)/);
+    if (num && anno) mese = num[1];
+  }
+  return anno && mese ? `${anno}-${mese}` : null;
+}
+
 /* ---------------- services/cedoliniStore ----------------
    I cedolini caricati come file restano in chiavi separate dell'archivio
    locale: non entrano nel blob principale e quindi non finiscono mai su
@@ -3773,6 +4010,24 @@ function CarrieraPage({ data, update, notify, setConfirmDlg }) {
     notify(`Mesi del ${anno} generati · puoi modificarli uno per uno`);
   };
 
+  /* collega i PDF trovati su Drive ai mesi corrispondenti, creando le buste mancanti */
+  const onImporta = (abbinamenti) => {
+    update((d) => {
+      if (!d.payslips) d.payslips = [];
+      abbinamenti.forEach(({ mese, file }) => {
+        let p = d.payslips.find((x) => x.mese === mese);
+        if (!p) {
+          p = { id: uid(), jobId: d.jobs?.[0]?.id || "", mese, ral: 0, lordo: 0, netto: 0, bonus: 0, straordinari: 0, rimborsi: 0, premio: 0, tredicesima: 0, quattordicesima: 0, altre: 0, trattenute: 0, tfr: 0, auto: false, note: "Creata dall'importazione" };
+          d.payslips.push(p);
+        }
+        p.cedolino = { tipo: "drive", driveFileId: file.id, nome: file.name, mime: file.mimeType, dimensione: Number(file.size) || 0, dataCaricamento: (file.createdTime || "").slice(0, 10) };
+      });
+      d.payslips.sort((a, x) => a.mese.localeCompare(x.mese));
+      return d;
+    });
+    notify(`${abbinamenti.length} cedolini collegati`);
+  };
+
   const salvaTfr = (t) => {
     update((d) => {
       if (!d.tfrEntries) d.tfrEntries = [];
@@ -3822,7 +4077,7 @@ function CarrieraPage({ data, update, notify, setConfirmDlg }) {
         <button onClick={() => setAnno((y) => y + 1)} className="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-all">▶</button>
       </div>
 
-      {tab === "stipendio" && <SezioneStipendio {...{ st, anno, setBustaEdit, eliminaBusta, setGenOpen, jobAttivo }} />}
+      {tab === "stipendio" && <SezioneStipendio {...{ st, anno, setBustaEdit, eliminaBusta, setGenOpen, jobAttivo, onImporta }} />}
       {tab === "tfr" && <SezioneTfr {...{ st, anno, setTfrEdit }} />}
       {tab === "contratti" && <SezioneContratti {...{ st, setJobEdit, setConfirmDlg, update, notify }} />}
 
@@ -3834,8 +4089,14 @@ function CarrieraPage({ data, update, notify, setConfirmDlg }) {
   );
 }
 
-function SezioneStipendio({ st, anno, setBustaEdit, eliminaBusta, setGenOpen, jobAttivo }) {
+function SezioneStipendio({ st, anno, setBustaEdit, eliminaBusta, setGenOpen, jobAttivo, onImporta }) {
+  const [importOpen, setImportOpen] = useState(false);
   const [vista, setVista] = useState("mensile");   // mensile | anni
+  const [cedolinoAperto, setCedolinoAperto] = useState(null);   // { valore, dati }
+  const apriCedolino = async (b) => {
+    const dati = b.cedolino?.tipo === "file" ? await cedoliniStore.leggi(b.id) : null;
+    setCedolinoAperto({ valore: { ...b.cedolino, nome: b.cedolino?.nome || `Cedolino ${labelMk(b.mese)}` }, dati });
+  };
   return (
     <div style={{ animation: "fadeUp .4s both" }}>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
@@ -3920,11 +4181,15 @@ function SezioneStipendio({ st, anno, setBustaEdit, eliminaBusta, setGenOpen, jo
         </div>
       </Card>
 
+      {importOpen && <ImportDriveModal anno={anno} payslips={st.payslips} onClose={() => setImportOpen(false)} onImporta={onImporta} />}
+      {cedolinoAperto && <VisoreCedolino valore={cedolinoAperto.valore} dati={cedolinoAperto.dati} onClose={() => setCedolinoAperto(null)} />}
+
       <Card className="p-4 sm:p-5" hover={false} delay={180}>
         <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
           <h2 className="font-display text-white">Buste paga {anno}</h2>
           <div className="flex gap-2">
             <BtnGhost onClick={() => setGenOpen(true)} className="!py-1.5 !text-xs">⚡ Genera anno</BtnGhost>
+            {driveService.collegato && <BtnGhost onClick={() => setImportOpen(true)} className="!py-1.5 !text-xs">☁️ Importa da Drive</BtnGhost>}
             <BtnPrimary onClick={() => setBustaEdit({ mese: mkOf(anno, new Date().getMonth()), jobId: jobAttivo?.id || "" })} className="!py-1.5 !text-xs">+ Mese</BtnPrimary>
           </div>
         </div>
@@ -3932,25 +4197,34 @@ function SezioneStipendio({ st, anno, setBustaEdit, eliminaBusta, setGenOpen, jo
           {st.mesiAnno.map((m, i) => {
             const b = m.busta;
             return (
-              <div key={m.mk} className={`group flex items-center gap-3 p-2.5 rounded-xl border transition-all ${b ? "bg-white/[0.04] border-white/[0.07] hover:bg-white/[0.07] cursor-pointer" : m.futuro ? "border-transparent opacity-40" : "border-dashed border-white/10 hover:border-indigo-400/40 cursor-pointer"}`}
+              <div key={m.mk} className={`group flex items-center gap-3 p-3 rounded-xl border transition-all ${b ? "bg-white/[0.04] border-white/[0.07] hover:bg-white/[0.07] cursor-pointer" : m.futuro ? "border-transparent opacity-40" : "border-dashed border-white/10 hover:border-indigo-400/40 cursor-pointer"}`}
                 onClick={() => !m.futuro && setBustaEdit(b || { mese: m.mk, jobId: st.jobs[0]?.id || "" })}
                 style={{ animation: "fadeUp .35s both", animationDelay: `${Math.min(i, 12) * 25}ms` }}>
-                <span className="w-10 text-xs text-slate-400 shrink-0">{m.mese}</span>
+                <span className="w-16 sm:w-24 text-sm text-slate-300 shrink-0">{labelMk(m.mk).split(" ")[0]}</span>
                 {b ? (
                   <>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm text-white tabular-nums">{eur(nettoTotale(b))} <span className="text-[11px] text-slate-500 font-normal">netto</span></p>
-                      <p className="text-[11px] text-slate-500 truncate">
-                        lordo {eur0(b.lordo)}
-                        {b.tredicesima > 0 ? " · 13ª" : ""}{b.quattordicesima > 0 ? " · 14ª" : ""}
-                        {b.bonus > 0 ? ` · bonus ${eur0(b.bonus)}` : ""}{b.straordinari > 0 ? ` · straord. ${eur0(b.straordinari)}` : ""}
-                        {b.auto ? " · generata" : ""}
+                      <p className="text-sm text-white">
+                        <span className="text-slate-500 text-[11px] mr-1.5">Netto:</span>
+                        <b className="tabular-nums font-display text-base">{eur0(nettoTotale(b))}</b>
+                        {b.lordo > 0 && <span className="text-[11px] text-slate-500 ml-2">lordo {eur0(b.lordo)}</span>}
+                      </p>
+                      <p className="text-[11px] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                        {b.cedolino ? (
+                          <button onClick={(e) => { e.stopPropagation(); apriCedolino(b); }} className="text-emerald-300/90 hover:text-emerald-200 transition-colors">Cedolino disponibile ✅</button>
+                        ) : (
+                          <span className="text-slate-600">Nessun cedolino</span>
+                        )}
+                        {(b.bonus > 0 || b.premio > 0) && <span className="text-amber-300/80">· bonus {eur0(b.bonus + b.premio)}</span>}
+                        {b.tredicesima > 0 && <span className="text-emerald-300/70">· 13ª</span>}
+                        {b.quattordicesima > 0 && <span className="text-emerald-300/70">· 14ª</span>}
+                        {b.straordinari > 0 && <span className="text-violet-300/70">· straord. {eur0(b.straordinari)}</span>}
+                        {b.auto && <span className="text-slate-600">· generata</span>}
                       </p>
                     </div>
-                    {b.cedolino && <span className="text-slate-400 text-sm shrink-0" title="Cedolino allegato">📎</span>}
                     <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                      <button onClick={(e) => { e.stopPropagation(); setBustaEdit(b); }} className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 text-xs transition-all">✎</button>
-                      <button onClick={(e) => { e.stopPropagation(); eliminaBusta(b); }} className="w-7 h-7 rounded-lg bg-white/5 hover:bg-rose-500/20 text-xs hover:text-rose-300 transition-all">🗑</button>
+                      <button onClick={(e) => { e.stopPropagation(); setBustaEdit(b); }} title="Modifica" className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 text-xs transition-all">✎</button>
+                      <button onClick={(e) => { e.stopPropagation(); eliminaBusta(b); }} title="Elimina" className="w-7 h-7 rounded-lg bg-white/5 hover:bg-rose-500/20 text-xs hover:text-rose-300 transition-all">🗑</button>
                     </div>
                   </>
                 ) : (
@@ -4077,7 +4351,8 @@ function SezioneContratti({ st, setJobEdit, setConfirmDlg, update, notify }) {
 }
 
 /* ---- Riquadro cedolino: carica, trascina, sostituisci, elimina ---- */
-function CedolinoBox({ payslipId, valore, onChange, notify }) {
+function CedolinoBox({ payslipId, valore, onChange, notify, mese }) {
+  const [suDrive, setSuDrive] = useState(driveService.collegato);
   const [drag, setDrag] = useState(false);
   const [caricando, setCaricando] = useState(false);
   const [errore, setErrore] = useState("");
@@ -4100,23 +4375,42 @@ function CedolinoBox({ payslipId, valore, onChange, notify }) {
     if (!file) return;
     setErrore(""); setCaricando(true);
     try {
-      const meta = await cedoliniStore.salva(payslipId, file);
-      onChange(meta);
-      notify?.("Cedolino allegato");
-    } catch (e) { setErrore(e.message); }
+      if (suDrive && driveService.collegato) {
+        const anno = (mese || todayISO()).slice(0, 4);
+        const nomeFile = `Cedolino_${labelMk(mese || monthKey(new Date())).replace(" ", "_")}${file.name.match(/\.[a-z0-9]+$/i)?.[0] || ".pdf"}`;
+        const doc = await driveService.carica(file, { categoria: "Cedolini", anno, nomeFile });
+        onChange({ tipo: "drive", ...doc, nome: doc.nomeFile });
+        notify?.("Cedolino salvato su Google Drive");
+      } else {
+        const meta = await cedoliniStore.salva(payslipId, file);
+        onChange(meta);
+        notify?.("Cedolino allegato su questo dispositivo");
+      }
+    } catch (e) { setErrore(e.suggerimento ? `${e.message} ${e.suggerimento}` : e.message); }
     setCaricando(false);
   };
 
-  const rimuovi = async () => { await cedoliniStore.elimina(payslipId); onChange(null); setAnteprima(null); setLink(""); };
+  const rimuovi = async () => {
+    if (valore?.tipo === "drive" && valore.driveFileId) { try { await driveService.elimina(valore.driveFileId); } catch {} }
+    await cedoliniStore.elimina(payslipId);
+    onChange(null); setAnteprima(null); setLink("");
+  };
 
   const vuoto = !valore;
   return (
     <div>
-      <div className="flex items-center justify-between gap-2 mb-1.5">
+      <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
         <label className="text-xs uppercase tracking-wider text-slate-400">Cedolino</label>
-        <button type="button" onClick={() => setModoLink((v) => !v)} className="text-[11px] text-indigo-300 hover:text-indigo-200 transition-colors">
-          {modoLink ? "carica un file" : "usa un link (Drive, ecc.)"}
-        </button>
+        <div className="flex items-center gap-2">
+          {driveService.collegato && !modoLink && (
+            <button type="button" onClick={() => setSuDrive((v) => !v)} className={`text-[11px] px-2 py-0.5 rounded-full border transition-all ${suDrive ? "text-emerald-200 border-emerald-400/40 bg-emerald-400/10" : "text-slate-500 border-white/10"}`}>
+              {suDrive ? "su Google Drive" : "su questo dispositivo"}
+            </button>
+          )}
+          <button type="button" onClick={() => setModoLink((v) => !v)} className="text-[11px] text-indigo-300 hover:text-indigo-200 transition-colors">
+            {modoLink ? "carica un file" : "usa un link"}
+          </button>
+        </div>
       </div>
 
       {modoLink ? (
@@ -4144,12 +4438,14 @@ function CedolinoBox({ payslipId, valore, onChange, notify }) {
       ) : (
         <div className="rounded-xl bg-white/[0.04] border border-white/[0.08] p-3 flex items-center gap-3">
           <span className="w-11 h-11 rounded-lg grid place-items-center text-lg shrink-0 overflow-hidden bg-white/5 border border-white/10">
-            {anteprima?.mime?.startsWith("image/") ? <img src={cedoliniStore.dataUrl(anteprima)} alt="" className="w-full h-full object-cover" /> : valore.tipo === "link" ? "🔗" : "📄"}
+            {anteprima?.mime?.startsWith("image/") ? <img src={cedoliniStore.dataUrl(anteprima)} alt="" className="w-full h-full object-cover" /> : valore.tipo === "drive" ? "☁️" : valore.tipo === "link" ? "🔗" : "📄"}
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sm text-white truncate">{valore.nome || "Cedolino"}</p>
             <p className="text-[11px] text-slate-500">
-              {valore.tipo === "link" ? "collegamento esterno" : anteprima ? `${(anteprima.dimensione / 1024).toFixed(0)} KB · salvato sul dispositivo` : "in caricamento…"}
+              {valore.tipo === "drive" ? `Google Drive${valore.dataCaricamento ? " · " + fmtDate(valore.dataCaricamento) : ""}${valore.dimensione ? " · " + (valore.dimensione / 1024).toFixed(0) + " KB" : ""}`
+                : valore.tipo === "link" ? "collegamento esterno"
+                : anteprima ? `${(anteprima.dimensione / 1024).toFixed(0)} KB · solo su questo dispositivo` : "in caricamento…"}
             </p>
           </div>
           <div className="flex gap-1.5 shrink-0">
@@ -4161,7 +4457,13 @@ function CedolinoBox({ payslipId, valore, onChange, notify }) {
       )}
       <input ref={inputRef} type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => { gestisciFile(e.target.files?.[0]); e.target.value = ""; }} />
       {errore && <p className="text-[11px] text-amber-300 mt-1.5">{errore}</p>}
-      {!modoLink && vuoto && <p className="text-[11px] text-slate-500 mt-1.5">I file restano su questo dispositivo e non vengono inviati al foglio Google: là viene scritto solo il riferimento.</p>}
+      {!modoLink && vuoto && (
+        <p className="text-[11px] text-slate-500 mt-1.5">
+          {suDrive && driveService.collegato
+            ? "Il file viene salvato nel tuo Google Drive, in Finance Manager › Documenti › Cedolini. Nel foglio finisce solo il riferimento."
+            : "Il file resta su questo dispositivo. Collega Google Drive in Impostazioni per ritrovarlo anche da telefono."}
+        </p>
+      )}
       {visore && <VisoreCedolino valore={valore} dati={anteprima} onClose={() => setVisore(false)} />}
     </div>
   );
@@ -4171,9 +4473,21 @@ function CedolinoBox({ payslipId, valore, onChange, notify }) {
 function VisoreCedolino({ valore, dati, onClose }) {
   const [zoom, setZoom] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [daDrive, setDaDrive] = useState(null);
+  const [erroreDrive, setErroreDrive] = useState("");
   const drag = useRef(null);
-  const isImg = dati?.mime?.startsWith("image/");
-  const src = valore?.tipo === "link" ? valore.url : dati ? cedoliniStore.dataUrl(dati) : null;
+  /* i file su Drive vengono scaricati con il token: nessun link pubblico */
+  useEffect(() => {
+    let vivo = true;
+    if (valore?.tipo === "drive" && valore.driveFileId) {
+      driveService.contenuto(valore.driveFileId)
+        .then((u) => vivo && setDaDrive(u))
+        .catch((e) => vivo && setErroreDrive(e.suggerimento || e.message));
+    }
+    return () => { vivo = false; };
+  }, [valore]);
+  const isImg = dati?.mime?.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(valore?.nome || "");
+  const src = valore?.tipo === "drive" ? daDrive : valore?.tipo === "link" ? valore.url : dati ? cedoliniStore.dataUrl(dati) : null;
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
@@ -4214,7 +4528,11 @@ function VisoreCedolino({ valore, dati, onClose }) {
         onMouseMove={(e) => { if (drag.current) setPos({ x: e.clientX - drag.current.x, y: e.clientY - drag.current.y }); }}
         onMouseUp={() => (drag.current = null)} onMouseLeave={() => (drag.current = null)}>
         {!src ? (
-          <p className="text-sm text-slate-500">Allegato non disponibile.</p>
+          <div className="text-center">
+            {erroreDrive ? <p className="text-sm text-amber-300">{erroreDrive}</p>
+              : valore?.tipo === "drive" ? <span className="flex items-center gap-2 text-sm text-slate-400"><Spinner size={16} />Scarico da Google Drive…</span>
+              : <p className="text-sm text-slate-500">Allegato non disponibile.</p>}
+          </div>
         ) : isImg ? (
           <img src={src} alt="Cedolino" draggable={false}
             style={{ transform: `translate(${pos.x}px, ${pos.y}px) scale(${zoom})`, cursor: zoom > 1 ? "grab" : "default", transition: drag.current ? "none" : "transform .18s ease" }}
@@ -4227,6 +4545,320 @@ function VisoreCedolino({ valore, dati, onClose }) {
     </div>,
     document.body
   );
+}
+
+/* ============================================================
+   ARCHIVIO — documenti personali su Google Drive
+   I file risiedono soltanto nel Drive dell'utente; qui restano
+   i riferimenti. Aggiungere una categoria = una riga in DOC_CATEGORIE.
+   ============================================================ */
+function ArchivioPage({ data, update, notify, setConfirmDlg }) {
+  const documenti = data.documenti || [];
+  const [categoria, setCategoria] = useState(null);      // null = panoramica
+  const [anno, setAnno] = useState(new Date().getFullYear());
+  const [cerca, setCerca] = useState("");
+  const [aperto, setAperto] = useState(null);
+  const [caricando, setCaricando] = useState(null);      // { nome, stato }
+  const [verifiche, setVerifiche] = useState({});
+  const [drag, setDrag] = useState(false);
+  const inputRef = useRef(null);
+  const sostituisciRef = useRef(null);
+  const [daSostituire, setDaSostituire] = useState(null);
+
+  const collegato = driveService.collegato;
+  const perCategoria = useMemo(() => {
+    const m = {};
+    DOC_CATEGORIE.forEach((c) => (m[c.id] = []));
+    documenti.forEach((d) => (m[d.tipo] = m[d.tipo] || []).push(d));
+    return m;
+  }, [documenti]);
+
+  const elenco = useMemo(() => {
+    let l = categoria ? perCategoria[categoria] || [] : documenti;
+    if (categoria && docCat(categoria).perAnno) l = l.filter((d) => !d.anno || String(d.anno) === String(anno));
+    const q = cerca.trim().toLowerCase();
+    if (q) l = l.filter((d) => `${d.titolo} ${d.nomeFile} ${d.note}`.toLowerCase().includes(q));
+    return [...l].sort((a, b) => (b.dataCaricamento || "").localeCompare(a.dataCaricamento || ""));
+  }, [categoria, perCategoria, documenti, anno, cerca]);
+
+  /* --- caricamento su Drive --- */
+  const carica = async (file, tipo) => {
+    if (!file) return;
+    if (!collegato) { notify("Collega Google Drive in Impostazioni per archiviare i documenti"); return; }
+    const cat = docCat(tipo);
+    setCaricando({ nome: file.name, stato: "invio" });
+    try {
+      const estensione = file.name.match(/\.[a-z0-9]+$/i)?.[0] || "";
+      const nomeFile = `${cat.prefisso}_${new Date().toISOString().slice(0, 10)}${estensione}`;
+      const doc = await driveService.carica(file, { categoria: cat.cartella, anno: cat.perAnno ? anno : null, nomeFile });
+      update((d) => {
+        if (!d.documenti) d.documenti = [];
+        d.documenti.push({
+          id: uid(), tipo: cat.id, titolo: file.name.replace(/\.[a-z0-9]+$/i, ""), nomeFile: doc.nomeFile,
+          driveFileId: doc.driveFileId, cartella: cat.cartella, anno: cat.perAnno ? String(anno) : "",
+          mese: "", dataCaricamento: doc.dataCaricamento, dimensione: doc.dimensione, mime: doc.mime, collegatoA: "", note: "",
+        });
+        return d;
+      });
+      setCaricando({ nome: file.name, stato: "ok" });
+      notify(`"${doc.nomeFile}" archiviato su Drive`);
+      setTimeout(() => setCaricando(null), 1800);
+    } catch (e) {
+      setCaricando({ nome: file.name, stato: "errore", messaggio: e.suggerimento || e.message });
+    }
+  };
+
+  const sostituisci = async (doc, file) => {
+    if (!file) return;
+    setCaricando({ nome: file.name, stato: "invio" });
+    try {
+      const agg = await driveService.sostituisci(doc.driveFileId, file, doc.nomeFile);
+      update((d) => {
+        const x = d.documenti.find((y) => y.id === doc.id);
+        if (x) Object.assign(x, { dimensione: agg.dimensione, mime: agg.mime, dataCaricamento: agg.dataCaricamento });
+        return d;
+      });
+      setCaricando({ nome: file.name, stato: "ok" });
+      notify("Documento sostituito, il riferimento resta lo stesso");
+      setTimeout(() => setCaricando(null), 1800);
+    } catch (e) { setCaricando({ nome: file.name, stato: "errore", messaggio: e.suggerimento || e.message }); }
+  };
+
+  const elimina = (doc) => setConfirmDlg({
+    msg: `Eliminare "${doc.titolo || doc.nomeFile}"? Verrà rimosso anche dal tuo Google Drive.`,
+    onOk: async () => {
+      try { await driveService.elimina(doc.driveFileId); } catch { /* se non c'è più va bene lo stesso */ }
+      update((d) => { d.documenti = d.documenti.filter((x) => x.id !== doc.id); return d; });
+      notify("Documento eliminato");
+    },
+  });
+
+  const scarica = async (doc) => {
+    try {
+      const url = await driveService.contenuto(doc.driveFileId);
+      const a = document.createElement("a"); a.href = url; a.download = doc.nomeFile; a.click();
+    } catch (e) { notify(e.suggerimento || "Impossibile scaricare il documento"); }
+  };
+
+  /* --- controllo dello stato su Drive --- */
+  const verificaTutti = async () => {
+    const out = {};
+    for (const d of elenco.slice(0, 30)) out[d.id] = await driveService.verifica(d.driveFileId);
+    setVerifiche(out);
+    const problemi = Object.values(out).filter((v) => v.stato !== "ok").length;
+    notify(problemi ? `${problemi} documenti non trovati su Drive` : "Tutti i documenti sono al loro posto");
+  };
+
+  const anni = useMemo(() => {
+    const s = new Set(documenti.map((d) => d.anno).filter(Boolean));
+    s.add(String(new Date().getFullYear()));
+    return [...s].sort((a, b) => b.localeCompare(a));
+  }, [documenti]);
+
+  return (
+    <div className="max-w-5xl mx-auto">
+      <header className="mb-5 flex items-end justify-between gap-3 flex-wrap" style={{ animation: "fadeUp .5s both" }}>
+        <div>
+          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Archivio</p>
+          <h1 className="font-display text-xl sm:text-2xl text-white mt-1">I tuoi documenti</h1>
+          <p className="text-xs text-slate-500 mt-1">I file vivono nel tuo Google Drive, in Finance Manager › Documenti. Qui resta solo il riferimento.</p>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className={`text-[11px] px-2.5 py-1 rounded-full border ${collegato ? "text-emerald-200 border-emerald-400/30 bg-emerald-400/10" : "text-amber-200 border-amber-400/30 bg-amber-400/10"}`}>
+            {collegato ? "☁️ Drive collegato" : "Drive non collegato"}
+          </span>
+          {collegato && documenti.length > 0 && <BtnGhost onClick={verificaTutti} className="!py-1.5 !text-xs">Verifica archivio</BtnGhost>}
+        </div>
+      </header>
+
+      {!collegato && (
+        <Card className="p-4 mb-4 border-amber-400/25" hover={false}>
+          <p className="text-sm text-amber-200">Per archiviare i documenti serve il collegamento a Google Drive.</p>
+          <p className="text-[11px] text-slate-400 mt-1">Vai in Impostazioni → Documenti su Google Drive. Ricorda che Google non consente l'accesso se apri l'app come file locale: serve un indirizzo https.</p>
+        </Card>
+      )}
+
+      {caricando && (
+        <Card className={`p-3.5 mb-4 ${caricando.stato === "errore" ? "border-rose-400/30" : caricando.stato === "ok" ? "border-emerald-400/30" : ""}`} hover={false}>
+          <div className="flex items-center gap-3">
+            {caricando.stato === "invio" ? <Spinner size={16} /> : <span>{caricando.stato === "ok" ? "✅" : "⚠"}</span>}
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-white truncate">{caricando.nome}</p>
+              <p className="text-[11px] text-slate-400">
+                {caricando.stato === "invio" ? "Caricamento su Google Drive…" : caricando.stato === "ok" ? "Caricato correttamente" : caricando.messaggio}
+              </p>
+            </div>
+            {caricando.stato !== "invio" && <button onClick={() => setCaricando(null)} className="text-xs text-slate-500 hover:text-white transition-colors">Chiudi</button>}
+          </div>
+        </Card>
+      )}
+
+      {/* panoramica delle categorie */}
+      {!categoria ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {DOC_CATEGORIE.map((c, i) => {
+            const n = (perCategoria[c.id] || []).length;
+            return (
+              <button key={c.id} onClick={() => setCategoria(c.id)}
+                className="glass rounded-2xl card-hover p-4 text-left group"
+                style={{ animation: "fadeUp .5s both", animationDelay: `${i * 35}ms` }}>
+                <span className="w-10 h-10 rounded-xl grid place-items-center text-lg mb-2" style={{ background: c.colore + "1f", border: `1px solid ${c.colore}33` }}>{c.icona}</span>
+                <p className="text-sm text-white truncate">{c.nome}</p>
+                <p className="text-[11px] text-slate-500">{n === 0 ? "nessun documento" : `${n} document${n === 1 ? "o" : "i"}`}</p>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 mb-4 flex-wrap">
+            <button onClick={() => setCategoria(null)} className="text-xs text-slate-400 hover:text-white transition-colors">‹ Tutte le categorie</button>
+            <span className="text-slate-600">·</span>
+            <span className="text-sm text-white">{docCat(categoria).icona} {docCat(categoria).nome}</span>
+            <div className="flex-1" />
+            {docCat(categoria).perAnno && (
+              <Select value={anno} onChange={(e) => setAnno(Number(e.target.value))} className="!w-28">
+                {anni.map((a) => <option key={a} value={a}>{a}</option>)}
+              </Select>
+            )}
+            <Input placeholder="Cerca…" value={cerca} onChange={(e) => setCerca(e.target.value)} className="!w-36" />
+            <BtnPrimary onClick={() => inputRef.current?.click()} disabled={!collegato}>+ Carica</BtnPrimary>
+          </div>
+
+          <div
+            onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={(e) => { e.preventDefault(); setDrag(false); carica(e.dataTransfer.files?.[0], categoria); }}
+            className={`rounded-2xl border border-dashed p-4 mb-4 text-center transition-all ${drag ? "border-indigo-400/70 bg-indigo-400/10" : "border-white/12"}`}>
+            <p className="text-xs text-slate-400">Trascina qui un documento per archiviarlo in <b className="text-slate-300">{docCat(categoria).cartella}{docCat(categoria).perAnno ? ` › ${anno}` : ""}</b></p>
+          </div>
+
+          <div className="space-y-2">
+            {elenco.map((d, i) => {
+              const v = verifiche[d.id];
+              return (
+                <Card key={d.id} className="p-3.5" delay={Math.min(i, 10) * 30}>
+                  <div className="flex items-center gap-3">
+                    <span className="w-10 h-10 rounded-xl grid place-items-center text-lg shrink-0" style={{ background: docCat(d.tipo).colore + "1f", border: `1px solid ${docCat(d.tipo).colore}33` }}>
+                      {/pdf/i.test(d.mime) ? "📄" : /image/i.test(d.mime) ? "🖼️" : "📎"}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-white truncate">{d.titolo || d.nomeFile}</p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {d.nomeFile} · {d.dimensione ? `${(d.dimensione / 1024).toFixed(0)} KB` : "—"}
+                        {d.dataCaricamento ? ` · ${fmtDate(d.dataCaricamento)}` : ""}
+                        {v && <span className={v.stato === "ok" ? " text-emerald-300" : " text-amber-300"}> · {v.stato === "ok" ? "presente su Drive ✅" : v.stato === "cestinato" ? "nel cestino di Drive" : "non trovato su Drive"}</span>}
+                      </p>
+                    </div>
+                    <div className="flex gap-1.5 shrink-0">
+                      <button onClick={() => setAperto(d)} className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-200 hover:bg-white/10 transition-all">Apri</button>
+                      <button onClick={() => scarica(d)} title="Scarica" className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300 hover:bg-white/10 transition-all">⭳</button>
+                      <button onClick={() => { setDaSostituire(d); setTimeout(() => sostituisciRef.current?.click(), 0); }} title="Sostituisci" className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300 hover:bg-white/10 transition-all">⇄</button>
+                      <button onClick={() => elimina(d)} title="Elimina" className="w-8 h-8 rounded-lg text-[11px] text-slate-500 hover:text-rose-300 hover:bg-rose-500/10 transition-all">🗑</button>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+            {!elenco.length && (
+              <Card className="p-6" hover={false}>
+                <EmptyState text={collegato ? "Nessun documento in questa categoria. Trascinane uno qui sopra." : "Collega Google Drive per iniziare ad archiviare."} />
+              </Card>
+            )}
+          </div>
+        </>
+      )}
+
+      <input ref={inputRef} type="file" className="hidden" onChange={(e) => { carica(e.target.files?.[0], categoria); e.target.value = ""; }} />
+      <input ref={sostituisciRef} type="file" className="hidden" onChange={(e) => { if (daSostituire) sostituisci(daSostituire, e.target.files?.[0]); setDaSostituire(null); e.target.value = ""; }} />
+      {aperto && <VisoreCedolino valore={{ tipo: "drive", driveFileId: aperto.driveFileId, nome: aperto.nomeFile }} dati={null} onClose={() => setAperto(null)} />}
+    </div>
+  );
+}
+
+/* ---- Importazione: legge una cartella di Drive e abbina i PDF ai mesi ---- */
+function ImportDriveModal({ anno, payslips, onClose, onImporta }) {
+  const [passo, setPasso] = useState("cartella");   // cartella | risultati
+  const [idCartella, setIdCartella] = useState("");
+  const [file, setFile] = useState([]);
+  const [caricando, setCaricando] = useState(false);
+  const [errore, setErrore] = useState("");
+  const [scelti, setScelti] = useState({});
+
+  const analizza = async () => {
+    setCaricando(true); setErrore("");
+    try {
+      const id = estraiIdCartella(idCartella);
+      const elenco = await driveService.elenca(id);
+      const documenti = elenco.filter((f) => !/folder/.test(f.mimeType));
+      const abbinati = documenti.map((f) => ({ file: f, mese: meseDaNomeFile(f.name) }));
+      setFile(abbinati);
+      setScelti(Object.fromEntries(abbinati.filter((a) => a.mese).map((a) => [a.file.id, a.mese])));
+      setPasso("risultati");
+    } catch (e) { setErrore(e.suggerimento ? `${e.message} ${e.suggerimento}` : e.message); }
+    setCaricando(false);
+  };
+
+  const conferma = () => {
+    const abbinamenti = Object.entries(scelti).filter(([, m]) => m).map(([fileId, mese]) => ({ mese, file: file.find((x) => x.file.id === fileId).file }));
+    if (abbinamenti.length) onImporta(abbinamenti);
+    onClose();
+  };
+
+  const conCedolino = new Set(payslips.filter((p) => p.cedolino).map((p) => p.mese));
+
+  return (
+    <Modal open onClose={onClose} title="Importa cedolini da Google Drive" wide>
+      {passo === "cartella" ? (
+        <div className="space-y-3">
+          <p className="text-xs text-slate-400">Incolla il collegamento della cartella di Drive che contiene i cedolini. L'app riconosce il mese dal nome del file, per esempio <code className="text-indigo-300">Cedolino_Luglio_2026.pdf</code> o <code className="text-indigo-300">BustaPaga_07_2026.pdf</code>.</p>
+          <div><Label>Cartella di Drive</Label><Input placeholder="https://drive.google.com/drive/folders/… oppure l'identificativo" value={idCartella} onChange={(e) => setIdCartella(e.target.value)} autoFocus /></div>
+          {!driveService.letturaEsterna && (
+            <p className="text-[11px] text-amber-300/80">Per leggere una cartella che non ha creato l'app, attiva "lettura di cartelle esistenti" in Impostazioni e ricollega l'account.</p>
+          )}
+          {errore && <div className="rounded-xl border border-amber-400/25 bg-amber-500/[0.07] p-3 text-xs text-amber-200">{errore}</div>}
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <p className="text-xs text-slate-400">{file.filter((f) => f.mese).length} documenti riconosciuti su {file.length} trovati. Controlla gli abbinamenti prima di confermare.</p>
+          <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
+            {file.map(({ file: f, mese }) => {
+              const scelto = scelti[f.id] || "";
+              const sovrascrive = scelto && conCedolino.has(scelto);
+              return (
+                <div key={f.id} className="flex items-center gap-2 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+                  <span className="text-base shrink-0">📄</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-white truncate">{f.name}</p>
+                    <p className="text-[11px] text-slate-500">{f.size ? `${(f.size / 1024).toFixed(0)} KB` : ""}{sovrascrive ? " · sostituirà quello già presente" : ""}</p>
+                  </div>
+                  <Select value={scelto} onChange={(e) => setScelti((s) => ({ ...s, [f.id]: e.target.value }))} className="!w-36 shrink-0">
+                    <option value="">non importare</option>
+                    {Array.from({ length: 12 }, (_, m) => mkOf(anno, m)).map((mk) => <option key={mk} value={mk}>{labelMk(mk)}</option>)}
+                    {mese && !mese.startsWith(String(anno)) && <option value={mese}>{labelMk(mese)}</option>}
+                  </Select>
+                </div>
+              );
+            })}
+            {!file.length && <EmptyState text="Nessun documento nella cartella." />}
+          </div>
+        </div>
+      )}
+      <div className="modal-actions flex justify-end gap-3 mt-5">
+        <BtnGhost onClick={onClose}>Annulla</BtnGhost>
+        {passo === "cartella"
+          ? <BtnPrimary onClick={analizza} disabled={caricando || !idCartella.trim()}>{caricando ? <span className="flex items-center gap-2"><Spinner />Leggo…</span> : "Analizza cartella"}</BtnPrimary>
+          : <BtnPrimary onClick={conferma}>Collega {Object.values(scelti).filter(Boolean).length} cedolini</BtnPrimary>}
+      </div>
+    </Modal>
+  );
+}
+
+/** accetta sia il collegamento completo sia il solo identificativo */
+function estraiIdCartella(v) {
+  const s = (v || "").trim();
+  const m = s.match(/folders\/([A-Za-z0-9_-]+)/) || s.match(/[?&]id=([A-Za-z0-9_-]+)/);
+  return m ? m[1] : s;
 }
 
 /* ---- Busta paga: tutte le voci, ognuna modificabile ---- */
@@ -4292,7 +4924,7 @@ function BustaModal({ open, busta, jobs, anno, onClose, onSave, notify }) {
           <div className="flex items-end"><p className="text-[11px] text-slate-500 pb-2">Se lasci vuoto, l'app lo calcola dalla retribuzione.</p></div>
         </div>
         <div><Label>Note</Label><Input placeholder="es. mese con permessi non retribuiti" value={f.note} onChange={(e) => set("note", e.target.value)} /></div>
-        <CedolinoBox payslipId={f.id} valore={f.cedolino} onChange={(c) => set("cedolino", c)} notify={notify} />
+        <CedolinoBox payslipId={f.id} valore={f.cedolino} onChange={(c) => set("cedolino", c)} notify={notify} mese={f.mese} />
         <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3 flex items-center justify-between">
           <span className="text-xs text-slate-400">Totale percepito nel mese</span>
           <span className="font-display text-lg text-teal-300 tabular-nums">{eur(totale)}</span>
@@ -4623,9 +5255,11 @@ class YahooProvider extends MarketDataProvider {
   get id() { return "yahoo"; } get nome() { return "Yahoo Finance"; }
   supporta(a) { return !!this.proxy && a.tipo !== "Crypto"; }
   _url(u) { return viaPonte(this.proxy, u); }
+  /* una sola richiesta porta a casa prezzo, variazione e serie storica:
+     è il modo più efficace per non esaurire i limiti dei provider */
   async quote(a) {
     const sym = simboloPer(a, "y") || a.ticker;
-    const r = await fetchConTimeout(this._url(`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=5d&interval=1d`), 11000);
+    const r = await fetchConTimeout(this._url(`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=3mo&interval=1d`), 11000);
     const j = await r.json();
     const res = j?.chart?.result?.[0];
     if (!res) throw new MarketError("nonTrovato", "Simbolo non trovato su Yahoo.");
@@ -4633,7 +5267,9 @@ class YahooProvider extends MarketDataProvider {
     const p = meta.regularMarketPrice;
     if (!p) throw new MarketError("vuoto", "Risposta senza prezzo.");
     const prec = meta.chartPreviousClose || meta.previousClose;
-    return { prezzo: p, variazione: prec ? ((p - prec) / prec) * 100 : null, valuta: meta.currency || a.valuta, fonte: this.nome };
+    const chiusure = res.indicators?.quote?.[0]?.close || [];
+    const storico = (res.timestamp || []).map((ts, i) => ({ data: new Date(ts * 1000).toISOString().slice(0, 10), prezzo: chiusure[i] })).filter((x) => x.prezzo != null);
+    return { prezzo: p, variazione: prec ? ((p - prec) / prec) * 100 : null, valuta: meta.currency || a.valuta, fonte: this.nome, storico };
   }
   async history(a, giorni = 180) {
     const sym = simboloPer(a, "y") || a.ticker;
@@ -4686,8 +5322,21 @@ const simboloPer = (a, campo) => a[`sym_${campo}`] || catalogoDi(a)?.[campo] || 
 
 /** Servizio: prova i provider in ordine e restituisce il primo risultato utile. */
 class MarketDataService {
-  constructor() { this.cfg = { twelvedata: "", finnhub: "", alphavantage: "", proxy: "" }; this.cache = new Map(); }
-  configura(cfg) { this.cfg = { ...this.cfg, ...cfg }; }
+  constructor() {
+    this.cfg = { twelvedata: "", finnhub: "", alphavantage: "", proxy: "" };
+    this.cache = new Map();
+    this.sospesi = new Map();   // provider → istante fino al quale non va interrogato
+  }
+  configura(cfg) { this.cfg = { ...this.cfg, ...cfg }; this.sospesi.clear(); }
+  /** un provider che ha appena rifiutato non va richiamato per ogni simbolo successivo */
+  _sospendi(id, tipo) {
+    const durata = tipo === "chiave" ? 60 * 60000 : tipo === "limite" ? 10 * 60000 : 60000;
+    this.sospesi.set(id, Date.now() + durata);
+  }
+  _attivo(p) { const fino = this.sospesi.get(p.id); return !fino || Date.now() > fino; }
+  get statoProvider() {
+    return this.providers.map((p) => ({ id: p.id, nome: p.nome, sospesoFino: this.sospesi.get(p.id) || null }));
+  }
   get providers() {
     return [
       new CoinGeckoProvider(),
@@ -4699,24 +5348,36 @@ class MarketDataService {
     ];
   }
   /** @returns {Promise<{prezzo:number,variazione:number|null,fonte:string}>} */
+  /** chiave di cache: lo stesso ISIN può essere quotato su più borse con prezzi diversi */
+  _chiave(a) { return `q:${a.isin || ""}|${(a.ticker || "").toUpperCase()}|${a.mercato || ""}`; }
   async quote(asset, { forza = false } = {}) {
-    const key = "q:" + (asset.isin || asset.ticker);
+    const key = this._chiave(asset);
     const inCache = this.cache.get(key);
-    if (!forza && inCache && Date.now() - inCache.ts < 5 * 60000) return inCache.val;
+    if (!forza && inCache && Date.now() - inCache.ts < 15 * 60000) return inCache.val;
     const errori = [];
+    let sospesiOra = 0;
     for (const p of this.providers) {
       if (!p.supporta(asset)) continue;
+      if (!this._attivo(p)) { sospesiOra++; continue; }        // salta chi ha appena rifiutato
       try {
         const val = await p.quote(asset);
         if (val?.prezzo) { this.cache.set(key, { ts: Date.now(), val }); return val; }
-      } catch (e) { errori.push(`${p.nome}: ${e.message}`); }
+      } catch (e) {
+        errori.push(`${p.nome}: ${e.message}`);
+        if (e.tipo === "limite" || e.tipo === "chiave") this._sospendi(p.id, e.tipo);
+      }
     }
-    throw new MarketError("nessunProvider", "Nessun provider ha risposto.", { suggerimento: errori[0] || "Aggiungi una chiave o inserisci il prezzo a mano." });
+    const dettaglio = errori[0] || (sospesiOra ? "Tutti i provider disponibili sono momentaneamente in pausa per aver superato il limite." : "Aggiungi una chiave o inserisci il prezzo a mano.");
+    throw new MarketError("nessunProvider", "Nessun provider ha risposto.", { suggerimento: dettaglio });
   }
   async history(asset, giorni = 180) {
+    /* se la quotazione in cache porta già la serie, non serve un'altra richiesta */
+    const inCache = this.cache.get(this._chiave(asset));
+    if (inCache?.val?.storico?.length > 1) return inCache.val.storico;
     for (const p of this.providers) {
-      if (!p.supporta(asset)) continue;
-      try { const h = await p.history(asset, giorni); if (h?.length) return h; } catch { /* prova il prossimo */ }
+      if (!p.supporta(asset) || !this._attivo(p)) continue;
+      try { const h = await p.history(asset, giorni); if (h?.length) return h; }
+      catch (e) { if (e.tipo === "limite" || e.tipo === "chiave") this._sospendi(p.id, e.tipo); }
     }
     return null;
   }
@@ -5090,13 +5751,15 @@ function AssetDetail({ pos, onClose, onEdit, onTrade, onPrezzo, onDelete, onDelT
   const [caricando, setCaricando] = useState(false);
   useEffect(() => {
     let vivo = true;
-    if (pos && quotesService.attivo) {
-      setCaricando(true);
-      quotesService.provider.history?.(pos.ticker || pos.isin, 90)
-        .then((s) => vivo && setSerie(s))
-        .catch(() => {})
-        .finally(() => vivo && setCaricando(false));
-    }
+    if (!pos) return;
+    /* prima lo storico già salvato con gli aggiornamenti, poi eventualmente la rete */
+    const salvato = pos.quote?.storico;
+    if (salvato?.length > 1) { setSerie(salvato); return; }
+    setCaricando(true);
+    marketData.history(pos, 90)
+      .then((s) => { if (vivo && s?.length) setSerie(s); })
+      .catch(() => {})
+      .finally(() => vivo && setCaricando(false));
     return () => { vivo = false; };
   }, [pos?.id]); // eslint-disable-line
   if (!pos) return null;
@@ -5242,6 +5905,7 @@ function MercatoPanel({ assets, onAggiungi, notify }) {
   const [dati, setDati] = useState({});      // ticker → { prezzo, variazione, fonte, storico }
   const [caricando, setCaricando] = useState(false);
   const [errore, setErrore] = useState(null);
+  const [progresso, setProgresso] = useState(null);
   const [filtro, setFiltro] = useState("");
   const posseduti = useMemo(() => new Set(assets.map((a) => (a.isin || a.ticker || "").toUpperCase())), [assets]);
 
@@ -5250,23 +5914,30 @@ function MercatoPanel({ assets, onAggiungi, notify }) {
     return ETF_CATALOG.filter((e) => !q || e.t.includes(q) || e.nome.toUpperCase().includes(q) || e.em.toUpperCase().includes(q) || e.cat.toUpperCase().includes(q));
   }, [filtro]);
 
+  const stop = useRef(false);
   const carica = async () => {
-    setCaricando(true); setErrore(null);
+    setCaricando(true); setErrore(null); stop.current = false;
     const nuovi = { ...dati };
-    let ok = 0; let primoErrore = null;
-    for (const e of lista.slice(0, 14)) {
-      const asset = { nome: e.nome, ticker: e.t, isin: e.isin, tipo: e.tipo || "ETF", valuta: e.val, mercato: e.borsa, sym_y: e.y, sym_s: e.s };
+    let ok = 0, falliti = 0; let primoErrore = null;
+    for (let i = 0; i < lista.length; i++) {
+      if (stop.current) break;
+      const e = lista[i];
+      setProgresso({ fatti: i, totale: lista.length, corrente: e.t });
+      const asset = { nome: e.nome, ticker: e.t, isin: e.isin, tipo: e.tipo || "ETF", valuta: e.val, mercato: e.borsa, sym_y: e.y, sym_s: e.s, cg: e.cg };
       try {
-        const q = await marketData.quote(asset);
-        let storico = null;
-        try { storico = await marketData.history(asset, 90); } catch { /* il grafico è un extra */ }
-        nuovi[e.t] = { ...q, storico: storico?.slice(-40) || null };
+        const q = await marketData.quote(asset);          // porta con sé anche la serie storica
+        nuovi[e.t] = { ...q, storico: q.storico?.slice(-45) || null };
         ok++;
-      } catch (err) { if (!primoErrore) primoErrore = err; }
+        setDati({ ...nuovi });                             // i prezzi compaiono man mano
+      } catch (err) { falliti++; if (!primoErrore) primoErrore = err; }
+      await new Promise((r) => setTimeout(r, 110));        // respiro tra una richiesta e l'altra
     }
-    setDati(nuovi); setCaricando(false);
+    setDati(nuovi); setCaricando(false); setProgresso(null);
     if (!ok) setErrore(primoErrore?.suggerimento || primoErrore?.message || "Nessuna fonte ha risposto.");
-    else notify?.(`${ok} quotazioni caricate`);
+    else {
+      setErrore(falliti ? `${falliti} strumenti non hanno un prezzo: ${primoErrore?.message || "fonte non disponibile"}` : null);
+      notify?.(`${ok} quotazioni caricate${falliti ? ` · ${falliti} senza prezzo` : ""}`);
+    }
   };
 
   return (
@@ -5279,11 +5950,24 @@ function MercatoPanel({ assets, onAggiungi, notify }) {
           </div>
           <div className="flex gap-2 shrink-0">
             <Input placeholder="Filtra…" value={filtro} onChange={(e) => setFiltro(e.target.value)} className="!w-32" />
-            <BtnPrimary onClick={carica} disabled={caricando}>
-              {caricando ? <span className="flex items-center gap-2"><Spinner />Carico…</span> : "⟳ Quotazioni"}
-            </BtnPrimary>
+            {caricando ? (
+              <BtnGhost onClick={() => { stop.current = true; }}>Interrompi</BtnGhost>
+            ) : (
+              <BtnPrimary onClick={carica}>⟳ Quotazioni ({lista.length})</BtnPrimary>
+            )}
           </div>
         </div>
+        {progresso && (
+          <div className="mt-3">
+            <div className="flex justify-between text-[11px] text-slate-400 mb-1">
+              <span>Carico {progresso.corrente}…</span>
+              <span className="tabular-nums">{progresso.fatti} / {progresso.totale}</span>
+            </div>
+            <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
+              <div className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-teal-300 transition-all duration-300" style={{ width: `${(progresso.fatti / progresso.totale) * 100}%` }} />
+            </div>
+          </div>
+        )}
         {errore && (
           <div className="mt-3 rounded-xl border border-amber-400/25 bg-amber-500/[0.07] p-3">
             <p className="text-xs text-amber-200">Nessuna quotazione recuperata.</p>
@@ -6221,6 +6905,93 @@ function Obiettivi({ data, update, notify, setConfirmDlg }) {
   );
 }
 
+function DriveSettings({ data, update, notify }) {
+  const cfg = data.settings?.drive || { clientId: "", letturaEsterna: false, cartellaImport: "" };
+  const [f, setF] = useState(cfg);
+  const [stato, setStato] = useState(driveService.collegato ? "collegato" : "scollegato");
+  const [msg, setMsg] = useState(null);
+  const [lavoro, setLavoro] = useState(false);
+  useEffect(() => { setF(data.settings?.drive || {}); driveService.configura(data.settings?.drive || {}); }, [data.settings?.drive]);
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const salva = () => { update((d) => { d.settings.drive = f; return d; }); driveService.configura(f); notify("Configurazione Drive salvata"); };
+
+  const collega = async () => {
+    setLavoro(true); setMsg(null);
+    driveService.configura(f);
+    try {
+      await driveService.collega();
+      setStato("collegato");
+      setMsg({ ok: true, t: "Account collegato. I documenti verranno salvati nel tuo Drive." });
+    } catch (e) {
+      setStato("scollegato");
+      setMsg({ ok: false, t: e.message, hint: e.suggerimento });
+    }
+    setLavoro(false);
+  };
+  const scollega = () => { driveService.scollega(); setStato("scollegato"); setMsg({ ok: true, t: "Account scollegato. I file restano nel tuo Drive." }); };
+
+  const daFile = typeof location !== "undefined" && location.protocol === "file:";
+
+  return (
+    <Card className="p-5 mb-4" hover={false} delay={70}>
+      <div className="flex items-start justify-between gap-3 mb-1">
+        <div>
+          <h2 className="font-display text-white">Documenti su Google Drive</h2>
+          <p className="text-xs text-slate-500 mt-0.5">Cedolini e altri documenti restano nel tuo Drive, in <b className="text-slate-400">Finance Manager › Documenti</b>. L'app salva solo il riferimento, così li ritrovi da PC e da telefono.</p>
+        </div>
+        <span className={`shrink-0 text-[11px] px-2.5 py-1 rounded-full border ${stato === "collegato" ? "text-emerald-200 border-emerald-400/30 bg-emerald-400/10" : "text-slate-500 border-white/10"}`}>
+          {stato === "collegato" ? "collegato" : "non collegato"}
+        </span>
+      </div>
+
+      {daFile && (
+        <div className="rounded-xl border border-amber-400/25 bg-amber-500/[0.07] p-3 my-3">
+          <p className="text-xs text-amber-200">Aprendo l'app come file locale, Google non consente l'accesso.</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">Pubblica il file su un indirizzo https — per esempio GitHub Pages — e autorizza quell'origine nel progetto Google Cloud.</p>
+        </div>
+      )}
+
+      <div className="space-y-3 mt-3">
+        <div>
+          <Label>ID client OAuth</Label>
+          <Input placeholder="123456-abc.apps.googleusercontent.com" value={f.clientId || ""} onChange={(e) => set("clientId", e.target.value.trim())} />
+          <p className="text-[11px] text-slate-500 mt-1">Da Google Cloud → Credenziali → ID client OAuth per applicazione web, con la tua origine tra quelle autorizzate. Non serve alcun segreto: l'app non lo usa e non lo conserva.</p>
+        </div>
+        <button onClick={() => set("letturaEsterna", !f.letturaEsterna)} className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all ${f.letturaEsterna ? "bg-indigo-400/10 border-indigo-400/40" : "bg-white/5 border-white/10"}`}>
+          <span className={`w-10 rounded-full transition-all relative shrink-0 ${f.letturaEsterna ? "bg-gradient-to-r from-indigo-400 to-violet-400" : "bg-white/10"}`} style={{ height: 22 }}>
+            <span className={`absolute top-0.5 w-[18px] h-[18px] rounded-full bg-white transition-all ${f.letturaEsterna ? "left-[22px]" : "left-0.5"}`} />
+          </span>
+          <span className="text-xs text-slate-300 text-left">
+            Consenti anche la lettura di cartelle esistenti
+            <span className="block text-slate-500 mt-0.5">Serve solo per importare cedolini già presenti nel tuo Drive. Senza, l'app vede unicamente i file che crea lei.</span>
+          </span>
+        </button>
+        <div className="flex flex-wrap gap-2">
+          <BtnPrimary onClick={salva}>Salva</BtnPrimary>
+          {stato === "collegato"
+            ? <BtnGhost onClick={scollega}>Scollega</BtnGhost>
+            : <BtnGhost onClick={collega} disabled={lavoro || !f.clientId}>{lavoro ? <span className="flex items-center gap-2"><Spinner />Autorizzo…</span> : "Collega Google Drive"}</BtnGhost>}
+        </div>
+        {msg && (
+          <div className={`rounded-xl p-3 text-xs border ${msg.ok ? "border-emerald-400/25 bg-emerald-500/[0.07] text-emerald-200" : "border-amber-400/25 bg-amber-500/[0.07] text-amber-200"}`} style={{ animation: "fadeUp .3s both" }}>
+            {msg.ok ? "✓ " : "ⓘ "}{msg.t}
+            {msg.hint && <p className="text-slate-400 mt-1">{msg.hint}</p>}
+          </div>
+        )}
+        <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
+          <p className="text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Come vengono trattati i documenti</p>
+          <ul className="text-[11px] text-slate-400 space-y-1">
+            <li>· L'ambito richiesto è il più ristretto: l'app accede solo ai file che ha creato.</li>
+            <li>· I PDF non vengono mai resi pubblici: si aprono scaricandoli con la tua autorizzazione.</li>
+            <li>· L'autorizzazione dura circa un'ora e si rinnova da sola finché la usi.</li>
+            <li>· Scollegando, i file restano nel tuo Drive e l'app perde l'accesso.</li>
+          </ul>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 function QuotesSettings({ data, update, notify }) {
   const cfg = data.settings?.market || { twelvedata: "", finnhub: "", alphavantage: "", proxy: "" };
   const [f, setF] = useState(cfg);
@@ -6386,6 +7157,7 @@ function Impostazioni({ data, update, backups, manualBackup, restoreBackup, expo
 
       <SheetsSettings {...{ syncCfg, saveSyncCfg, syncState, pushNow, pullNow, pendingPush, data, notify }} />
 
+      <DriveSettings data={data} update={update} notify={notify} />
       <QuotesSettings data={data} update={update} notify={notify} />
 
       <Card className="p-5 mb-4" hover={false} delay={60}>
